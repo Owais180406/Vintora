@@ -1,0 +1,705 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Typography */
+  --font-script: "Great Vibes", "Playfair Display", Georgia, serif;
+  --font-display: "Playfair Display", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* VINTORA Rich Luxury Multi-Tone Palette */
+  --color-espresso: #16120F;
+  --color-roast: #201A16;
+  --color-walnut: #2B211B;
+  --color-umber: #3D3027;
+  --color-olive: #232B24;
+  --color-olive-soft: #323C33;
+  --color-burgundy: #4A1F24;
+  --color-claret: #612930;
+
+  --color-gold: #C9A46B;
+  --color-gold-bright: #DFC08A;
+  --color-gold-deep: #9E7840;
+  --color-bronze: #8A653A;
+
+  --color-champagne: #EDE4D4;
+  --color-parchment: #EFE9DF;
+  --color-ivory: #F7F3EC;
+  --color-alabaster: #FCFBF8;
+  --color-hairline: #DCD2C2;
+  --color-hairline-strong: #C5B69F;
+
+  --color-ink: #1D1713;
+  --color-ink-secondary: #4E433A;
+  --color-ink-muted: #706256;
+
+  --color-danger: #8E2D24;
+  --color-danger-soft: #F9EFEE;
+  --color-success: #2C5E44;
+  --color-success-soft: #EDF5F0;
+
+  /* Elevation & Radius */
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --shadow-card: 0 6px 24px rgba(22, 18, 15, 0.065), 0 1px 2px rgba(22, 18, 15, 0.04);
+  --shadow-card-hover: 0 22px 48px rgba(22, 18, 15, 0.16), 0 4px 12px rgba(201, 164, 107, 0.12);
+  --shadow-gold-glow: 0 12px 38px rgba(201, 164, 107, 0.24);
+}
+
+:root {
+  --v-espresso: #16120F;
+  --v-roast: #201A16;
+  --v-walnut: #2B211B;
+  --v-umber: #3D3027;
+  --v-olive: #232B24;
+  --v-burgundy: #4A1F24;
+  --v-gold: #C9A46B;
+  --v-gold-bright: #DFC08A;
+  --v-bronze: #8A653A;
+  --v-champagne: #EDE4D4;
+  --v-parchment: #EFE9DF;
+  --v-ivory: #F7F3EC;
+  --v-alabaster: #FCFBF8;
+  --v-border: #DCD2C2;
+  --v-border-strong: #C5B69F;
+  --v-ink: #1D1713;
+  --v-ink-secondary: #4E433A;
+  --v-ink-muted: #706256;
+  --v-ease: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --v-ease-slow: 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--v-espresso);
+    color: var(--v-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--v-espresso);
+    color: var(--v-ink);
+    overflow-x: clip;
+    line-height: 1.58;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: rgba(201, 164, 107, 0.32);
+    color: #16120F;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--v-gold-bright);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes vintora-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@layer components {
+  .vintora-container {
+    width: 100%;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .vintora-container {
+      padding-left: 1.75rem;
+      padding-right: 1.75rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .vintora-container {
+      padding-left: 2.5rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .vintora-container {
+      max-width: 1520px;
+      padding-left: 3rem;
+      padding-right: 3rem;
+    }
+  }
+
+  /* Layered cinematic ambient lighting surfaces with subtle studio architecture */
+  .vintora-ambient-espresso {
+    background:
+      radial-gradient(ellipse 68% 58% at 82% 16%, rgba(223, 192, 138, 0.19), transparent 60%),
+      radial-gradient(ellipse 52% 48% at 12% 88%, rgba(97, 41, 48, 0.36), transparent 62%),
+      radial-gradient(ellipse 40% 34% at 48% 50%, rgba(138, 101, 58, 0.08), transparent 70%),
+      linear-gradient(180deg, #130F0C 0%, #1E1813 56%, #14100D 100%);
+  }
+
+  .vintora-ambient-olive {
+    background:
+      radial-gradient(ellipse 58% 60% at 86% 18%, rgba(223, 192, 138, 0.14), transparent 58%),
+      radial-gradient(ellipse 44% 50% at 12% 84%, rgba(22, 18, 15, 0.48), transparent 60%),
+      linear-gradient(135deg, #1A221B 0%, #263127 52%, #182019 100%);
+  }
+
+  .vintora-ambient-burgundy {
+    background:
+      radial-gradient(ellipse 60% 56% at 16% 20%, rgba(223, 192, 138, 0.16), transparent 58%),
+      radial-gradient(ellipse 46% 48% at 88% 82%, rgba(22, 18, 15, 0.5), transparent 62%),
+      linear-gradient(135deg, #371519 0%, #522027 52%, #2B1014 100%);
+  }
+
+  .vintora-surface-champagne {
+    background:
+      radial-gradient(ellipse 70% 50% at 10% 0%, rgba(255, 252, 245, 0.72), transparent 62%),
+      radial-gradient(ellipse 55% 45% at 92% 100%, rgba(201, 164, 107, 0.14), transparent 60%),
+      linear-gradient(180deg, #EDE4D3 0%, #E5DAC5 100%);
+  }
+
+  .vintora-surface-parchment {
+    background:
+      radial-gradient(ellipse 60% 45% at 90% 10%, rgba(201, 164, 107, 0.08), transparent 60%),
+      linear-gradient(180deg, #F6F1E8 0%, #EFE8DC 100%);
+  }
+
+  /* Subtle fine-ruled editorial texture overlay */
+  .vintora-atelier-grid {
+    background-image:
+      linear-gradient(to right, rgba(201, 164, 107, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(201, 164, 107, 0.045) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .vintora-gold-rule {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(201, 164, 107, 0.45) 22%,
+      rgba(223, 192, 138, 0.92) 50%,
+      rgba(201, 164, 107, 0.45) 78%,
+      transparent 100%
+    );
+  }
+
+  .vintora-gold-text {
+    background: linear-gradient(125deg, #AD8346 0%, #F0D9AA 42%, #CFA96C 68%, #9B743B 100%);
+    background-origin: border-box;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    color: transparent;
+  }
+
+  /* Luxury Skeleton Shimmer */
+  .vintora-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: #E3D9C9;
+  }
+
+  .vintora-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 252, 245, 0.55) 50%,
+      transparent 100%
+    );
+    animation: vintora-shimmer 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+
+  /* =====================================================================
+     NEXT-LEVEL VINTORA BUTTON SYSTEM
+     Tactile, layered, bevel-lit controls with restrained icon movement
+     ===================================================================== */
+
+  .vintora-btn-gold {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 42px;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    color: #16110D;
+    background: linear-gradient(135deg, #EBD1A0 0%, #CEAA6F 48%, #B0874B 100%);
+    border: 1px solid #E7CA94;
+    border-radius: var(--radius-control);
+    white-space: nowrap;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 232, 0.62),
+      inset 0 -1px 0 rgba(102, 72, 30, 0.35),
+      0 6px 20px rgba(201, 164, 107, 0.24),
+      0 1px 2px rgba(0, 0, 0, 0.18);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 180ms ease;
+  }
+
+  .vintora-btn-gold::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-125%) skewX(-20deg);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 252, 242, 0.52) 50%,
+      transparent 100%
+    );
+    transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .vintora-btn-gold svg {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-btn-gold:hover:not(:disabled) {
+    transform: translateY(-1.5px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 250, 238, 0.78),
+      inset 0 -1px 0 rgba(102, 72, 30, 0.3),
+      0 12px 30px rgba(201, 164, 107, 0.36),
+      0 2px 6px rgba(0, 0, 0, 0.22);
+    filter: brightness(1.03);
+  }
+
+  .vintora-btn-gold:hover:not(:disabled)::after {
+    transform: translateX(135%) skewX(-20deg);
+  }
+
+  .vintora-btn-gold:hover:not(:disabled) svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .vintora-btn-gold:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+    box-shadow:
+      inset 0 1px 3px rgba(74, 52, 20, 0.35),
+      0 3px 10px rgba(201, 164, 107, 0.18);
+  }
+
+  .vintora-btn-gold:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    filter: saturate(0.6);
+  }
+
+  .vintora-btn-primary {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 42px;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    background: linear-gradient(180deg, #241D18 0%, #16120F 100%);
+    color: #F7F3EC;
+    border: 1px solid #3D3128;
+    border-radius: var(--radius-control);
+    white-space: nowrap;
+    box-shadow:
+      inset 0 1px 0 rgba(223, 192, 138, 0.22),
+      0 6px 18px rgba(22, 18, 15, 0.16);
+    transition:
+      background 220ms ease,
+      border-color 220ms ease,
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-125%) skewX(-20deg);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(223, 192, 138, 0.2) 50%,
+      transparent 100%
+    );
+    transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+
+  .vintora-btn-primary svg {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #5C262D 0%, #431B20 100%);
+    border-color: #8A585D;
+    transform: translateY(-1.5px);
+    box-shadow:
+      inset 0 1px 0 rgba(235, 200, 175, 0.28),
+      0 12px 26px rgba(58, 22, 26, 0.28);
+  }
+
+  .vintora-btn-primary:hover:not(:disabled)::after {
+    transform: translateX(135%) skewX(-20deg);
+  }
+
+  .vintora-btn-primary:hover:not(:disabled) svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .vintora-btn-primary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .vintora-btn-primary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .vintora-btn-secondary {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 40px;
+    padding: 0.65rem 1.35rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    background-color: rgba(252, 251, 248, 0.72);
+    color: var(--v-ink);
+    border: 1px solid #C5B69F;
+    border-radius: var(--radius-control);
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition:
+      background-color var(--v-ease),
+      border-color var(--v-ease),
+      color var(--v-ease),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow var(--v-ease);
+  }
+
+  .vintora-btn-secondary svg {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-btn-secondary:hover:not(:disabled) {
+    background-color: #1A1511;
+    border-color: #1A1511;
+    color: #F7F3EC;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(22, 18, 15, 0.14);
+  }
+
+  .vintora-btn-secondary:hover:not(:disabled) svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .vintora-btn-secondary:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .vintora-btn-outline-light {
+    position: relative;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 42px;
+    padding: 0.7rem 1.4rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: #F4EDE2;
+    background: linear-gradient(180deg, rgba(255, 250, 240, 0.07) 0%, rgba(255, 250, 240, 0.02) 100%);
+    border: 1px solid rgba(201, 164, 107, 0.46);
+    border-radius: var(--radius-control);
+    backdrop-filter: blur(8px);
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.14);
+    transition:
+      background-color var(--v-ease),
+      border-color var(--v-ease),
+      color var(--v-ease),
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow var(--v-ease);
+  }
+
+  .vintora-btn-outline-light svg {
+    transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-btn-outline-light:hover:not(:disabled) {
+    background-color: rgba(201, 164, 107, 0.16);
+    border-color: #E7CA94;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 248, 232, 0.25),
+      0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .vintora-btn-outline-light:hover:not(:disabled) svg:last-child {
+    transform: translateX(3px);
+  }
+
+  .vintora-btn-outline-light:active:not(:disabled) {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .vintora-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--v-ink-secondary);
+    border-radius: var(--radius-control);
+    white-space: nowrap;
+    transition: color var(--v-ease), background-color var(--v-ease), transform 160ms ease;
+  }
+
+  .vintora-btn-ghost:hover:not(:disabled) {
+    color: var(--v-espresso);
+    background-color: var(--v-champagne);
+  }
+
+  .vintora-btn-ghost:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /* Animated editorial underline link */
+  .vintora-link-underline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding-bottom: 2px;
+  }
+
+  .vintora-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-link-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .vintora-input {
+    width: 100%;
+    padding: 0.68rem 0.92rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--v-ink);
+    background-color: var(--v-alabaster);
+    border: 1px solid var(--v-border);
+    border-radius: var(--radius-control);
+    transition: border-color var(--v-ease), box-shadow var(--v-ease), background-color var(--v-ease);
+  }
+
+  .vintora-input::placeholder {
+    color: var(--v-ink-muted);
+  }
+
+  .vintora-input:focus {
+    outline: none;
+    border-color: var(--v-bronze);
+    box-shadow: 0 0 0 3px rgba(201, 164, 107, 0.2);
+  }
+
+  .vintora-input option {
+    color: #16120F;
+    background-color: #FCFBF8;
+  }
+
+  .dark .vintora-input option,
+  .dark select option {
+    color: #F7F3EC;
+    background-color: #1D1713;
+  }
+
+  .vintora-input-dark {
+    width: 100%;
+    padding: 0.72rem 0.95rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: #F7F3EC;
+    color-scheme: dark;
+    background-color: #211A15;
+    border: 1px solid rgba(201, 164, 107, 0.34);
+    border-radius: var(--radius-control);
+    transition: border-color var(--v-ease), box-shadow var(--v-ease), background-color var(--v-ease);
+  }
+
+  .vintora-input-dark option,
+  .vintora-input-dark optgroup {
+    color: #F7F3EC;
+    background-color: #1D1713;
+  }
+
+  select.bg-\[\#211A15\] option,
+  select.bg-\[\#2B211B\] option {
+    color: #F7F3EC;
+    background-color: #1D1713;
+  }
+
+  .vintora-input-dark::placeholder {
+    color: #B5A796;
+  }
+
+  .vintora-input-dark:focus {
+    outline: none;
+    background-color: #2A211B;
+    border-color: var(--v-gold-bright);
+    box-shadow: 0 0 0 3px rgba(201, 164, 107, 0.2);
+  }
+
+  .vintora-label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--v-ink-secondary);
+    margin-bottom: 0.375rem;
+  }
+
+  .vintora-surface {
+    background-color: var(--v-alabaster);
+    border: 1px solid var(--v-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .vintora-panel {
+    background-color: var(--v-champagne);
+    border: 1px solid var(--v-border);
+    border-radius: var(--radius-card);
+  }
+
+  .vintora-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--v-bronze);
+  }
+
+  .vintora-kicker-gold {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    color: var(--v-gold-bright);
+  }
+
+  .vintora-card-elevated {
+    background-color: var(--v-alabaster);
+    border: 1px solid var(--v-border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition:
+      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .vintora-card-elevated:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(181, 140, 78, 0.68);
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reduced motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Clean luxury scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #1B1612;
+}
+::-webkit-scrollbar-thumb {
+  background: #6D583F;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #DFC08A;
+}

@@ -1,0 +1,880 @@
+# VINTORA — COMPLETE GLOBAL MARKETPLACE, GROCERY, KITCHEN, FOOD, RESTAURANT, GPS LOCATION & INTERNATIONAL DELIVERY SYSTEM
+
+Upgrade VINTORA into a complete, premium, internationally scalable marketplace and lifestyle platform.
+
+This master task includes:
+
+1. Complete Grocery marketplace.
+2. Kitchen appliances and accessories.
+3. Smart grocery weight and measurement system.
+4. Product image repetition bug fix.
+5. Country-specific appliance brands and products.
+6. Complete restaurant discovery platform.
+7. Online food ordering and takeaway.
+8. Restaurant table reservations.
+9. GPS-based current location detection.
+10. Exact delivery address management.
+11. Location-based product and restaurant discovery.
+12. Delivery serviceability verification.
+13. Live order tracking where integrations support it.
+14. International country customization.
+15. Website and mobile application integration.
+
+Implement all features in the existing VINTORA project. Do not create disconnected demonstrations or replace existing working functionality.
+
+# PART 1 — GROCERY: COMPLETE GROCERY, KITCHEN & HOUSEHOLD MARKETPLACE
+
+Replace the relevant existing section name with **GROCERY**.
+
+Create a complete shopping destination where customers can purchase groceries, cooking ingredients, kitchen appliances, cookware, kitchen accessories, furniture and household essentials.
+
+Organize the experience into dedicated departments.
+
+## 1. Fresh Grocery & Produce
+- Fresh fruits and vegetables.
+- Organic produce where verified.
+- Seasonal and exotic fruits.
+- Herbs and leafy vegetables.
+- Dry fruits and nuts.
+- Seeds and mushrooms.
+- Fresh juices and produce packs.
+
+## 2. Meat, Seafood & Poultry
+- Beef, mutton and chicken.
+- Fish and seafood.
+- Minced meat and specialty cuts.
+- Frozen meat.
+- Eggs and poultry products.
+- Ready-to-cook meat.
+
+## 3. Dairy, Bakery & Breakfast
+- Milk, cream, butter and cheese.
+- Yogurt and dairy products.
+- Bread and bakery items.
+- Cakes, pastries and desserts.
+- Cereals, oats and breakfast essentials.
+- Honey and spreads.
+
+## 4. Pantry & Cooking Ingredients
+- Rice, flour and grains.
+- Pulses, lentils and beans.
+- Cooking oils and ghee.
+- Spices and seasonings.
+- Salt and sugar.
+- Sauces and condiments.
+- Pasta and noodles.
+- Baking ingredients.
+- Canned and packaged foods.
+- Tea, coffee and beverages.
+- Regional and international ingredients.
+
+## 5. Kitchen Appliances
+
+Create a complete dedicated appliance department.
+
+**Major appliances**
+- Refrigerators and freezers.
+- Deep freezers.
+- Cooking ranges.
+- Ovens and microwave ovens.
+- Dishwashers.
+- Built-in kitchen appliances.
+- Water dispensers and purifiers.
+
+**Small appliances**
+- Blenders and juicers.
+- Food processors.
+- Mixers and grinders.
+- Air fryers.
+- Electric kettles.
+- Toasters and sandwich makers.
+- Coffee machines.
+- Rice cookers.
+- Pressure cookers.
+- Electric choppers.
+- Hand mixers.
+- Kitchen scales.
+- Bread makers.
+- Ice makers.
+
+**Cooking appliances**
+- Gas stoves.
+- Induction and electric cooktops.
+- Grills and BBQ equipment.
+- Deep fryers.
+- Steamers.
+- Multi-cookers.
+
+## 6. Kitchen Tools & Accessories
+- Knives and knife sets.
+- Cutting boards.
+- Peelers and graters.
+- Mixing bowls.
+- Measuring cups and spoons.
+- Strainers and sieves.
+- Whisks, spatulas and tongs.
+- Ladles and openers.
+- Food thermometers.
+- Kitchen organizers.
+- Storage containers.
+- Spice racks.
+- Dish racks.
+- Kitchen towels and cleaning accessories.
+
+## 7. Cookware & Tableware
+- Pots and pans.
+- Non-stick cookware.
+- Stainless steel cookware.
+- Cast iron cookware.
+- Pressure cookers.
+- Baking trays and molds.
+- Casserole dishes.
+- Dinner sets.
+- Plates and bowls.
+- Glassware, cups and mugs.
+- Cutlery and serving trays.
+
+## 8. Kitchen Storage & Organization
+- Airtight containers.
+- Food storage jars.
+- Pantry organizers.
+- Refrigerator organizers.
+- Spice containers.
+- Lunch boxes.
+- Water bottles and food flasks.
+- Kitchen shelving and racks.
+- Drawer organizers.
+- Kitchen cabinets and accessories.
+
+## 9. Cleaning & Household Essentials
+- Dishwashing products.
+- Kitchen cleaners.
+- Sponges and scrubbers.
+- Garbage bags and bins.
+- Tissues and paper towels.
+- Laundry supplies.
+- Household cleaning products.
+- Bathroom essentials.
+- General home-care products.
+
+## 10. Kitchen Furniture & Dining
+- Kitchen islands.
+- Dining tables and chairs.
+- Kitchen stools.
+- Storage cabinets.
+- Serving trolleys.
+- Kitchen shelves.
+- Dining accessories.
+
+## 11. Smart Kitchen Technology
+- Smart kitchen appliances.
+- Digital kitchen scales.
+- Smart cooking devices.
+- Connected coffee machines.
+- Kitchen timers and sensors.
+- Smart food storage solutions.
+
+Keep grocery products, appliances, cookware and household items as clearly separated departments with appropriate navigation and filters.
+
+# PART 2 — SMART GROCERY WEIGHT & MEASUREMENT SYSTEM
+
+Build an intelligent quantity selection system for grocery products.
+
+### Weight measurements
+Support:
+- Grams (g).
+- Kilograms (kg).
+- Half kilogram.
+- Quarter kilogram.
+- Custom weight entry where supported by the seller.
+
+**Maximum weight: 100 kg per product per order.**
+
+Examples:
+- 250 g.
+- 500 g.
+- 750 g.
+- 1 kg.
+- 1.5 kg.
+- 2 kg.
+- 5 kg.
+- 10 kg.
+- 25 kg.
+- 50 kg.
+- 100 kg.
+
+### Other measurement types
+
+Support:
+- Piece.
+- Dozen.
+- Pack.
+- Bottle.
+- Box.
+- Tray.
+- Bundle.
+- Litre (L).
+- Millilitre (ml).
+
+Examples:
+- Eggs: pieces, half dozen or dozen.
+- Milk: 500 ml, 1 L or 2 L.
+- Oil: 1 L, 3 L or 5 L.
+- Rice: 1 kg, 5 kg or 10 kg.
+- Vegetables: selectable weight.
+
+### Automatic conversion and pricing
+
+- 1000 g = 1 kg.
+- 500 g = 0.5 kg.
+- 2500 g = 2.5 kg.
+
+Calculate prices dynamically using actual seller-defined prices.
+
+Example: if a product costs PKR 400 per kg:
+- 250 g = PKR 100.
+- 500 g = PKR 200.
+- 1 kg = PKR 400.
+- 2 kg = PKR 800.
+
+These are illustrative calculations, not fixed prices.
+
+Enforce quantity limits on both frontend and backend. Respect seller-defined minimum quantities, stock, packaging and purchase restrictions.
+
+The 100 kg limit applies to weight-based grocery products, not appliances or other individually sold products.
+
+# PART 3 — FIX THE REPEATED PRODUCT IMAGE BUG
+
+The supplied screenshot shows the same coffee-machine photograph repeated across different product cards, including refrigerators and dishwashers.
+
+This is a serious product catalog and image-mapping issue.
+
+Fix the underlying problem.
+
+### Technical investigation
+
+Inspect:
+- Product database image fields.
+- Product IDs and image associations.
+- Image URLs.
+- Product card components.
+- Image fallback logic.
+- Category mappings.
+- CDN and caching.
+- Backend product responses.
+
+### Correct image requirements
+
+- Refrigerator → actual refrigerator photograph.
+- Dishwasher → actual dishwasher photograph.
+- Coffee machine → actual coffee machine photograph.
+- Electric kettle → actual kettle photograph.
+- Blender → actual blender photograph.
+- Cookware → actual cookware photograph.
+
+Every product must display its own relevant photograph.
+
+Support multiple images per product, correct variant images, reliable fallbacks and working image URLs.
+
+Never use random unrelated stock images or one generic image for unrelated products.
+
+Do not fix this by manually changing a few image URLs in one component. Correct the database mappings, API responses and frontend rendering logic.
+
+# PART 4 — COUNTRY-SPECIFIC APPLIANCE BRANDS
+
+Appliance brands and models must adapt to the customer's selected country and genuine marketplace availability.
+
+Examples:
+
+**Pakistan**
+Dawlance, Haier, PEL, Orient, Waves, Westpoint, Anex, National, Kenwood, Philips, Samsung and LG.
+
+**India**
+Prestige, Bajaj, Havells, Crompton, Butterfly, Usha, Pigeon, IFB, Voltas, Godrej, Whirlpool, Samsung and LG.
+
+**United States**
+KitchenAid, Whirlpool, GE Appliances, Frigidaire, Maytag, Cuisinart, Ninja, Instant, Vitamix, Breville, Hamilton Beach, Bosch, Samsung and LG.
+
+**United Kingdom**
+Russell Hobbs, Dualit, Morphy Richards, Swan, Kenwood, Bosch, Hotpoint, Beko, Smeg, Ninja, Philips, Samsung and LG.
+
+**UAE and other countries**
+Display brands and models genuinely available in each market.
+
+These are examples, not claims of official partnerships or guaranteed stock.
+
+Show appropriate local models, product specifications, warranty information and seller availability.
+
+# PART 5 — VINTORA FOOD: COMPLETE RESTAURANT & FOOD PLATFORM
+
+Transform VINTORA FOOD into a complete restaurant discovery, online ordering, takeaway and dining reservation platform.
+
+## 1. Restaurant Discovery
+
+Include:
+- Fine dining and luxury restaurants.
+- Casual dining.
+- Fast food.
+- Cafés and coffee shops.
+- Bakeries and dessert shops.
+- Pizza and burger restaurants.
+- Chinese, Japanese and Korean restaurants.
+- Thai and Italian restaurants.
+- Mexican and Turkish restaurants.
+- Middle Eastern restaurants.
+- Pakistani and Indian restaurants.
+- BBQ and grill restaurants.
+- Seafood restaurants.
+- Vegetarian and vegan restaurants.
+- Family restaurants.
+- Buffets.
+- Street food.
+- Cloud kitchens.
+
+## 2. Restaurant Storefronts
+
+Each participating restaurant must have:
+- Restaurant name and branding.
+- Real restaurant photographs.
+- Interior and ambience gallery.
+- Food photography.
+- Address and location.
+- Opening hours.
+- Contact information.
+- Complete digital menu.
+- Food categories and prices.
+- Genuine customer reviews.
+- Delivery and pickup availability.
+- Table reservation availability.
+- Restaurant policies.
+
+Do not invent restaurants, partnerships, menus, ratings or availability.
+
+## 3. Online Food Ordering
+
+Customers must be able to order food directly through VINTORA.
+
+Implement:
+- Complete digital menus.
+- Food categories.
+- Real food images.
+- Food descriptions and prices.
+- Item customization.
+- Sizes and portions.
+- Toppings and add-ons.
+- Special instructions.
+- Quantity selection.
+- Cart management.
+- Valid promotional offers.
+- Delivery or pickup selection.
+- Address selection.
+- Payment options.
+- Order confirmation.
+- Order status tracking.
+- Cancellation and refund workflows.
+
+Support individual meals, family deals, meal combos, beverages, desserts and complete meal packages.
+
+## 4. Restaurant Table Reservation
+
+Build a complete reservation system.
+
+Customers must be able to:
+- Select a restaurant.
+- Choose a reservation date.
+- View genuinely available time slots.
+- Select the number of guests.
+- Choose table preferences.
+- Select indoor or outdoor seating where available.
+- Select smoking or non-smoking preferences where supported.
+- Add special occasion information.
+- Add additional requests.
+- Confirm reservations.
+- View reservation history.
+- Modify or cancel reservations.
+- Receive email and in-app confirmations.
+- Receive reservation reminders.
+
+### Real-time reservation availability
+
+- Prevent double bookings.
+- Verify table availability.
+- Respect restaurant opening hours.
+- Respect seating capacity.
+- Support restaurant-defined reservation durations.
+- Update availability after booking and cancellation.
+- Allow restaurant staff to manage reservations.
+- Support deposits or advance payments only where genuinely configured.
+
+Never show fake available slots or confirm reservations without acceptance from the restaurant's booking system.
+
+## 5. Dine-In Experience
+
+Support restaurant discovery by location, menu browsing before visiting, table reservations, special dining experiences, verified reviews, directions, booking references or QR codes and pre-ordering where supported.
+
+## 6. Restaurant Partner Dashboard
+
+Authorized restaurant staff should be able to:
+- Manage restaurant profiles.
+- Update menus and prices.
+- Upload food photography.
+- Manage opening hours.
+- Control delivery and pickup.
+- Receive and manage orders.
+- Update order statuses.
+- Manage reservations.
+- Configure tables and available slots.
+- Manage promotions.
+- Review customer feedback.
+- View sales and reservation analytics.
+
+# PART 6 — GPS-BASED CURRENT LOCATION, ADDRESS & DELIVERY SYSTEM
+
+Implement a complete, accurate and secure location-based delivery system across BOTH the VINTORA website and mobile application.
+
+Use the customer's actual device location when permission is granted. Support precise delivery addresses, saved addresses, map-based selection and delivery serviceability verification.
+
+## 1. CURRENT LOCATION DETECTION
+
+Whenever a customer starts delivery checkout, check whether a valid saved delivery address exists.
+
+If no saved address exists, ask:
+
+"Would you like to share your current location for delivery?"
+
+Provide these options:
+- Use My Current Location.
+- Enter Address Manually.
+- Select Location on Map.
+- Add a New Delivery Address.
+
+When the customer selects Use My Current Location:
+
+1. Request permission through the official browser or device location permission system.
+2. Obtain actual device coordinates when permission is granted.
+3. Use a reliable reverse-geocoding service to convert coordinates into a readable address.
+4. Display the detected address to the customer.
+5. Show the delivery point on an interactive map.
+6. Allow the customer to adjust the map pin.
+7. Ask the customer to confirm the exact delivery location.
+
+Never silently access the user's location or claim that GPS detection succeeded without actual permission and successful retrieval.
+
+## 2. EXACT DELIVERY LOCATION
+
+Support precise delivery points.
+
+Capture and manage:
+- Latitude.
+- Longitude.
+- Complete street address.
+- House, apartment or building number.
+- Building and floor details.
+- Area or neighbourhood.
+- City.
+- State or province.
+- Postal code where applicable.
+- Country.
+- Nearby landmark.
+- Delivery instructions.
+
+Use GPS coordinates where available, rather than relying only on a general city or neighbourhood.
+
+Allow customers to move the map pin to the exact entrance, building or delivery point.
+
+Display the selected location clearly before checkout confirmation.
+
+Keep GPS accuracy information where available. If accuracy is poor, ask the customer to adjust or confirm the location rather than presenting it as perfectly precise.
+
+## 3. SAVED DELIVERY ADDRESSES
+
+Build a complete address management system.
+
+Customers must be able to:
+- Save their current location.
+- Add multiple delivery addresses.
+- Edit existing addresses.
+- Delete addresses.
+- Set a default address.
+- Label addresses Home, Work or Other.
+- Choose a different saved address at checkout.
+- Share their location again when needed.
+
+Persist saved addresses securely in the customer's account and database.
+
+Guest users should be able to select an address and retain it during their active shopping session, subject to privacy and storage controls.
+
+## 4. SMART LOCATION FLOW DURING CHECKOUT
+
+Implement this complete workflow:
+
+Customer adds products to cart
+→ Opens checkout
+→ System checks for a valid saved delivery address
+→ If an address exists, display it for confirmation
+→ If no address exists, request location or manual address entry
+→ Customer confirms the exact delivery point
+→ System checks delivery eligibility
+→ Display available delivery methods and charges
+→ Customer reviews the complete order
+→ Customer explicitly confirms the order
+→ Order is sent to the appropriate seller or fulfillment partner.
+
+Never place an order merely because location permission was granted.
+
+The customer must explicitly confirm both the delivery address and final order.
+
+## 5. DELIVERY SERVICEABILITY CHECK
+
+Before accepting an order, verify whether the selected address is serviceable.
+
+Check:
+- Seller delivery coverage.
+- Grocery store delivery radius.
+- Restaurant delivery zones.
+- Available delivery partners.
+- Product shipping restrictions.
+- Destination country.
+- Estimated delivery time.
+- Delivery fees.
+
+If the selected address is outside the service area, clearly inform the customer and suggest available alternatives.
+
+Do not display fake delivery availability, delivery fees or estimated arrival times.
+
+Recheck serviceability and stock on the backend when the order is submitted to prevent outdated checkout information.
+
+## 6. LIVE ORDER TRACKING
+
+Where a genuine delivery partner integration exists, provide:
+- Order preparation status.
+- Dispatch status.
+- Delivery partner assignment.
+- Live delivery location.
+- Estimated arrival.
+- Delivery completion status.
+
+Live tracking must only appear when actual tracking data is available.
+
+If live tracking is unavailable, show accurate order status updates instead.
+
+Do not simulate moving delivery vehicles or invent GPS coordinates.
+
+## 7. LOCATION SUPPORT ACROSS ALL VINTORA SERVICES
+
+**VINTORA MARKETPLACE**
+- Shipping address selection.
+- Seller shipping eligibility.
+- Delivery estimates.
+- Shipping cost calculation.
+
+**VINTORA FRESH / GROCERY**
+- Nearby grocery availability.
+- Grocery delivery coverage.
+- Local store selection.
+- Scheduled grocery delivery.
+- Exact delivery address.
+
+**VINTORA FOOD**
+- Nearby restaurant discovery.
+- Restaurant delivery eligibility.
+- Food delivery address.
+- Pickup location selection.
+- Restaurant discovery by location.
+- Table reservations based on the selected restaurant's actual location.
+
+For restaurant reservations, use the restaurant's location and booking details. Do not incorrectly treat the customer's home address as the reservation destination.
+
+## 8. WEBSITE LOCATION SUPPORT
+
+For the website:
+- Use the browser's native Geolocation API.
+- Request permission only when the customer chooses a location-dependent action.
+- Handle permission denied, location unavailable and timeout errors.
+- Provide manual address entry and map selection alternatives.
+- Use secure HTTPS in production because browser geolocation requires a secure context, apart from supported local development contexts.
+
+## 9. MOBILE APPLICATION LOCATION SUPPORT
+
+For the mobile application:
+- Use native location permissions and platform-supported location services.
+- Handle foreground permission states correctly.
+- Support interactive map selection.
+- Handle denied or permanently denied permissions.
+- Provide manual address entry as an alternative.
+- Do not request background location unless a separately justified feature genuinely requires it and the customer explicitly consents.
+
+Both platforms must share consistent address data and delivery rules.
+
+## 10. LOCATION PRIVACY & SECURITY
+
+- Obtain explicit user permission before accessing device location.
+- Explain why location is required.
+- Do not access location in the background unnecessarily.
+- Protect stored delivery addresses.
+- Restrict address access to authorized services and personnel.
+- Use secure API communication.
+- Never expose customer coordinates publicly.
+- Allow users to edit or delete saved addresses.
+- Never claim a manually entered location is GPS-verified.
+- Do not confuse GPS accuracy with confirmed physical delivery.
+- Do not store unnecessary location history.
+
+# PART 7 — COMPLETE INTERNATIONAL COUNTRY CUSTOMIZATION
+
+VINTORA must operate as a global marketplace, not a Pakistan-only platform.
+
+The selected country must influence the actual shopping experience, not just the currency symbol.
+
+### Pakistan
+- Pakistani grocery products and regional ingredients.
+- Local appliance brands and models.
+- Local grocery stores and restaurants.
+- PKR pricing.
+- Supported local payment and delivery services.
+
+### India
+- Indian grocery products and regional ingredients.
+- Indian appliance brands and models.
+- Local restaurants and cuisines.
+- INR pricing.
+- Supported local payment and delivery services.
+
+### United States
+- Local grocery products and supermarkets.
+- Relevant appliance brands and models.
+- Local restaurants and dining experiences.
+- USD pricing.
+- Supported local services.
+
+### United Kingdom
+- Local grocery products.
+- Local appliance brands and models.
+- Local restaurants and delivery services.
+- GBP pricing.
+
+### UAE
+- Locally available products, appliance brands and restaurants.
+- AED pricing.
+- Supported local services.
+
+Apply the same architecture to additional supported countries.
+
+### Country customization requirements
+
+Adapt:
+- Product availability.
+- Brands and manufacturers.
+- Local sellers.
+- Product models.
+- Currency and pricing.
+- Payment methods.
+- Bank options where genuinely integrated.
+- Grocery availability.
+- Restaurant availability.
+- Delivery coverage.
+- Taxes and import duties where applicable.
+- Warranty and return policies.
+- Language and regional formatting.
+- Measurement units.
+- Electrical voltage, frequency and plug compatibility.
+- Address formats and postal codes.
+
+Do not force a country based solely on IP detection. IP can suggest a market, but the customer must control their country preference.
+
+Country and language selections must be independent.
+
+A customer's selected country, actual device location and delivery destination may be different. Keep these concepts separate and handle them correctly.
+
+# PART 8 — DATABASE-DRIVEN GLOBAL CATALOG & LOCATION ARCHITECTURE
+
+Do not hardcode country-specific products, brands, restaurants or delivery zones into frontend components.
+
+Create configurable data structures for:
+
+- Countries and markets.
+- Products and categories.
+- Brands and manufacturers.
+- Sellers and stores.
+- Product images.
+- Prices and currencies.
+- Measurement units.
+- Stock and availability.
+- Product specifications.
+- Warranty and return policies.
+- Customer addresses.
+- Location coordinates.
+- Delivery zones and coverage.
+- Delivery fees and estimates.
+- Restaurant profiles.
+- Menus and food items.
+- Restaurant tables and booking availability.
+- Orders and reservations.
+- Delivery partners and tracking information.
+
+Each product should have the correct market availability, seller, price, currency, product images and specifications.
+
+Support adding countries, sellers, brands, products, restaurants and delivery regions without rewriting the frontend.
+
+Use appropriate validation, indexes, ownership rules and access controls for customer addresses and coordinates.
+
+# PART 9 — PREMIUM PRODUCT, FOOD & LOCATION INTERFACE
+
+Maintain VINTORA's established vintage-luxury identity.
+
+Create distinct, premium experiences for:
+- Grocery shopping.
+- Kitchen appliances.
+- Kitchen accessories.
+- Restaurant discovery.
+- Food ordering.
+- Table reservations.
+- Location selection.
+- Saved delivery addresses.
+- Order tracking.
+
+### Grocery and appliance cards
+
+Display:
+- Correct product photograph.
+- Product name.
+- Brand.
+- Actual price.
+- Measurement or unit.
+- Stock status.
+- Seller information.
+- Relevant specifications.
+- Quantity selector.
+- Add to Cart.
+
+For appliances, show model, capacity, specifications, warranty and variants.
+
+For groceries, show price per kg, gram, litre, pack or piece.
+
+### Restaurant cards
+
+Display:
+- Restaurant image.
+- Name.
+- Cuisine.
+- Menu preview.
+- Actual ratings where available.
+- Delivery and pickup information.
+- Reservation availability where supported.
+
+### Location interface
+
+Create:
+- Elegant location selection modal.
+- Interactive map.
+- Current location button.
+- Address search.
+- Map pin adjustment.
+- Saved address cards.
+- Clear permission messages.
+- Delivery coverage status.
+- Address confirmation screen.
+
+Ensure the entire experience works beautifully on small mobile phones, smartphones, tablets, laptops, desktops and large displays.
+
+# PART 10 — UNIFIED ACCOUNT, SEPARATE FULFILLMENT
+
+Maintain one VINTORA customer account across all destinations.
+
+However, implement the correct independent fulfillment workflows:
+
+- Grocery orders: grocery seller fulfillment.
+- Appliance orders: appropriate shipping and warranty workflow.
+- Restaurant orders: restaurant delivery or pickup.
+- Table reservations: independent reservation management.
+
+Do not combine incompatible products and services into an invalid checkout.
+
+Preserve customer order history and restaurant reservation history separately.
+
+Use the selected delivery address for delivery orders, and the selected restaurant location for dine-in reservations.
+
+# PART 11 — TESTING, IMPLEMENTATION & QUALITY CONTROL
+
+Before implementation:
+
+1. Inspect the existing VINTORA project architecture.
+2. Review frontend, backend and database.
+3. Check current product, grocery, restaurant and location functionality.
+4. Identify existing bugs and incomplete integrations.
+5. Protect existing working features and customer data.
+6. Plan required APIs, data models and integrations.
+7. Implement frontend and backend together.
+8. Test real user journeys.
+9. Inspect the actual rendered website and mobile application.
+10. Fix issues discovered during testing.
+
+### Required product and grocery tests
+- Browse grocery products.
+- Select 250 g, 500 g, 1 kg and other quantities.
+- Attempt to exceed 100 kg.
+- Verify automatic unit conversion.
+- Verify actual dynamic pricing.
+- Purchase kitchen appliances.
+- Verify country-specific brands and models.
+- Check product image correctness.
+- Change country and verify actual marketplace customization.
+
+### Required restaurant tests
+- Discover a restaurant.
+- Browse its actual menu.
+- Customize food.
+- Place a food order.
+- Select delivery or pickup.
+- Reserve a restaurant table.
+- Modify a reservation.
+- Cancel a reservation.
+- Manage restaurant orders and reservations.
+
+### Required location tests
+- Location permission granted.
+- Location permission denied.
+- Location services disabled.
+- GPS unavailable.
+- Location request timeout.
+- Inaccurate GPS results.
+- Manual address entry.
+- Map pin adjustment.
+- Saved address selection.
+- Address editing and deletion.
+- Default address selection.
+- Out-of-service-area delivery.
+- Guest checkout.
+- Authenticated checkout.
+- Different countries and delivery regions.
+- Correct restaurant location for reservations.
+- Correct delivery address for grocery, marketplace and food orders.
+
+### Required device tests
+- Small mobile phones.
+- Standard smartphones.
+- Tablets.
+- Laptops.
+- Desktop browsers.
+
+Test both the website and mobile application, not just one platform.
+
+### Integration requirements
+
+If mapping, reverse geocoding, payment, inventory, restaurant reservation, delivery tracking or delivery partner credentials are missing, identify the exact provider and configuration required.
+
+Do not create fake location detection, fake delivery coverage, fake inventory, fake restaurant availability, fake booking confirmations, fake payment confirmations or simulated live tracking.
+
+Provide live website and mobile previews during development so the actual changes can be inspected.
+
+# FINAL OBJECTIVE
+
+VINTORA GROCERY must become a complete global grocery, kitchen appliances, cookware, kitchen accessories and household essentials marketplace.
+
+VINTORA FOOD must become a complete restaurant discovery, food ordering, takeaway and table reservation platform.
+
+The location system must allow customers to share their actual current location, confirm their exact delivery point, save multiple addresses and receive orders at the selected address when the relevant seller or delivery service supports that destination.
+
+The entire VINTORA ecosystem must adapt intelligently to each supported country, with locally relevant products, brands, prices, restaurants, payment methods, delivery services and address formats.
+
+Build a genuinely functional, secure, scalable and visually premium international marketplace across both the website and mobile application.
