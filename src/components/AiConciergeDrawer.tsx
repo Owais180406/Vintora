@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Send, X, Compass, ImagePlus, Trash2 } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
+import { renderVintoraText } from './VintoraLogo.tsx';
 import { authFetch } from '../lib/firebase.ts';
 import { formatMoney } from '../lib/currency.ts';
 import type { AiChatMessage, CartItemView, CurrencyCode, ProductSummary } from '../types.ts';
@@ -274,7 +275,7 @@ export function AiConciergeDrawer({
                     className="w-40 h-28 object-cover rounded-[4px] mb-2 border border-[#C9A46B]/30"
                   />
                 )}
-                <p className="whitespace-pre-line">{msg.text}</p>
+                <p className="whitespace-pre-line">{renderVintoraText(msg.text)}</p>
               </div>
 
               {msg.recommendedProducts && msg.recommendedProducts.length > 0 && (

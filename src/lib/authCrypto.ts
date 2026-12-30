@@ -111,7 +111,25 @@ export function clearSessionCookie(req: Request, res: Response): void {
   res.setHeader('Set-Cookie', attrs.join('; '));
 }
 
-// Verify Origin/Host or explicit X-Requested-With header for cookie-authenticated mutations
+export function getAllowedOrigins(): Set<string> {
+  const raw = process.env['ALLOWED_ORIGINS'] ?? '';
+  const origins = new Set<string>();
+  for (const entry of raw.split(',')) {
+    const trimmed = entry.trim().replace(/\/+$/, '');
+    if (!trimmed || trimmed === '*') continue;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        origins.add(parsed.origin.toLowerCase());
+      }
+    } catch {
+      // Ignore malformed origin entries
+    }
+  }
+  return origins;
+}
+
+// Verify Origin/Host (or strictly allowlisted ALLOWED_ORIGINS) or explicit X-Requested-With header for cookie-authenticated mutations
 export function verifyCsrfIfCookieAuth(req: Request): boolean {
   const method = req.method.toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
@@ -122,12 +140,15 @@ export function verifyCsrfIfCookieAuth(req: Request): boolean {
   const origin = req.headers.origin;
   if (!origin) return false;
   try {
-    const originHost = new URL(origin).host.toLowerCase();
+    const parsedOrigin = new URL(origin);
+    const normalizedOrigin = parsedOrigin.origin.toLowerCase();
+    const originHost = parsedOrigin.host.toLowerCase();
     const expectedHost = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '')
       .split(',')[0]
       ?.trim()
       .toLowerCase();
-    return Boolean(expectedHost && originHost === expectedHost);
+    if (expectedHost && originHost === expectedHost) return true;
+    return getAllowedOrigins().has(normalizedOrigin);
   } catch {
     return false;
   }

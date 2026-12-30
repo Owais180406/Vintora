@@ -27,12 +27,14 @@ import {
   logOut,
   signInWithGoogle,
 } from './lib/firebase.ts';
+import { apiFetch, parseApiJson } from './lib/apiClient.ts';
 import { CURRENCY_META } from './lib/currency.ts';
 import { COUNTRY_LIST, SUPPORTED_CURRENCIES, getCountryConfig } from './lib/commerceConfig.ts';
 import { getUiStrings, isRtlLanguage } from './lib/i18n.ts';
-import { VintoraLogo } from './components/VintoraLogo.tsx';
+import { VintoraLogo, renderVintoraText } from './components/VintoraLogo.tsx';
 import { CountryCurrencySelector } from './components/CountryCurrencySelector.tsx';
-import { PageTransition, ScrollProgressBar } from './components/MotionPrimitives.tsx';
+import { PageTransition, ScrollProgressBar, VINTORA_EASE } from './components/MotionPrimitives.tsx';
+import { VintoraOpeningExperience } from './components/VintoraOpeningExperience.tsx';
 import { AuthEntryScreen, type AuthScreenTab } from './components/AuthEntryScreen.tsx';
 import { LandingPageView } from './components/LandingPageView.tsx';
 import { MobileWelcomeView } from './components/MobileWelcomeView.tsx';
@@ -244,10 +246,10 @@ export default function App() {
   const fetchBrands = async (code: string) => {
     setLoadingBrands(true);
     try {
-      const res = await fetch(`/api/brands?country=${encodeURIComponent(code)}`);
+      const res = await apiFetch(`/api/brands?country=${encodeURIComponent(code)}`);
       if (res.ok) {
-        const data = await res.json();
-        setBrands(Array.isArray(data.brands) ? data.brands : []);
+        const data = await parseApiJson(res);
+        setBrands(Array.isArray(data.brands) ? (data.brands as MarketBrandItem[]) : []);
       }
     } catch {
       // keep existing gracefully
@@ -261,19 +263,23 @@ export default function App() {
     setCatalogError(null);
     try {
       const [catRes, prodRes, vidRes] = await Promise.all([
-        fetch('/api/categories'),
-        fetch(`/api/products?limit=60&country=${encodeURIComponent(code)}`),
-        fetch('/api/videos'),
+        apiFetch('/api/categories'),
+        apiFetch(`/api/products?limit=60&country=${encodeURIComponent(code)}`),
+        apiFetch('/api/videos'),
       ]);
       if (!catRes.ok || !prodRes.ok) {
-        throw new Error('Unable to load the marketplace catalog.');
+        throw new Error(
+          catRes.status === 404 || prodRes.status === 404
+            ? 'Marketplace API is unreachable (404). Please verify the backend server is running.'
+            : 'Unable to load the marketplace catalog.',
+        );
       }
-      const catData = await catRes.json();
-      const prodData = await prodRes.json();
-      const vidData = vidRes.ok ? await vidRes.json() : { videos: [] };
-      setCategories(catData.categories ?? []);
-      setProducts(prodData.products ?? []);
-      setVideos(vidData.videos ?? []);
+      const catData = await parseApiJson(catRes);
+      const prodData = await parseApiJson(prodRes);
+      const vidData = vidRes.ok ? await parseApiJson(vidRes) : { videos: [] };
+      setCategories((catData.categories as CategoryView[]) ?? []);
+      setProducts((prodData.products as ProductSummary[]) ?? []);
+      setVideos((vidData.videos as ShoppableVideoView[]) ?? []);
     } catch (err) {
       setCatalogError(err instanceof Error ? err.message : 'Catalog loading failed.');
     } finally {
@@ -413,17 +419,17 @@ export default function App() {
 
   useEffect(() => {
     fetchCatalog(countryCode);
-    fetch('/api/commerce/rates')
-      .then((r) => (r.ok ? r.json() : null))
+    apiFetch('/api/commerce/rates')
+      .then((r) => (r.ok ? parseApiJson(r) : null))
       .then((data) => {
         if (data?.rates && typeof data.rates === 'object') {
-          setFxRates(data.rates);
+          setFxRates(data.rates as Record<string, number>);
         }
       })
       .catch(() => {});
 
-    fetch('/api/auth/config-status')
-      .then((r) => (r.ok ? r.json() : null))
+    apiFetch('/api/auth/config-status')
+      .then((r) => (r.ok ? parseApiJson(r) : null))
       .then((data) => {
         if (data && typeof data.googleOAuthConfigured === 'boolean') {
           setGoogleOAuthConfigured(data.googleOAuthConfigured);
@@ -435,8 +441,8 @@ export default function App() {
     try {
       const savedCountry = window.localStorage.getItem(COUNTRY_KEY);
       if (!savedCountry) {
-        fetch('/api/commerce/suggest-country')
-          .then((r) => (r.ok ? r.json() : null))
+        apiFetch('/api/commerce/suggest-country')
+          .then((r) => (r.ok ? parseApiJson(r) : null))
           .then((data) => {
             if (data?.suggestedCountryCode && data.suggestedCountryCode !== countryCode) {
               setSuggestedCountry(String(data.suggestedCountryCode));
@@ -755,7 +761,7 @@ export default function App() {
   };
 
   const handleLikeVideo = async (videoId: number) => {
-    const res = await fetch(`/api/videos/${videoId}/like`, { method: 'POST' });
+    const res = await apiFetch(`/api/videos/${videoId}/like`, { method: 'POST' });
     if (res.ok) {
       const updated = (await res.json()) as { id: number; likesCount: number };
       setVideos((prev) =>
@@ -947,8 +953,21 @@ export default function App() {
   if (!authReady) {
     return (
       <div className="min-h-screen w-full vintora-ambient-espresso flex flex-col items-center justify-center gap-4 px-6">
-        <VintoraLogo tone="gold" size="xl" />
-        <div className="w-40 h-[1px] vintora-gold-rule" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.55, ease: VINTORA_EASE }}
+        >
+          <VintoraLogo tone="gold" size="xl" />
+        </motion.div>
+        <div className="w-40 h-[1px] bg-[#3D3027] overflow-hidden">
+          <motion.div
+            initial={{ x: '-100%' }}
+            animate={{ x: '100%' }}
+            transition={{ duration: 1.25, repeat: Infinity, ease: 'easeInOut' }}
+            className="h-full w-full bg-gradient-to-r from-transparent via-[#E7CA94] to-transparent"
+          />
+        </div>
       </div>
     );
   }
@@ -1008,6 +1027,7 @@ export default function App() {
     if (isMobileViewport) {
       return (
         <MotionConfig reducedMotion="user">
+          <VintoraOpeningExperience />
           <MobileWelcomeView
             countryCode={countryCode}
             languageCode={language}
@@ -1053,6 +1073,7 @@ export default function App() {
 
     return (
       <MotionConfig reducedMotion="user">
+        <VintoraOpeningExperience />
         <AuthEntryScreen
           mode="entry"
           initialTab="welcome"
@@ -1073,6 +1094,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <VintoraOpeningExperience />
       <div className="min-h-screen flex flex-col bg-[#16120F] text-[#1D1713] pb-16 md:pb-0">
         {gmpQuotaExceeded && (
           <div className="sticky top-0 z-50 bg-amber-50 border-b border-amber-300 text-amber-950 px-4 py-2 text-xs flex items-center justify-between gap-3">
@@ -1187,11 +1209,19 @@ export default function App() {
                   setCheckoutImmediately(false);
                   setCartOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-[#F7F3EC] hover:text-[#DFC08A] rounded-[4px] border border-[#3D3027] bg-[#211A15] hover:border-[#C9A46B]/60 whitespace-nowrap shrink-0 transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-sm font-medium text-[#F7F3EC] hover:text-[#DFC08A] rounded-[4px] border border-[#3D3027] bg-[#211A15] hover:border-[#C9A46B]/60 whitespace-nowrap shrink-0 transition-colors active:scale-95"
                 aria-label="Open shopping bag"
               >
                 <ShoppingBag className="w-4 h-4 text-[#DFC08A] stroke-[1.7]" />
-                <span className="tabular-nums text-xs font-semibold">{bagCount}</span>
+                <motion.span
+                  key={bagCount}
+                  initial={{ scale: 0.72, opacity: 0.6 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 24 }}
+                  className="tabular-nums text-xs font-semibold inline-block"
+                >
+                  {bagCount}
+                </motion.span>
               </button>
 
               <div className="relative hidden sm:block">
@@ -1203,18 +1233,31 @@ export default function App() {
                   aria-haspopup="menu"
                 >
                   <span>{isSignedIn ? (profile?.displayName?.split(' ')[0] || 'Account') : 'Menu & Sign In'}</span>
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      profileMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
+                <AnimatePresence>
                 {profileMenuOpen && (
                   <>
-                    <div
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.16 }}
                       className="fixed inset-0 z-40"
                       onClick={() => setProfileMenuOpen(false)}
                     />
-                    <div
+                    <motion.div
                       role="menu"
-                      className="absolute right-0 mt-2 w-64 z-50 rounded-[6px] bg-[#1D1713] border border-[#C9A46B]/40 shadow-2xl p-2 text-xs text-[#F7F3EC] space-y-1"
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: VINTORA_EASE }}
+                      className="origin-top-right absolute right-0 mt-2 w-64 z-50 rounded-[6px] bg-[#1D1713] border border-[#C9A46B]/40 shadow-2xl p-2 text-xs text-[#F7F3EC] space-y-1"
                     >
                       <div className="px-2.5 py-2 border-b border-[#3D3027] space-y-2">
                         <p className="text-[11px] text-[#A89A8A]">
@@ -1312,9 +1355,10 @@ export default function App() {
                           </button>
                         </>
                       )}
-                    </div>
+                    </motion.div>
                   </>
                 )}
+                </AnimatePresence>
               </div>
 
               <button
@@ -1329,8 +1373,15 @@ export default function App() {
           </div>
 
           {/* Mobile & Tablet Drawer Menu */}
+          <AnimatePresence>
           {mobileMenuOpen && (
-            <div className="lg:hidden absolute top-[66px] inset-x-0 bg-[#1B1511] border-b border-[#C9A46B]/30 shadow-2xl px-5 py-5 space-y-1.5 z-40">
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: VINTORA_EASE }}
+              className="lg:hidden absolute top-[66px] inset-x-0 bg-[#1B1511]/98 backdrop-blur-md border-b border-[#C9A46B]/30 shadow-2xl px-5 py-5 space-y-1.5 z-40"
+            >
               {[
                 { id: 'home' as const, label: 'Home' },
                 { id: 'marketplace' as const, label: ui.marketplace },
@@ -1405,13 +1456,21 @@ export default function App() {
                   {isSignedIn ? 'My Account & Orders' : 'Sign In / Create Account'}
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
+          </AnimatePresence>
         </header>
 
         {/* Opt-in Country Suggestion Banner (never silently overrides user choice) */}
+        <AnimatePresence>
         {suggestedCountry && suggestedCountry !== countryCode && (
-          <div className="bg-[#2B211B] border-b border-[#C9A46B]/30 text-[#F7F3EC] px-4 py-2 text-xs">
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: VINTORA_EASE }}
+            className="bg-[#2B211B] border-b border-[#C9A46B]/30 text-[#F7F3EC] px-4 py-2 text-xs"
+          >
             <div className="vintora-container flex flex-wrap items-center justify-between gap-2">
               <span>
                 Detected region: <strong>{getCountryConfig(suggestedCountry).name}</strong>. Switch shopping market to {getCountryConfig(suggestedCountry).defaultCurrency}?
@@ -1433,8 +1492,9 @@ export default function App() {
                 </button>
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
+        </AnimatePresence>
 
         {/* Main Content */}
         <main className="flex-1">
@@ -1642,7 +1702,7 @@ export default function App() {
                               : 'bg-[#FCFBF8] text-[#4E433A] border-[#DCD2C2]'
                           }`}
                         >
-                          {t.label}
+                          {renderVintoraText(t.label)}
                         </button>
                       ))}
                     </div>
@@ -2006,10 +2066,17 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => navigate(item.id)}
-                className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
+                className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                   active ? 'text-[#DFC08A]' : 'text-[#B5A796]'
                 }`}
               >
+                {active && (
+                  <motion.span
+                    layoutId="mobileNavIndicator"
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                    className="absolute top-0 inset-x-3 h-[2px] rounded-b-full bg-gradient-to-r from-[#B8904C] via-[#F0D9AA] to-[#B8904C]"
+                  />
+                )}
                 <Icon className="w-4 h-4 stroke-[1.8]" />
                 <span>{item.label}</span>
               </button>
@@ -2022,14 +2089,20 @@ export default function App() {
               setCheckoutImmediately(false);
               setCartOpen(true);
             }}
-            className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#B5A796]"
+            className="relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#B5A796] active:scale-95 transition-transform"
           >
             <div className="relative">
               <ShoppingBag className="w-4 h-4 stroke-[1.8]" />
               {bagCount > 0 && (
-                <span className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#C9A46B] text-[#16120F] text-[9px] font-bold flex items-center justify-center tabular-nums">
+                <motion.span
+                  key={bagCount}
+                  initial={{ scale: 0.65 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 22 }}
+                  className="absolute -top-1.5 -right-2 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#C9A46B] text-[#16120F] text-[9px] font-bold flex items-center justify-center tabular-nums"
+                >
                   {bagCount}
-                </span>
+                </motion.span>
               )}
             </div>
             <span>Bag</span>
@@ -2044,10 +2117,17 @@ export default function App() {
                     type: 'account',
                   })
             }
-            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               view === 'account' ? 'text-[#DFC08A]' : 'text-[#B5A796]'
             }`}
           >
+            {view === 'account' && (
+              <motion.span
+                layoutId="mobileNavIndicator"
+                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                className="absolute top-0 inset-x-3 h-[2px] rounded-b-full bg-gradient-to-r from-[#B8904C] via-[#F0D9AA] to-[#B8904C]"
+              />
+            )}
             {isSignedIn ? <Heart className="w-4 h-4 stroke-[1.8]" /> : <UserIcon className="w-4 h-4 stroke-[1.8]" />}
             <span>{isSignedIn ? 'Account' : 'Sign In'}</span>
           </button>
@@ -2116,15 +2196,23 @@ export default function App() {
           />
         )}
 
+        <AnimatePresence>
         {toast && (
-          <div
+          <motion.div
+            key={toast}
             role="status"
             aria-live="polite"
-            className="fixed bottom-16 md:bottom-5 right-5 z-50 px-4 py-2.5 bg-[#16120F] text-[#F7F3EC] text-xs rounded-[4px] border border-[#C9A46B]/55 shadow-xl"
+            initial={{ opacity: 0, y: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.97 }}
+            transition={{ duration: 0.28, ease: VINTORA_EASE }}
+            className="fixed bottom-16 md:bottom-5 right-5 z-50 px-4 py-2.5 bg-[#16120F]/96 backdrop-blur-md text-[#F7F3EC] text-xs rounded-[6px] border border-[#C9A46B]/55 shadow-[0_14px_34px_rgba(0,0,0,0.42)] flex items-center gap-2"
           >
-            {toast}
-          </div>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#DFC08A] shrink-0" aria-hidden="true" />
+            <span>{renderVintoraText(toast)}</span>
+          </motion.div>
         )}
+        </AnimatePresence>
       </div>
     </MotionConfig>
   );

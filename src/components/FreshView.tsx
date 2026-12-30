@@ -27,6 +27,7 @@ import type {
   FreshStoreView,
 } from '../types.ts';
 import { formatMoney } from '../lib/currency.ts';
+import { VintoraWordmark } from './VintoraLogo.tsx';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { authFetch } from '../lib/firebase.ts';
 import {
@@ -586,7 +587,7 @@ export function FreshView({
             </button>
             <p className="vintora-kicker-gold inline-flex items-center gap-1.5">
               <Leaf className="w-3.5 h-3.5" />
-              Vintora Grocery · {country.name}
+              <VintoraWordmark /> Grocery · {country.name}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.08] text-[#F7F3EC]">
               Groceries, Kitchen Appliances &amp; Home Essentials
@@ -896,6 +897,13 @@ export function FreshView({
                               <img
                                 src={resolveSuperAppImage(sug.imageUrl, 'fresh')}
                                 alt={sug.name}
+                                loading="lazy"
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  const img = e.currentTarget;
+                                  img.onerror = null;
+                                  img.style.visibility = 'hidden';
+                                }}
                                 className="w-9 h-9 rounded-[3px] object-cover shrink-0 bg-[#EAE2D5]"
                               />
                               <div className="min-w-0 flex-1">

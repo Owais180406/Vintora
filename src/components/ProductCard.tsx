@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Heart, Plus, Star } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
 import { formatMoney } from '../lib/currency.ts';
@@ -57,9 +58,15 @@ export function ProductCard({
             src={product.imageUrl}
             alt={product.title}
             fallbackLabel={product.title}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]"
+            className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.055]"
           />
         </button>
+
+        {/* Quiet diagonal specular light pass across photo on hover */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] bg-gradient-to-r from-transparent via-white/18 to-transparent skew-x-[-18deg]"
+        />
 
         {/* Quiet top-left saving callout when a real compareAtPrice exists */}
         {hasDiscount && (
@@ -68,29 +75,39 @@ export function ProductCard({
           </span>
         )}
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.84 }}
           aria-label={isSaved ? 'Remove from wishlist' : 'Save to wishlist'}
           onClick={() => onToggleWishlist(product.id)}
-          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-[#16120F]/72 backdrop-blur-md border border-[#C9A46B]/34 text-[#F7F3EC] hover:bg-[#16120F] hover:border-[#E7CA94] active:scale-90 transition-all duration-200 shadow-md"
+          className="absolute top-3 right-3 w-9 h-9 flex items-center justify-center rounded-full bg-[#16120F]/72 backdrop-blur-md border border-[#C9A46B]/34 text-[#F7F3EC] hover:bg-[#16120F] hover:border-[#E7CA94] transition-colors duration-200 shadow-md"
         >
-          <Heart
-            className={`w-4 h-4 stroke-[1.7] transition-transform duration-200 ${
-              isSaved ? 'fill-[#DFC08A] text-[#DFC08A] scale-110' : ''
-            }`}
-          />
-        </button>
+          <motion.span
+            key={isSaved ? 'saved' : 'unsaved'}
+            initial={{ scale: 0.72 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 520, damping: 20 }}
+            className="flex items-center justify-center"
+          >
+            <Heart
+              className={`w-4 h-4 stroke-[1.7] transition-colors duration-200 ${
+                isSaved ? 'fill-[#DFC08A] text-[#DFC08A]' : ''
+              }`}
+            />
+          </motion.span>
+        </motion.button>
 
         {/* Smooth slide-up quick-add bar on desktop hover */}
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.985 }}
           disabled={product.stock <= 0}
           onClick={() => onQuickAdd(product)}
           className="hidden sm:inline-flex items-center justify-center gap-1.5 w-full py-2.5 text-xs font-semibold tracking-[0.03em] bg-gradient-to-r from-[#19130F]/95 via-[#221A14]/95 to-[#19130F]/95 backdrop-blur-sm border-t border-[#C9A46B]/30 text-[#EBD1A0] hover:from-[#5C262D] hover:to-[#431B20] hover:text-white disabled:bg-[#5E554D] disabled:text-[#D9D1C7] transition-all duration-250 absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 focus-visible:translate-y-0"
         >
           <Plus className="w-3.5 h-3.5" />
           {product.stock > 0 ? 'Add to Bag' : 'Out of Stock'}
-        </button>
+        </motion.button>
       </div>
 
       {/* Rich structured metadata */}

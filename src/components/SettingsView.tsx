@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   User,
   Globe,
@@ -35,7 +36,7 @@ import {
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { PaymentDirectoryExplorer } from './PaymentDirectoryExplorer.tsx';
 import { VintoraCardsView } from './VintoraCardsView.tsx';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
 import { formatMoney, formatPaymentStatus } from '../lib/currency.ts';
 import type {
   CategoryView,
@@ -168,6 +169,7 @@ export function SettingsView({
   } | null>(null);
   const [loadingSecurity, setLoadingSecurity] = useState(false);
   const [exportingData, setExportingData] = useState(false);
+  const [brokenAvatarUrl, setBrokenAvatarUrl] = useState<string | null>(null);
 
   // Password change
   const [showChangePw, setShowChangePw] = useState(false);
@@ -599,14 +601,21 @@ export function SettingsView({
                     clearFeedback();
                     setTab(item.id);
                   }}
-                  className={`inline-flex items-center gap-2.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-[4px] whitespace-nowrap shrink-0 text-left transition-colors ${
+                  className={`relative inline-flex items-center gap-2.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium rounded-[4px] whitespace-nowrap shrink-0 text-left transition-colors ${
                     active
-                      ? 'bg-[#16120F] text-[#DFC08A] dark:bg-[#C9A46B] dark:text-[#16120F] shadow-sm'
+                      ? 'text-[#DFC08A] dark:text-[#16120F]'
                       : 'text-[#4E433A] dark:text-[#CBBFAE] bg-[#FCFBF8]/70 dark:bg-[#201A16] hover:bg-[#FCFBF8] dark:hover:bg-[#2B211B] border border-transparent hover:border-[#DCD2C2] dark:hover:border-[#3D3027]'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{item.label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="settingsActiveTabBg"
+                      transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                      className="absolute inset-0 rounded-[4px] bg-[#16120F] dark:bg-[#C9A46B] shadow-sm"
+                    />
+                  )}
+                  <Icon className="relative z-10 w-4 h-4 shrink-0" />
+                  <span className="relative z-10">{renderVintoraText(item.label)}</span>
                 </button>
               );
             })}
@@ -629,17 +638,27 @@ export function SettingsView({
             )}
 
             {notice && (
-              <div className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#2C5E44]/40 bg-[#EDF5F0] dark:bg-[#1A2A21] text-xs text-[#2C5E44] dark:text-[#8FD1AE]">
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#2C5E44]/40 bg-[#EDF5F0] dark:bg-[#1A2A21] text-xs text-[#2C5E44] dark:text-[#8FD1AE]"
+              >
                 <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{notice}</span>
-              </div>
+                <span>{renderVintoraText(notice)}</span>
+              </motion.div>
             )}
 
             {error && (
-              <div className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#8E2D24]/40 bg-[#F9EFEE] dark:bg-[#2E1917] text-xs text-[#8E2D24] dark:text-[#F09A91]">
+              <motion.div
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#8E2D24]/40 bg-[#F9EFEE] dark:bg-[#2E1917] text-xs text-[#8E2D24] dark:text-[#F09A91]"
+              >
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>{error}</span>
-              </div>
+                <span>{renderVintoraText(error)}</span>
+              </motion.div>
             )}
 
             {/* 1. ACCOUNT SETTINGS */}
@@ -647,15 +666,21 @@ export function SettingsView({
               <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 sm:p-8 space-y-6">
                 <div className="flex flex-wrap items-center gap-4 border-b border-[#DCD2C2] dark:border-[#3D3027] pb-5">
                   <div className="w-14 h-14 rounded-full bg-[#16120F] border border-[#C9A46B]/60 overflow-hidden flex items-center justify-center text-[#DFC08A] font-display text-xl shrink-0">
-                    {user?.photoUrl ? (
-                      <img src={user.photoUrl} alt={user.displayName || 'Profile'} className="w-full h-full object-cover" />
+                    {user?.photoUrl && brokenAvatarUrl !== user.photoUrl ? (
+                      <img
+                        src={user.photoUrl}
+                        alt={user.displayName || 'Profile'}
+                        referrerPolicy="no-referrer"
+                        onError={() => setBrokenAvatarUrl(user.photoUrl ?? null)}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       (user?.displayName || user?.email || 'G')[0]?.toUpperCase()
                     )}
                   </div>
                   <div>
                     <h2 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
-                      {user ? user.displayName || 'Vintora Member' : 'Guest Visitor'}
+                      {user ? user.displayName || <><VintoraWordmark /> Member</> : 'Guest Visitor'}
                     </h2>
                     <p className="text-xs text-[#706256] dark:text-[#A89A8A]">
                       {user
@@ -957,7 +982,7 @@ export function SettingsView({
                     Shopping Preferences
                   </h2>
                   <p className="text-xs text-[#706256] dark:text-[#A89A8A] mt-1">
-                    Select departments you love and control how the Vintora AI Concierge tailors suggestions.
+                    Select departments you love and control how the <VintoraWordmark /> AI Concierge tailors suggestions.
                   </p>
                 </div>
 
@@ -996,7 +1021,7 @@ export function SettingsView({
                       AI Shopping Personalization
                     </span>
                     <span className="text-[#706256] dark:text-[#A89A8A]">
-                      Allow Vintora Concierge to use your chosen country, currency, and cart context when suggesting real catalog items.
+                      Allow <VintoraWordmark /> Concierge to use your chosen country, currency, and cart context when suggesting real catalog items.
                     </span>
                   </span>
                 </label>
@@ -1266,7 +1291,7 @@ export function SettingsView({
                 <div className="flex items-start gap-2.5 p-3.5 rounded-[4px] bg-[#EDE4D4] dark:bg-[#261E18] border border-[#C9A46B]/40 text-xs text-[#3C3026] dark:text-[#E7DCCA]">
                   <Lock className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] shrink-0 mt-0.5" />
                   <span>
-                    For your security, Vintora never collects or stores raw card numbers, CVV codes, or online banking passwords. Live card processing activates only when verified Stripe or PayPal merchant credentials are connected.
+                    For your security, <VintoraWordmark /> never collects or stores raw card numbers, CVV codes, or online banking passwords. Live card processing activates only when verified Stripe or PayPal merchant credentials are connected.
                   </span>
                 </div>
 

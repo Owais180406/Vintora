@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Crown, ShieldCheck, Sparkles, Store } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
+import { renderVintoraText } from './VintoraLogo.tsx';
 import type { BrandTier, MarketBrandItem } from '../types.ts';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 
@@ -156,7 +157,7 @@ export function BrandTiersSection({
                 }`}
               >
                 <Icon className="w-4 h-4 stroke-[1.75]" />
-                <span>{meta.shortLabel}</span>
+                <span>{renderVintoraText(meta.shortLabel)}</span>
                 <span className="text-xs opacity-70 tabular-nums">{count}</span>
               </button>
             );
@@ -166,10 +167,10 @@ export function BrandTiersSection({
 
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
-          <div className="lg:col-span-7 h-[460px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] bg-[#E5DAC8]/60 dark:bg-[#231B16]/60 animate-pulse" />
+          <div className="lg:col-span-7 h-[460px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] vintora-skeleton dark:bg-[#231B16]" />
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-5">
-            <div className="h-[220px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] bg-[#E5DAC8]/60 dark:bg-[#231B16]/60 animate-pulse" />
-            <div className="h-[220px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] bg-[#E5DAC8]/60 dark:bg-[#231B16]/60 animate-pulse" />
+            <div className="h-[220px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] vintora-skeleton dark:bg-[#231B16]" />
+            <div className="h-[220px] rounded-[6px] border border-[#D8CCB8] dark:border-[#3A2E26] vintora-skeleton dark:bg-[#231B16]" />
           </div>
         </div>
       ) : (
@@ -193,7 +194,7 @@ export function BrandTiersSection({
                     <span>{featuredMeta.tagline}</span>
                   </p>
                   <h3 className="font-display text-2xl sm:text-3xl leading-[1.12] text-[#FBF8F2]">
-                    {featuredMeta.title}
+                    {renderVintoraText(featuredMeta.title)}
                   </h3>
                   <p className="text-xs text-[#DFD5C5] leading-relaxed hidden sm:block">
                     {featuredMeta.subtitle}
@@ -302,7 +303,7 @@ export function BrandTiersSection({
                             <span className="tabular-nums">{tierBrands.length} houses</span>
                           </p>
                           <h3 className="font-display text-xl text-[#FBF8F2] leading-tight mt-0.5">
-                            {meta.shortLabel}
+                            {renderVintoraText(meta.shortLabel)}
                           </h3>
                         </div>
                         <span className="text-[11px] text-[#E8DECE] inline-flex items-center gap-1 shrink-0 group-hover:text-[#DFC08A] transition-colors">

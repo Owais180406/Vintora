@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertCircle,
@@ -6,8 +6,8 @@ import {
   ArrowRight,
   Ban,
   Bell,
+  Check,
   CheckCircle2,
-  CreditCard,
   EyeOff,
   History,
   Lock,
@@ -16,16 +16,15 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Snowflake,
-  Sparkles,
-  Wifi,
 } from 'lucide-react';
+import { apiFetch } from '../lib/apiClient.ts';
 import { authFetch } from '../lib/firebase.ts';
-import { VintoraLogo } from './VintoraLogo.tsx';
-import { VINTORA_EASE } from './MotionPrimitives.tsx';
+import { VintoraLogo, VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
+import { CardArtwork, VintoraEmvChip, type CardEdition } from './VintoraCardArtwork.tsx';
+import { VintoraCardCinema } from './VintoraCardCinema.tsx';
+import { AtelierReveal, VINTORA_EASE } from './MotionPrimitives.tsx';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import type { CurrencyCode, UserProfile } from '../types.ts';
-
-type CardEdition = 'standard' | 'premium';
 
 interface CardEditionSpec {
   id: CardEdition;
@@ -136,204 +135,171 @@ function defaultControls(edition: CardEdition): CardControls {
   };
 }
 
-function statusBadgeClasses(status: string): string {
+function statusTextClasses(status: string): string {
   if (status === 'issued' || status === 'approved' || status === 'active' || status === 'verified') {
-    return 'bg-[#EDF5F0] text-[#2C5E44] border-[#2C5E44]/30 dark:bg-[#192A21] dark:text-[#8FD1AE] dark:border-[#2C5E44]/50';
+    return 'text-[#2C5E44] dark:text-[#8FD1AE]';
   }
   if (status === 'cancelled' || status === 'not_started') {
-    return 'bg-[#EFE9DF] text-[#5B4F44] border-[#DCD2C2] dark:bg-[#261E18] dark:text-[#CBBFAE] dark:border-[#3D3027]';
+    return 'text-[#6A5E52] dark:text-[#B5A796]';
   }
   if (status === 'declined' || status === 'reported_lost' || status === 'reported_stolen') {
-    return 'bg-[#F9EFEE] text-[#8E2D24] border-[#8E2D24]/30 dark:bg-[#2E1917] dark:text-[#F09A91] dark:border-[#8E2D24]/50';
+    return 'text-[#8E2D24] dark:text-[#F09A91]';
   }
-  return 'bg-[#FBF4E6] text-[#7D5A2B] border-[#C9A46B]/50 dark:bg-[#2D2216] dark:text-[#DFC08A] dark:border-[#C9A46B]/40';
+  return 'text-[#8A653A] dark:text-[#DFC08A]';
 }
 
-function CardArtwork({
-  edition,
-  cardholderName,
-  cardLast4,
-  issued,
-}: {
-  edition: CardEdition;
-  cardholderName: string;
-  cardLast4: string | null;
-  issued: boolean;
-}) {
-  const prefersReduced = useReducedMotion();
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0, sx: 50, sy: 50 });
-
-  const handleMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (prefersReduced) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width;
-    const py = (e.clientY - rect.top) / rect.height;
-    setTilt({
-      rx: (0.5 - py) * 10,
-      ry: (px - 0.5) * 12,
-      sx: px * 100,
-      sy: py * 100,
-    });
+function fallbackSpec(edition: CardEdition): CardEditionSpec {
+  return {
+    id: edition,
+    name: edition === 'premium' ? 'VINTORA PREMIUM' : 'VINTORA STANDARD',
+    tagline:
+      edition === 'premium'
+        ? 'Piano-obsidian edition accented in 18K antique-gold guilloché engraving and bespoke crest detailing.'
+        : 'Deep titanium-charcoal debit card crafted with understated brushed-silver precision for everyday access.',
+    material:
+      edition === 'premium'
+        ? 'Piano-Obsidian Metal · 18K Antique-Gold Edge & Guilloché'
+        : 'Brushed Titanium-Charcoal · Satin Silver Engraving',
+    annualFeeLabel: 'Pending approved issuing partner schedule',
+    defaultDailyLimitUsdCents: edition === 'premium' ? 500000 : 100000,
+    maxDailyLimitUsdCents: edition === 'premium' ? 2500000 : 500000,
+    defaultMonthlyLimitUsdCents: edition === 'premium' ? 2000000 : 500000,
+    maxMonthlyLimitUsdCents: edition === 'premium' ? 10000000 : 2500000,
+    highlights: [],
+    eligibilityNote:
+      'Requires an approved issuing partner, completed KYC verification, and local regulatory authorization.',
   };
+}
 
-  const resetTilt = () => setTilt({ rx: 0, ry: 0, sx: 50, sy: 50 });
+function formatUsd(cents: number): string {
+  return `$${Math.round(cents / 100).toLocaleString('en-US')}`;
+}
 
-  const isPremium = edition === 'premium';
-  const displayName = (cardholderName || 'VINTORA MEMBER').toUpperCase().slice(0, 26);
-
+function FintechToggle({
+  checked,
+  onChange,
+  label,
+  description,
+  reducedMotion,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+  description: string;
+  reducedMotion: boolean;
+}) {
   return (
-    <div
-      className="relative w-full max-w-[430px] mx-auto select-none"
-      style={{ perspective: '1200px' }}
-      onMouseMove={handleMove}
-      onMouseLeave={resetTilt}
-    >
-      {/* Ambient studio pedestal glow */}
-      <div
-        aria-hidden="true"
-        className={`absolute -inset-4 rounded-[28px] blur-2xl opacity-55 pointer-events-none transition-opacity duration-500 ${
-          isPremium
-            ? 'bg-[radial-gradient(ellipse_at_center,rgba(223,192,138,0.34),rgba(97,41,48,0.22),transparent_72%)]'
-            : 'bg-[radial-gradient(ellipse_at_center,rgba(166,129,82,0.22),rgba(43,33,27,0.12),transparent_72%)]'
+    <div className="py-3.5 sm:py-4 flex items-center justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">{label}</p>
+        <p className="text-xs text-[#6B5D51] dark:text-[#A89A8A] mt-0.5 leading-relaxed">
+          {description}
+        </p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        onClick={() => onChange(!checked)}
+        className={`relative shrink-0 w-12 h-7 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A46B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] dark:focus-visible:ring-offset-[#191512] ${
+          checked
+            ? 'bg-[#1D1611] dark:bg-[#DFC08A] border border-[#C9A46B]/60 dark:border-[#F0D9AA]'
+            : 'bg-[#E2D9CB] dark:bg-[#2B231D] border border-[#C9BBA7] dark:border-[#4A3B30]'
         }`}
-      />
-
-      <motion.div
-        animate={
-          prefersReduced
-            ? undefined
-            : {
-                rotateX: tilt.rx,
-                rotateY: tilt.ry,
-              }
-        }
-        transition={{ type: 'spring', stiffness: 260, damping: 24, mass: 0.6 }}
-        className={`relative aspect-[1.586/1] w-full rounded-[16px] p-5 sm:p-6 flex flex-col justify-between overflow-hidden ${
-          isPremium
-            ? 'border border-[#E7CA94]/70 shadow-[0_26px_60px_rgba(12,9,7,0.58),0_0_0_1px_rgba(201,164,107,0.28),inset_0_1px_0_rgba(255,244,218,0.38)]'
-            : 'border border-[#C9A46B]/45 shadow-[0_20px_44px_rgba(22,18,15,0.32),inset_0_1px_0_rgba(255,248,232,0.22)]'
-        }`}
-        style={{
-          transformStyle: 'preserve-3d',
-          background: isPremium
-            ? 'radial-gradient(ellipse 90% 80% at 88% 12%, rgba(223,192,138,0.24), transparent 55%), radial-gradient(ellipse 70% 70% at 10% 92%, rgba(97,41,48,0.48), transparent 62%), linear-gradient(135deg, #130E0B 0%, #1B1410 46%, #0D0907 100%)'
-            : 'radial-gradient(ellipse 80% 70% at 85% 15%, rgba(201,164,107,0.18), transparent 58%), linear-gradient(135deg, #3A2E25 0%, #261E18 54%, #1C1612 100%)',
-        }}
       >
-        {/* Architectural guilloché hairline pattern for Premium */}
-        {isPremium && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-25"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(120deg, rgba(223,192,138,0.26) 0px, rgba(223,192,138,0.26) 1px, transparent 1px, transparent 18px)',
-            }}
-          />
-        )}
-
-        {/* Fine inner atelier double-rule frame */}
-        <div
+        <motion.span
           aria-hidden="true"
-          className={`absolute inset-2.5 rounded-[11px] pointer-events-none border ${
-            isPremium ? 'border-[#E7CA94]/35' : 'border-[#C9A46B]/22'
+          animate={{ x: checked ? 22 : 2 }}
+          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 34 }}
+          className={`block w-5 h-5 rounded-full shadow-sm ${
+            checked
+              ? 'bg-[#DFC08A] dark:bg-[#16120F]'
+              : 'bg-[#FCFBF8] dark:bg-[#8E7F70]'
           }`}
         />
+      </button>
+    </div>
+  );
+}
 
-        {/* Interactive metallic foil specular sheen */}
-        {!prefersReduced && (
-          <div
+function LimitSliderField({
+  id,
+  label,
+  valueCents,
+  minUsd,
+  maxCents,
+  stepUsd,
+  onChangeCents,
+  isPremium,
+}: {
+  id: string;
+  label: string;
+  valueCents: number;
+  minUsd: number;
+  maxCents: number;
+  stepUsd: number;
+  onChangeCents: (nextCents: number) => void;
+  isPremium: boolean;
+}) {
+  const maxUsd = Math.max(minUsd, Math.round(maxCents / 100));
+  const currentUsd = Math.min(maxUsd, Math.max(0, Math.round(valueCents / 100)));
+  const pct = maxUsd > minUsd ? Math.min(100, Math.max(0, ((currentUsd - minUsd) / (maxUsd - minUsd)) * 100)) : 0;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between gap-3">
+        <label htmlFor={id} className="text-xs font-medium text-[#5A4E43] dark:text-[#CBBFAE]">
+          {label}
+          <span className="block text-[11px] font-normal text-[#7B6D60] dark:text-[#98897A] mt-0.5 tabular-nums">
+            Range {formatUsd(minUsd * 100)} – {formatUsd(maxCents)} USD
+          </span>
+        </label>
+        <div className="relative shrink-0 w-32">
+          <span
             aria-hidden="true"
-            className="absolute inset-0 pointer-events-none opacity-65 transition-opacity duration-300"
-            style={{
-              background: isPremium
-                ? `radial-gradient(circle 240px at ${tilt.sx}% ${tilt.sy}%, rgba(255,244,212,0.22), rgba(201,164,107,0.06) 45%, transparent 72%)`
-                : `radial-gradient(circle 220px at ${tilt.sx}% ${tilt.sy}%, rgba(244,230,204,0.14), transparent 68%)`,
-            }}
-          />
-        )}
-
-        {/* Top row: Exact connected cursive Vintora wordmark + edition badge */}
-        <div className="relative z-10 flex items-start justify-between gap-2">
-          <div className="-ml-3 -mt-1.5">
-            <VintoraLogo
-              tone={isPremium ? 'gold' : 'light'}
-              size="sm"
-              alignLeft
-              className="text-[28px] sm:text-[32px]"
-            />
-          </div>
-          <div className="flex items-center gap-2 pt-1.5 pr-1">
-            <Wifi
-              className={`w-4 h-4 rotate-90 ${
-                isPremium ? 'text-[#E7CA94]/85' : 'text-[#DFC08A]/65'
-              }`}
-              aria-hidden="true"
-            />
-            <span
-              className={`text-[10px] font-semibold tracking-[0.22em] uppercase ${
-                isPremium ? 'text-[#F0D9AA]' : 'text-[#D8CBB8]'
-              }`}
-            >
-              {isPremium ? 'PREMIUM' : 'STANDARD'}
-            </span>
-          </div>
-        </div>
-
-        {/* Middle row: Brushed metallic EMV chip + honest PAN placeholder */}
-        <div className="relative z-10 space-y-4 my-auto pt-1">
-          <div className="flex items-center justify-between">
-            <div
-              className={`w-11 h-8 rounded-[6px] relative overflow-hidden border ${
-                isPremium
-                  ? 'border-[#F2DDA9]/80 bg-gradient-to-br from-[#F3DFB0] via-[#C9A46B] to-[#8C6735]'
-                  : 'border-[#C9A46B]/55 bg-gradient-to-br from-[#CFC2AF] via-[#9E886D] to-[#6E5B45]'
-              }`}
-              aria-hidden="true"
-            >
-              <div className="absolute inset-x-0 top-1/2 h-[1px] bg-[#16120F]/35" />
-              <div className="absolute inset-y-0 left-1/3 w-[1px] bg-[#16120F]/35" />
-              <div className="absolute inset-y-0 right-1/3 w-[1px] bg-[#16120F]/35" />
-            </div>
-
-            {isPremium && (
-              <span className="text-[9px] tracking-[0.24em] uppercase text-[#DFC08A]/75 border border-[#C9A46B]/40 px-2 py-0.5 rounded-[2px]">
-                Atelier Edition
-              </span>
-            )}
-          </div>
-
-          <p
-            className={`font-mono-tabular text-base sm:text-lg tracking-[0.2em] ${
-              isPremium ? 'text-[#F6EAD1]' : 'text-[#EFE8DC]'
-            }`}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-mono-tabular text-[#7B6D60] dark:text-[#A89A8A]"
           >
-            {issued && cardLast4
-              ? `••••  ••••  ••••  ${cardLast4}`
-              : '••••  ••••  ••••  ····'}
-          </p>
+            $
+          </span>
+          <input
+            id={id}
+            type="number"
+            min={minUsd}
+            max={maxUsd}
+            step={stepUsd}
+            value={currentUsd}
+            onChange={(e) => {
+              const raw = Number(e.target.value);
+              const clamped = Number.isFinite(raw) ? Math.min(maxUsd, Math.max(0, raw)) : 0;
+              onChangeCents(clamped * 100);
+            }}
+            className="w-full min-h-[44px] pl-7 pr-3 rounded-[4px] border border-[#D4C9B8] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#120F0C] text-right font-mono-tabular text-sm font-medium text-[#16120F] dark:text-[#F7F3EC] focus:outline-none focus:border-[#C9A46B]"
+          />
         </div>
+      </div>
 
-        {/* Bottom row: Cardholder & honest status */}
-        <div className="relative z-10 flex items-end justify-between gap-3 pt-1">
-          <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-[0.18em] text-[#B5A796]">Cardholder</p>
-            <p className="text-xs sm:text-[13px] font-medium tracking-[0.12em] text-[#F7F3EC] truncate">
-              {displayName}
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <p className="text-[9px] uppercase tracking-[0.18em] text-[#B5A796]">Status</p>
-            <p
-              className={`text-[10px] sm:text-[11px] font-semibold tracking-[0.12em] uppercase ${
-                issued ? 'text-[#8FD1AE]' : 'text-[#E7CA94]'
-              }`}
-            >
-              {issued ? 'Issued' : 'Not Issued'}
-            </p>
-          </div>
-        </div>
-      </motion.div>
+      <div className="relative h-6 flex items-center">
+        <div className="absolute inset-x-0 h-[3px] rounded-full bg-[#E1D8CA] dark:bg-[#2F261F]" />
+        <div
+          className={`absolute left-0 h-[3px] rounded-full ${
+            isPremium
+              ? 'bg-gradient-to-r from-[#B8904C] to-[#EBD1A0]'
+              : 'bg-[#2B231D] dark:bg-[#C8CDD3]'
+          }`}
+          style={{ width: `${pct}%` }}
+        />
+        <input
+          type="range"
+          min={minUsd}
+          max={maxUsd}
+          step={stepUsd}
+          value={Math.max(minUsd, currentUsd)}
+          onChange={(e) => onChangeCents(Number(e.target.value) * 100)}
+          aria-label={`${label} slider`}
+          className="relative w-full h-6 appearance-none bg-transparent cursor-pointer accent-[#C9A46B]"
+        />
+      </div>
     </div>
   );
 }
@@ -344,8 +310,9 @@ export function VintoraCardsView({
   currency,
   onRequireAuth,
 }: VintoraCardsViewProps) {
-  const prefersReduced = useReducedMotion();
-  const [selectedEdition, setSelectedEdition] = useState<CardEdition>('standard');
+  const prefersReduced = Boolean(useReducedMotion());
+  const [selectedEdition, setSelectedEdition] = useState<CardEdition>('premium');
+  const [cardDisplayMode, setCardDisplayMode] = useState<'cinema' | 'interactive'>('cinema');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -368,7 +335,7 @@ export function VintoraCardsView({
   const [applicantNote, setApplicantNote] = useState('');
 
   // Editable draft controls for current edition
-  const [draftControls, setDraftControls] = useState<CardControls>(defaultControls('standard'));
+  const [draftControls, setDraftControls] = useState<CardControls>(defaultControls('premium'));
 
   // Report lost/compromised/replacement state
   const [reportType, setReportType] = useState<'lost' | 'compromised' | 'replacement'>('lost');
@@ -387,7 +354,7 @@ export function VintoraCardsView({
     if (user?.displayName && !cardholderName) {
       setCardholderName(user.displayName);
     }
-  }, [user?.displayName]);
+  }, [user?.displayName, cardholderName]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -401,12 +368,11 @@ export function VintoraCardsView({
         setApplications(Array.isArray(data.applications) ? data.applications : []);
         if (data.controls) {
           setControlsMap(data.controls);
-          setDraftControls(data.controls[selectedEdition] ?? defaultControls(selectedEdition));
         }
         setEvents(Array.isArray(data.events) ? data.events : []);
         setDeliveryAddresses(Array.isArray(data.deliveryAddresses) ? data.deliveryAddresses : []);
       } else {
-        const res = await fetch('/api/cards/status');
+        const res = await apiFetch('/api/cards/status');
         if (res.ok) {
           const data = await res.json();
           setCapabilities(data.capabilities ?? null);
@@ -437,27 +403,10 @@ export function VintoraCardsView({
     setError(null);
   };
 
-  const activeSpec =
-    editions.find((e) => e.id === selectedEdition) ?? {
-      id: selectedEdition,
-      name: selectedEdition === 'premium' ? 'VINTORA PREMIUM' : 'VINTORA STANDARD',
-      tagline:
-        selectedEdition === 'premium'
-          ? 'Elevated obsidian & brushed-gold edition crafted for private atelier members.'
-          : 'Everyday heritage access for shopping, groceries, dining, and global checkout.',
-      material:
-        selectedEdition === 'premium'
-          ? 'Obsidian Alloy with Brushed Antique-Gold Foil Edge'
-          : 'Brushed Espresso-Bronze Composite',
-      annualFeeLabel: 'Pending approved issuing partner schedule',
-      defaultDailyLimitUsdCents: selectedEdition === 'premium' ? 500000 : 100000,
-      maxDailyLimitUsdCents: selectedEdition === 'premium' ? 2500000 : 500000,
-      defaultMonthlyLimitUsdCents: selectedEdition === 'premium' ? 2000000 : 500000,
-      maxMonthlyLimitUsdCents: selectedEdition === 'premium' ? 10000000 : 2500000,
-      highlights: [],
-      eligibilityNote:
-        'Requires an approved issuing partner, completed KYC verification, and local regulatory authorization.',
-    };
+  const standardSpec = editions.find((e) => e.id === 'standard') ?? fallbackSpec('standard');
+  const premiumSpec = editions.find((e) => e.id === 'premium') ?? fallbackSpec('premium');
+  const activeSpec = selectedEdition === 'premium' ? premiumSpec : standardSpec;
+  const isPremium = selectedEdition === 'premium';
 
   const activeApp =
     applications.find(
@@ -467,7 +416,7 @@ export function VintoraCardsView({
   const editionEvents = events.filter((e) => e.edition === selectedEdition);
   const isIssued = Boolean(activeApp && activeApp.cardState !== 'not_issued' && activeApp.cardLast4);
 
-  const handleApply = async (e: React.FormEvent) => {
+  const handleApply = async (e: FormEvent) => {
     e.preventDefault();
     clearFeedback();
     if (!user) {
@@ -540,7 +489,7 @@ export function VintoraCardsView({
     }
   };
 
-  const handleReportSubmit = async (e: React.FormEvent) => {
+  const handleReportSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!activeApp) return;
     clearFeedback();
@@ -599,7 +548,7 @@ export function VintoraCardsView({
       setNotice(
         scope === 'notifications'
           ? `${activeSpec.name} notification preferences saved.`
-          : `${activeSpec.name} spending & transaction permission preferences saved (will synchronize automatically once issued).`,
+          : `${activeSpec.name} spending and transaction permission preferences saved (will synchronize automatically once issued).`,
       );
       await loadData();
     } catch (err) {
@@ -645,240 +594,369 @@ export function VintoraCardsView({
       initial={prefersReduced ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.42, ease: VINTORA_EASE }}
-      className="space-y-6"
+      className="space-y-8 overflow-x-clip"
     >
-      {/* Hero Edition Stage */}
-      <div className="vintora-ambient-espresso rounded-[8px] border border-[#C9A46B]/30 p-5 sm:p-8 text-[#F7F3EC] overflow-hidden relative">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#C9A46B]/20 pb-5">
-          <div>
-            <div className="flex items-center gap-2 -ml-3">
-              <VintoraLogo tone="gold" size="sm" alignLeft />
-              <span className="vintora-kicker-gold text-[10px] sm:text-xs">Card Atelier</span>
-            </div>
-            <h2 className="mt-1 font-display text-2xl sm:text-3xl text-[#F7F3EC]">
-              VINTORA Cards
-            </h2>
-            <p className="text-xs text-[#CBBFAE] mt-1 max-w-xl">
-              Apply for and manage your VINTORA Standard or Premium card edition. Card issuance connects strictly to approved issuing partners — no cards are simulated or falsely issued.
-            </p>
-          </div>
+      {/* Ultra-Luxury Studio Hero Stage */}
+      <section
+        className="relative rounded-[12px] overflow-hidden text-[#F7F3EC] border border-[#C9A46B]/30 shadow-[0_28px_70px_-24px_rgba(12,9,7,0.65)]"
+        style={{
+          background: isPremium
+            ? 'radial-gradient(ellipse 75% 65% at 24% 48%, rgba(223,192,138,0.14), transparent 62%), radial-gradient(ellipse 65% 60% at 88% 12%, rgba(92,38,44,0.22), transparent 60%), linear-gradient(150deg, #0D0B09 0%, #15110E 48%, #090807 100%)'
+            : 'radial-gradient(ellipse 75% 65% at 24% 48%, rgba(202,208,216,0.13), transparent 62%), radial-gradient(ellipse 65% 60% at 88% 14%, rgba(56,62,72,0.24), transparent 60%), linear-gradient(150deg, #131518 0%, #1A1C20 50%, #0E0F12 100%)',
+        }}
+      >
+        {/* Top brushed metallic hairline */}
+        <div
+          aria-hidden="true"
+          className={`h-[1px] w-full ${
+            isPremium
+              ? 'bg-gradient-to-r from-transparent via-[#E7CA94]/70 to-transparent'
+              : 'bg-gradient-to-r from-transparent via-[#CFD4DA]/50 to-transparent'
+          }`}
+        />
 
-          {/* Animated Edition Switcher (exactly 2 editions) */}
-          <div
-            role="tablist"
-            aria-label="VINTORA Card Edition"
-            className="inline-flex p-1 rounded-[6px] bg-[#0F0C09]/70 border border-[#C9A46B]/30 self-start sm:self-auto shrink-0"
-          >
-            {(['standard', 'premium'] as const).map((ed) => {
-              const active = selectedEdition === ed;
-              return (
-                <button
-                  key={ed}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    clearFeedback();
-                    setSelectedEdition(ed);
-                  }}
-                  className={`relative px-4 py-2 text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase rounded-[4px] transition-colors ${
-                    active ? 'text-[#16120F]' : 'text-[#CBBFAE] hover:text-[#F7F3EC]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="vintora-card-edition-pill"
-                      transition={prefersReduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
-                      className={`absolute inset-0 rounded-[4px] ${
-                        ed === 'premium'
-                          ? 'bg-gradient-to-r from-[#EBD1A0] via-[#DFC08A] to-[#B68D4D]'
-                          : 'bg-[#EDE4D4]'
-                      }`}
-                    />
-                  )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5">
-                    {ed === 'premium' && <Sparkles className="w-3 h-3" />}
-                    {ed === 'standard' ? 'Standard' : 'Premium'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Interactive Card Showcase + Edition Overview */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selectedEdition}
-            initial={prefersReduced ? false : { opacity: 0, y: 12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={prefersReduced ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.34, ease: VINTORA_EASE }}
-            className="grid grid-cols-1 xl:grid-cols-12 gap-7 items-center pt-7"
-          >
-            <div className="xl:col-span-6">
-              <CardArtwork
-                edition={selectedEdition}
-                cardholderName={activeApp?.cardholderName || user?.displayName || 'VINTORA MEMBER'}
-                cardLast4={activeApp?.cardLast4 ?? null}
-                issued={isIssued}
-              />
-            </div>
-
-            <div className="xl:col-span-6 space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h3
-                  className={`font-display text-2xl sm:text-3xl tracking-wide ${
-                    selectedEdition === 'premium' ? 'vintora-gold-text' : 'text-[#F7F3EC]'
-                  }`}
-                >
-                  {activeSpec.name}
-                </h3>
-                {activeApp && (
-                  <span
-                    className={`px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em] rounded-[3px] border ${statusBadgeClasses(activeApp.status)}`}
-                  >
-                    {activeApp.statusLabel}
-                  </span>
-                )}
+        <div className="p-5 sm:p-8 lg:p-10 space-y-8">
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/10">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-3 -ml-3">
+                <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft />
+                <span className="h-3.5 w-[1px] bg-[#C9A46B]/40" aria-hidden="true" />
+                <span className="text-[11px] uppercase tracking-[0.22em] text-[#CBBFAE]">
+                  Private Card Atelier
+                </span>
               </div>
-
-              <p className="text-xs sm:text-sm text-[#D6CBB9] leading-relaxed">
-                {activeSpec.tagline}
+              <h2 className="font-display text-3xl sm:text-4xl tracking-tight text-[#F7F3EC]">
+                <VintoraWordmark /> Cards
+              </h2>
+              <p className="text-xs sm:text-sm text-[#BEB3A4] max-w-xl leading-relaxed">
+                Two distinct card editions crafted for global commerce. Issuance activates exclusively through approved banking partners — no simulated cards or balances.
               </p>
+            </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] pt-1">
-                <div className="p-3 rounded-[4px] bg-[#1D1611]/70 border border-[#C9A46B]/20">
-                  <p className="text-[#B5A796] uppercase tracking-[0.12em] text-[9px]">Finish</p>
-                  <p className="text-[#F7F3EC] font-medium mt-0.5">{activeSpec.material}</p>
-                </div>
-                <div className="p-3 rounded-[4px] bg-[#1D1611]/70 border border-[#C9A46B]/20">
-                  <p className="text-[#B5A796] uppercase tracking-[0.12em] text-[9px]">Fee Schedule</p>
-                  <p className="text-[#F7F3EC] font-medium mt-0.5">{activeSpec.annualFeeLabel}</p>
-                </div>
-              </div>
-
-              {activeSpec.highlights.length > 0 && (
-                <ul className="space-y-1.5 text-xs text-[#D6CBB9]">
-                  {activeSpec.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#DFC08A] shrink-0 mt-0.5" />
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="pt-2 flex flex-wrap items-center gap-3">
-                {!activeApp ? (
+            {/* Interactive Edition Switcher */}
+            <div
+              role="tablist"
+              aria-label="VINTORA Card Edition"
+              className="inline-flex p-1 rounded-[6px] bg-black/45 border border-white/15 self-start md:self-auto shrink-0"
+            >
+              {(['standard', 'premium'] as const).map((ed) => {
+                const active = selectedEdition === ed;
+                return (
                   <button
+                    key={ed}
                     type="button"
-                    disabled={loading}
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => {
                       clearFeedback();
-                      if (!user) {
-                        onRequireAuth(`Sign in to apply for the ${activeSpec.name} card.`);
-                        return;
-                      }
-                      setShowApplyForm((v) => !v);
+                      setSelectedEdition(ed);
                     }}
-                    className={
-                      selectedEdition === 'premium' ? 'vintora-btn-gold' : 'vintora-btn-outline-light'
-                    }
+                    className={`relative min-h-[44px] px-5 sm:px-6 text-[11px] sm:text-xs font-semibold tracking-[0.16em] uppercase rounded-[4px] transition-colors ${
+                      active ? 'text-[#120E0B]' : 'text-[#BFB4A5] hover:text-[#F7F3EC]'
+                    }`}
                   >
-                    <CreditCard className="w-4 h-4" />
-                    {showApplyForm
-                      ? 'Close Application Form'
-                      : `Apply for ${selectedEdition === 'premium' ? 'Premium' : 'Standard'}`}
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    {active && (
+                      <motion.span
+                        layoutId="vintora-card-edition-switch"
+                        transition={
+                          prefersReduced
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 420, damping: 32 }
+                        }
+                        className={`absolute inset-0 rounded-[4px] ${
+                          ed === 'premium'
+                            ? 'bg-gradient-to-r from-[#F0D9AA] via-[#DFC08A] to-[#B68D4D]'
+                            : 'bg-gradient-to-r from-[#E6E8EB] to-[#C8CDD3]'
+                        }`}
+                      />
+                    )}
+                    <span className="relative z-10">{ed === 'standard' ? 'Standard' : 'Premium'}</span>
                   </button>
-                ) : (
-                  <span className="inline-flex items-center gap-2 text-xs text-[#DFC08A] font-mono-tabular">
-                    <ShieldCheck className="w-4 h-4" />
-                    Ref: {activeApp.applicationRef} · {activeApp.cardStateLabel}
-                  </span>
-                )}
-              </div>
+                );
+              })}
             </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
+          </div>
 
-      {/* Feedback banners */}
+          {/* 3D Interactive Showcase + Edition Narrative */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedEdition}
+              initial={prefersReduced ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? undefined : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.32, ease: VINTORA_EASE }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+            >
+              <div className="lg:col-span-6 xl:col-span-7 py-2 space-y-4">
+                <AnimatePresence mode="wait">
+                  {cardDisplayMode === 'cinema' ? (
+                    <motion.div
+                      key={`${selectedEdition}-cinema-mode`}
+                      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.28, ease: VINTORA_EASE }}
+                    >
+                      <VintoraCardCinema
+                        edition={selectedEdition}
+                        cardholderName={activeApp?.cardholderName || user?.displayName || 'VINTORA MEMBER'}
+                        cardLast4={activeApp?.cardLast4 ?? null}
+                        issued={isIssued}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={`${selectedEdition}-interactive-mode`}
+                      initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.28, ease: VINTORA_EASE }}
+                    >
+                      <CardArtwork
+                        edition={selectedEdition}
+                        cardholderName={activeApp?.cardholderName || user?.displayName || 'VINTORA MEMBER'}
+                        cardLast4={activeApp?.cardLast4 ?? null}
+                        issued={isIssued}
+                        cardStateLabel={activeApp?.cardStateLabel}
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    role="tablist"
+                    aria-label="Card presentation mode"
+                    className="inline-flex items-center gap-4 text-[11px] uppercase tracking-[0.16em]"
+                  >
+                    {(
+                      [
+                        { id: 'cinema', label: 'Cinematic Film' },
+                        { id: 'interactive', label: 'Interactive 3D' },
+                      ] as const
+                    ).map((mode) => {
+                      const active = cardDisplayMode === mode.id;
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setCardDisplayMode(mode.id)}
+                          className={`relative pb-1.5 min-h-[36px] transition-colors cursor-pointer ${
+                            active
+                              ? isPremium
+                                ? 'text-[#E7CA94]'
+                                : 'text-[#F1F3F5]'
+                              : 'text-[#8F8478] hover:text-[#D6CBB9]'
+                          }`}
+                        >
+                          {mode.label}
+                          {active && (
+                            <motion.span
+                              layoutId="vintora-card-mode-underline"
+                              transition={
+                                prefersReduced
+                                  ? { duration: 0 }
+                                  : { type: 'spring', stiffness: 420, damping: 32 }
+                              }
+                              className={`absolute inset-x-0 bottom-0 h-[1.5px] ${
+                                isPremium ? 'bg-[#E7CA94]' : 'bg-[#D6DAE0]'
+                              }`}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-center text-[11px] text-[#9E9284]">
+                    {cardDisplayMode === 'cinema'
+                      ? 'Auto-playing muted presentation · EMV chip visual preview pending issuer approval'
+                      : 'Move pointer to inspect brushed-metal engraving · click card to flip front/back'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 xl:col-span-5 space-y-6">
+                <div className="space-y-2.5">
+                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#CBBFAE]">
+                    {isPremium ? 'Flagship Edition' : 'Signature Edition'}
+                    {activeApp ? (
+                      <>
+                        {' · '}
+                        <span className={statusTextClasses(activeApp.status)}>
+                          {activeApp.statusLabel}
+                        </span>
+                      </>
+                    ) : (
+                      ' · Preview'
+                    )}
+                  </p>
+                  <h3
+                    className={`font-display text-3xl sm:text-4xl tracking-tight ${
+                      isPremium ? 'vintora-gold-text' : 'text-[#F1F3F5]'
+                    }`}
+                  >
+                    {renderVintoraText(activeSpec.name)}
+                  </h3>
+                  <p className="text-sm text-[#CFC4B5] leading-relaxed">{activeSpec.tagline}</p>
+                </div>
+
+                {/* Hairline Material & Fee Specifications (no nested boxes) */}
+                <dl className="divide-y divide-white/10 border-y border-white/10 text-xs">
+                  <div className="py-3 flex items-start justify-between gap-4">
+                    <dt className="text-[#9E9284] uppercase tracking-[0.14em] text-[10px] pt-0.5 shrink-0">
+                      Craftsmanship
+                    </dt>
+                    <dd className="text-right text-[#F7F3EC] font-medium">{activeSpec.material}</dd>
+                  </div>
+                  <div className="py-3 flex items-start justify-between gap-4">
+                    <dt className="text-[#9E9284] uppercase tracking-[0.14em] text-[10px] pt-0.5 shrink-0">
+                      EMV Contact
+                    </dt>
+                    <dd className="text-right text-[#F7F3EC] font-medium">
+                      {isPremium ? '18K Brushed-Gold Six-Pad Module' : 'Brushed Titanium-Silver Six-Pad Module'}
+                    </dd>
+                  </div>
+                  <div className="py-3 flex items-start justify-between gap-4">
+                    <dt className="text-[#9E9284] uppercase tracking-[0.14em] text-[10px] pt-0.5 shrink-0">
+                      Fee Schedule
+                    </dt>
+                    <dd className="text-right text-[#F7F3EC] font-medium">{activeSpec.annualFeeLabel}</dd>
+                  </div>
+                </dl>
+
+                {activeSpec.highlights.length > 0 && (
+                  <ul className="space-y-2 text-xs sm:text-[13px] text-[#D8CDBE]">
+                    {activeSpec.highlights.slice(0, 4).map((h) => (
+                      <li key={h} className="flex items-start gap-2.5">
+                        <Check
+                          className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                            isPremium ? 'text-[#DFC08A]' : 'text-[#C8CDD3]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        <span>{renderVintoraText(h)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="pt-1 flex flex-wrap items-center gap-4">
+                  {!activeApp ? (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        clearFeedback();
+                        if (!user) {
+                          onRequireAuth(`Sign in to apply for the ${activeSpec.name} card.`);
+                          return;
+                        }
+                        setShowApplyForm((v) => !v);
+                      }}
+                      className={`min-h-[46px] px-6 ${
+                        isPremium ? 'vintora-btn-gold' : 'vintora-btn-outline-light'
+                      }`}
+                    >
+                      <span>
+                        {showApplyForm
+                          ? 'Close Application'
+                          : `Apply for ${isPremium ? 'Premium' : 'Standard'}`}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2 text-xs text-[#DFC08A] font-mono-tabular">
+                      <ShieldCheck className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        Ref {activeApp.applicationRef} · {activeApp.cardStateLabel}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Honest 4-Column Financial & Issuance Overview Strip */}
+      <AtelierReveal
+        y={16}
+        className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x-0 sm:divide-x divide-[#E3DACB] dark:divide-[#2D241E]"
+      >
+        <div className="p-4 sm:p-5 space-y-1">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            Issuance Status
+          </p>
+          <p
+            className={`text-base sm:text-lg font-display tracking-tight ${
+              activeApp ? statusTextClasses(activeApp.status) : 'text-[#16120F] dark:text-[#F7F3EC]'
+            }`}
+          >
+            {activeApp ? activeApp.statusLabel : 'Not Applied'}
+          </p>
+          <p className="text-[11px] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            {isIssued ? `Ending ${activeApp?.cardLast4}` : 'No card number assigned'}
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            Daily Limit Pref
+          </p>
+          <p className="text-base sm:text-lg font-mono-tabular font-medium text-[#16120F] dark:text-[#F7F3EC]">
+            {formatUsd(draftControls.dailyLimitUsdCents)}
+          </p>
+          <p className="text-[11px] text-[#7A6B5E] dark:text-[#9E8F7E] tabular-nums">
+            Ceiling {formatUsd(activeSpec.maxDailyLimitUsdCents)} USD
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            Monthly Limit Pref
+          </p>
+          <p className="text-base sm:text-lg font-mono-tabular font-medium text-[#16120F] dark:text-[#F7F3EC]">
+            {formatUsd(draftControls.monthlyLimitUsdCents)}
+          </p>
+          <p className="text-[11px] text-[#7A6B5E] dark:text-[#9E8F7E] tabular-nums">
+            Ceiling {formatUsd(activeSpec.maxMonthlyLimitUsdCents)} USD
+          </p>
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-1">
+          <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            Linked Wallet
+          </p>
+          <p className="text-base sm:text-lg font-display tracking-tight text-[#16120F] dark:text-[#F7F3EC]">
+            {capabilities?.walletLedgerConnected ? 'Connected' : 'Pending Provisioning'}
+          </p>
+          <p className="text-[11px] text-[#7A6B5E] dark:text-[#9E8F7E]">
+            {countryCfg.name} · {currency}
+          </p>
+        </div>
+      </AtelierReveal>
+
+      {/* Feedback Banners */}
       {notice && (
-        <div className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#2C5E44]/40 bg-[#EDF5F0] dark:bg-[#1A2A21] text-xs text-[#2C5E44] dark:text-[#8FD1AE]">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{notice}</span>
+        <div
+          role="status"
+          className="flex items-start gap-2.5 px-4 py-3.5 rounded-[6px] border border-[#2C5E44]/35 bg-[#EDF5F0] dark:bg-[#192820] text-xs sm:text-sm text-[#244E38] dark:text-[#9AD9B7]"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{renderVintoraText(notice)}</span>
         </div>
       )}
       {error && (
-        <div className="flex items-start gap-2 p-3.5 rounded-[4px] border border-[#8E2D24]/40 bg-[#F9EFEE] dark:bg-[#2E1917] text-xs text-[#8E2D24] dark:text-[#F09A91]">
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      {/* Honest Infrastructure & Issuing Connectivity Status */}
-      {capabilities && (
-        <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-5 sm:p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-lg text-[#16120F] dark:text-[#F7F3EC]">
-                Issuing Infrastructure &amp; Wallet Status
-              </h3>
-              <p className="text-xs text-[#706256] dark:text-[#A89A8A]">
-                Live server connectivity for card issuance, identity verification (KYC), and VINTORA Wallet.
-              </p>
-            </div>
-            <span
-              className={`px-2.5 py-1 rounded-[3px] border text-[11px] font-medium ${
-                capabilities.issuerConfigured
-                  ? statusBadgeClasses('active')
-                  : statusBadgeClasses('pending_issuer_onboarding')
-              }`}
-            >
-              {capabilities.issuerStatusLabel}
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-            <div className="p-3.5 rounded-[4px] bg-[#FCFBF8] dark:bg-[#14110E] border border-[#DCD2C2] dark:border-[#3D3027] space-y-1">
-              <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">Card Issuer</p>
-              <p className="text-[#4E433A] dark:text-[#CBBFAE]">
-                {capabilities.issuerConfigured
-                  ? `Provider: ${capabilities.issuerProvider}`
-                  : 'Not connected (credentials pending)'}
-              </p>
-            </div>
-            <div className="p-3.5 rounded-[4px] bg-[#FCFBF8] dark:bg-[#14110E] border border-[#DCD2C2] dark:border-[#3D3027] space-y-1">
-              <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">Identity Verification (KYC)</p>
-              <p className="text-[#4E433A] dark:text-[#CBBFAE]">
-                {capabilities.kycProviderConfigured
-                  ? `Connected: ${capabilities.kycProviderName}`
-                  : 'Awaiting regulated KYC provider'}
-              </p>
-            </div>
-            <div className="p-3.5 rounded-[4px] bg-[#FCFBF8] dark:bg-[#14110E] border border-[#DCD2C2] dark:border-[#3D3027] space-y-1">
-              <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">VINTORA Wallet Ledger</p>
-              <p className="text-[#4E433A] dark:text-[#CBBFAE]">
-                {capabilities.walletLedgerConnected
-                  ? 'Connected'
-                  : 'Not yet provisioned (express checkout only)'}
-              </p>
-            </div>
-          </div>
-
-          {!capabilities.issuerConfigured && (
-            <div className="p-3.5 rounded-[4px] bg-[#EDE4D4]/75 dark:bg-[#261E18] border border-[#C9A46B]/40 text-xs text-[#3C3026] dark:text-[#E7DCCA] flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p>{capabilities.issuerStatusDetail}</p>
-                <p className="text-[11px] text-[#5B4F44] dark:text-[#CBBFAE]">
-                  Sensitive card numbers, CVVs, PINs, and identity documents are never collected or stored by VINTORA.
-                </p>
-              </div>
-            </div>
-          )}
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 px-4 py-3.5 rounded-[6px] border border-[#8E2D24]/35 bg-[#F9EFEE] dark:bg-[#2C1816] text-xs sm:text-sm text-[#8E2D24] dark:text-[#F09A91]"
+        >
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+          <span>{renderVintoraText(error)}</span>
         </div>
       )}
 
@@ -891,39 +969,43 @@ export function VintoraCardsView({
             exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
             transition={{ duration: 0.28, ease: VINTORA_EASE }}
             onSubmit={handleApply}
-            className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 space-y-4 overflow-hidden"
+            className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-5 overflow-hidden"
           >
-            <div>
-              <h3 className="font-display text-xl text-[#16120F] dark:text-[#F7F3EC]">
-                Apply for {activeSpec.name}
+            <div className="border-b border-[#E3DACB] dark:border-[#2D241E] pb-4">
+              <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+                Apply for {renderVintoraText(activeSpec.name)}
               </h3>
-              <p className="text-xs text-[#706256] dark:text-[#A89A8A] mt-1">
-                Market: <strong>{countryCfg.name}</strong> ({currency}). {activeSpec.eligibilityNote}
+              <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A] mt-1">
+                Market: <strong className="text-[#16120F] dark:text-[#F7F3EC]">{countryCfg.name}</strong> ({currency}). {activeSpec.eligibilityNote}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="vintora-label dark:text-[#D6CBB9]">Name on Card</label>
+                <label htmlFor="vintora-card-holder" className="vintora-label dark:text-[#D6CBB9]">
+                  Name on Card
+                </label>
                 <input
+                  id="vintora-card-holder"
                   required
                   minLength={2}
                   maxLength={64}
                   value={cardholderName}
                   onChange={(e) => setCardholderName(e.target.value)}
                   placeholder="As shown on your legal ID"
-                  className="vintora-input dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+                  className="vintora-input min-h-[44px] dark:bg-[#120F0C] dark:border-[#3D3027] dark:text-[#F7F3EC]"
                 />
               </div>
 
               <div>
-                <label className="vintora-label dark:text-[#D6CBB9]">
+                <label htmlFor="vintora-card-address" className="vintora-label dark:text-[#D6CBB9]">
                   Preferred Delivery Address (Optional)
                 </label>
                 <select
+                  id="vintora-card-address"
                   value={deliveryAddressId}
                   onChange={(e) => setDeliveryAddressId(e.target.value)}
-                  className="vintora-input dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+                  className="vintora-input min-h-[44px] dark:bg-[#120F0C] dark:border-[#3D3027] dark:text-[#F7F3EC]"
                 >
                   <option value="">Select later during KYC</option>
                   {deliveryAddresses.map((addr) => (
@@ -936,25 +1018,28 @@ export function VintoraCardsView({
             </div>
 
             <div>
-              <label className="vintora-label dark:text-[#D6CBB9]">Optional Note</label>
+              <label htmlFor="vintora-card-note" className="vintora-label dark:text-[#D6CBB9]">
+                Optional Note
+              </label>
               <textarea
+                id="vintora-card-note"
                 rows={2}
                 maxLength={400}
                 value={applicantNote}
                 onChange={(e) => setApplicantNote(e.target.value)}
-                placeholder="Any preferred contact or travel market details (do not enter ID numbers or passwords)."
-                className="vintora-input dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+                placeholder="Preferred contact or travel market details (never enter ID numbers or passwords)."
+                className="vintora-input dark:bg-[#120F0C] dark:border-[#3D3027] dark:text-[#F7F3EC]"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button type="submit" disabled={busy} className="vintora-btn-primary">
-                {busy ? 'Submitting...' : `Submit ${selectedEdition === 'premium' ? 'Premium' : 'Standard'} Application`}
+              <button type="submit" disabled={busy} className="vintora-btn-primary min-h-[44px]">
+                {busy ? 'Submitting...' : `Submit ${isPremium ? 'Premium' : 'Standard'} Application`}
               </button>
               <button
                 type="button"
                 onClick={() => setShowApplyForm(false)}
-                className="vintora-btn-secondary dark:border-[#5C4A3B] dark:text-[#D6CBB9]"
+                className="vintora-btn-secondary min-h-[44px] dark:border-[#4A3B30] dark:text-[#D6CBB9]"
               >
                 Cancel
               </button>
@@ -965,44 +1050,50 @@ export function VintoraCardsView({
 
       {/* Active Application Status, KYC & Lifecycle Controls */}
       {user && activeApp && (
-        <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#DCD2C2] dark:border-[#3D3027] pb-4">
-            <div>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-[#8A653A] dark:text-[#DFC08A] font-semibold">
-                Application Reference: <span className="font-mono-tabular">{activeApp.applicationRef}</span>
+        <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#E3DACB] dark:border-[#2D241E] pb-5">
+            <div className="space-y-1">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-[#8A653A] dark:text-[#DFC08A] font-medium">
+                Reference <span className="font-mono-tabular">{activeApp.applicationRef}</span>
               </p>
-              <h3 className="font-display text-xl text-[#16120F] dark:text-[#F7F3EC] mt-0.5">
-                {activeSpec.name} — {activeApp.statusLabel}
+              <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+                {renderVintoraText(activeSpec.name)} · {activeApp.statusLabel}
               </h3>
-              <p className="text-xs text-[#706256] dark:text-[#A89A8A] mt-1">
-                {activeApp.statusReason}
+              <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A]">
+                {renderVintoraText(activeApp.statusReason)}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <span className={`px-2.5 py-1 rounded-[3px] border text-[10px] font-semibold uppercase ${statusBadgeClasses(activeApp.kycStatus)}`}>
-                KYC: {activeApp.kycStatus.replace(/_/g, ' ')}
-              </span>
-              <span className={`px-2.5 py-1 rounded-[3px] border text-[10px] font-semibold uppercase ${statusBadgeClasses(activeApp.cardState)}`}>
-                Card: {activeApp.cardStateLabel}
-              </span>
+            <div className="text-xs text-[#6B5D51] dark:text-[#A89A8A] sm:text-right shrink-0 space-y-1">
+              <p>
+                KYC:{' '}
+                <span className={`font-medium capitalize ${statusTextClasses(activeApp.kycStatus)}`}>
+                  {activeApp.kycStatus.replace(/_/g, ' ')}
+                </span>
+              </p>
+              <p>
+                Card:{' '}
+                <span className={`font-medium ${statusTextClasses(activeApp.cardState)}`}>
+                  {activeApp.cardStateLabel}
+                </span>
+              </p>
             </div>
           </div>
 
-          {/* Supported Application & Issuer-Gated Actions */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Clean Action Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:gap-4">
             <button
               type="button"
               disabled={busy || activeApp.kycStatus === 'pending_provider'}
               onClick={() => handleRequestKyc(activeApp.id)}
-              className="p-3.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#14110E] hover:border-[#C9A46B] text-left transition-colors disabled:opacity-60"
+              className="group min-h-[84px] py-4 sm:p-4 sm:rounded-[6px] sm:border border-[#E3DACB] dark:border-[#2F261F] hover:border-[#C9A46B] text-left transition-colors disabled:opacity-60"
             >
-              <ShieldCheck className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] mb-1.5" />
-              <p className="text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+              <ShieldCheck className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">
                 {activeApp.kycStatus === 'pending_provider'
                   ? 'KYC Readiness Noted'
                   : 'Identity Verification'}
               </p>
-              <p className="text-[11px] text-[#706256] dark:text-[#A89A8A] mt-0.5">
+              <p className="text-xs text-[#6B5D51] dark:text-[#A89A8A] mt-0.5">
                 {capabilities?.kycProviderConfigured
                   ? 'Start provider verification'
                   : 'Register readiness (no ID uploaded)'}
@@ -1012,13 +1103,13 @@ export function VintoraCardsView({
             <button
               type="button"
               onClick={() => handleIssuerOnlyProbe('secure-details')}
-              className="p-3.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#14110E] opacity-75 hover:opacity-100 text-left transition-opacity"
+              className="min-h-[84px] py-4 sm:p-4 sm:rounded-[6px] sm:border border-[#E3DACB] dark:border-[#2F261F] hover:border-[#C9A46B]/60 text-left opacity-80 hover:opacity-100 transition-all"
             >
-              <EyeOff className="w-4 h-4 text-[#706256] dark:text-[#A89A8A] mb-1.5" />
-              <p className="text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+              <EyeOff className="w-4 h-4 text-[#7B6D60] dark:text-[#A89A8A] mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">
                 Secure Card Details
               </p>
-              <p className="text-[11px] text-[#706256] dark:text-[#A89A8A] mt-0.5">
+              <p className="text-xs text-[#6B5D51] dark:text-[#A89A8A] mt-0.5">
                 {isIssued ? 'Ephemeral issuer session' : 'Locked until issued'}
               </p>
             </button>
@@ -1026,13 +1117,13 @@ export function VintoraCardsView({
             <button
               type="button"
               onClick={() => handleIssuerOnlyProbe('activate')}
-              className="p-3.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#14110E] opacity-75 hover:opacity-100 text-left transition-opacity"
+              className="min-h-[84px] py-4 sm:p-4 sm:rounded-[6px] sm:border border-[#E3DACB] dark:border-[#2F261F] hover:border-[#C9A46B]/60 text-left opacity-80 hover:opacity-100 transition-all"
             >
-              <RefreshCw className="w-4 h-4 text-[#706256] dark:text-[#A89A8A] mb-1.5" />
-              <p className="text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+              <RefreshCw className="w-4 h-4 text-[#7B6D60] dark:text-[#A89A8A] mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">
                 Activate Card
               </p>
-              <p className="text-[11px] text-[#706256] dark:text-[#A89A8A] mt-0.5">
+              <p className="text-xs text-[#6B5D51] dark:text-[#A89A8A] mt-0.5">
                 {isIssued ? 'Activate issued card' : 'Requires issued card'}
               </p>
             </button>
@@ -1040,56 +1131,56 @@ export function VintoraCardsView({
             <button
               type="button"
               onClick={() => handleIssuerOnlyProbe('freeze')}
-              className="p-3.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#14110E] opacity-75 hover:opacity-100 text-left transition-opacity"
+              className="min-h-[84px] py-4 sm:p-4 sm:rounded-[6px] sm:border border-[#E3DACB] dark:border-[#2F261F] hover:border-[#C9A46B]/60 text-left opacity-80 hover:opacity-100 transition-all"
             >
-              <Snowflake className="w-4 h-4 text-[#706256] dark:text-[#A89A8A] mb-1.5" />
-              <p className="text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+              <Snowflake className="w-4 h-4 text-[#7B6D60] dark:text-[#A89A8A] mb-2" aria-hidden="true" />
+              <p className="text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">
                 Freeze / Unfreeze
               </p>
-              <p className="text-[11px] text-[#706256] dark:text-[#A89A8A] mt-0.5">
+              <p className="text-xs text-[#6B5D51] dark:text-[#A89A8A] mt-0.5">
                 {isIssued ? 'Toggle live freeze state' : 'Requires issued card'}
               </p>
             </button>
           </div>
 
-          {/* Report Lost/Compromised/Replacement & Cancel Application */}
-          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E6DDD0] dark:border-[#2C241E]">
+          {/* Secondary Lifecycle Controls */}
+          <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#E3DACB] dark:border-[#2D241E]">
             <button
               type="button"
               onClick={() => {
                 setShowReportForm((v) => !v);
                 setConfirmCancelId(null);
               }}
-              className="vintora-btn-secondary py-2 px-3.5 text-xs dark:border-[#5C4A3B] dark:text-[#E7DCCA]"
+              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs dark:border-[#4A3B30] dark:text-[#E7DCCA]"
             >
-              <ShieldAlert className="w-3.5 h-3.5" />
-              Report Lost / Request Replacement
+              <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+              Report Lost / Replacement
             </button>
 
             <button
               type="button"
               onClick={handleLoadTransactions}
-              className="vintora-btn-secondary py-2 px-3.5 text-xs dark:border-[#5C4A3B] dark:text-[#E7DCCA]"
+              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs dark:border-[#4A3B30] dark:text-[#E7DCCA]"
             >
-              <History className="w-3.5 h-3.5" />
+              <History className="w-3.5 h-3.5" aria-hidden="true" />
               Review Card Transactions
             </button>
 
             {confirmCancelId === activeApp.id ? (
-              <div className="flex items-center gap-2 ml-auto">
+              <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
                 <span className="text-xs text-[#8E2D24] dark:text-[#F09A91]">Cancel this application?</span>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => handleCancelApplication(activeApp.id)}
-                  className="px-3 py-1.5 rounded-[4px] bg-[#8E2D24] text-white text-xs font-semibold"
+                  className="min-h-[40px] px-3.5 rounded-[4px] bg-[#8E2D24] text-white text-xs font-medium"
                 >
                   Confirm Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmCancelId(null)}
-                  className="px-3 py-1.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] text-xs"
+                  className="min-h-[40px] px-3.5 rounded-[4px] border border-[#D4C9B8] dark:border-[#3D3027] text-xs text-[#16120F] dark:text-[#E7DCCA]"
                 >
                   Keep
                 </button>
@@ -1101,260 +1192,456 @@ export function VintoraCardsView({
                   setConfirmCancelId(activeApp.id);
                   setShowReportForm(false);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs rounded-[4px] border border-[#8E2D24]/40 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] ml-auto"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 text-xs rounded-[4px] border border-[#8E2D24]/35 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] sm:ml-auto transition-colors"
               >
-                <Ban className="w-3.5 h-3.5" />
+                <Ban className="w-3.5 h-3.5" aria-hidden="true" />
                 {isIssued ? 'Cancel Card' : 'Cancel Application'}
               </button>
             )}
           </div>
 
           {txMessage && (
-            <div className="p-3 rounded-[4px] bg-[#EFE9DF] dark:bg-[#14110E] border border-[#DCD2C2] dark:border-[#3D3027] text-xs text-[#4E433A] dark:text-[#CBBFAE]">
+            <p className="text-xs sm:text-sm text-[#4E433A] dark:text-[#CBBFAE] pt-2 border-t border-[#E3DACB] dark:border-[#2D241E]">
               {txMessage}
-            </div>
+            </p>
           )}
 
-          {showReportForm && (
-            <form
-              onSubmit={handleReportSubmit}
-              className="p-4 rounded-[6px] bg-[#EFE9DF] dark:bg-[#14110E] border border-[#DCD2C2] dark:border-[#3D3027] space-y-3"
-            >
-              <div className="flex items-center gap-2 text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">
-                <AlertTriangle className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" />
-                Report Lost, Compromised, or Request Replacement
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    { id: 'lost', label: 'Report Lost' },
-                    { id: 'compromised', label: 'Report Compromised' },
-                    { id: 'replacement', label: 'Request Replacement' },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setReportType(opt.id)}
-                    className={`px-3 py-2 text-xs rounded-[4px] border ${
-                      reportType === opt.id
-                        ? 'bg-[#16120F] text-[#DFC08A] border-[#16120F]'
-                        : 'bg-[#FCFBF8] dark:bg-[#1E1915] text-[#4E433A] dark:text-[#CBBFAE] border-[#DCD2C2] dark:border-[#3D3027]'
-                    }`}
-                  >
-                    {opt.label}
+          <AnimatePresence>
+            {showReportForm && (
+              <motion.form
+                initial={prefersReduced ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={prefersReduced ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: 0.24, ease: VINTORA_EASE }}
+                onSubmit={handleReportSubmit}
+                className="pt-5 border-t border-[#E3DACB] dark:border-[#2D241E] space-y-4 overflow-hidden"
+              >
+                <div className="flex items-center gap-2 text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">
+                  <AlertTriangle className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" aria-hidden="true" />
+                  Report Lost, Compromised, or Request Replacement
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {(
+                    [
+                      { id: 'lost', label: 'Report Lost' },
+                      { id: 'compromised', label: 'Report Compromised' },
+                      { id: 'replacement', label: 'Request Replacement' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setReportType(opt.id)}
+                      className={`min-h-[44px] px-3 text-xs font-medium rounded-[4px] border transition-colors ${
+                        reportType === opt.id
+                          ? 'bg-[#16120F] text-[#DFC08A] border-[#16120F] dark:bg-[#DFC08A] dark:text-[#16120F] dark:border-[#DFC08A]'
+                          : 'bg-transparent text-[#4E433A] dark:text-[#CBBFAE] border-[#D4C9B8] dark:border-[#3D3027] hover:border-[#C9A46B]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+                <textarea
+                  rows={2}
+                  maxLength={400}
+                  value={reportNote}
+                  onChange={(e) => setReportNote(e.target.value)}
+                  placeholder="Describe your request (never include sensitive ID numbers or passwords)."
+                  className="vintora-input dark:bg-[#120F0C] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+                />
+                <div className="flex flex-wrap gap-2.5">
+                  <button type="submit" disabled={busy} className="vintora-btn-primary min-h-[44px] py-2 text-xs">
+                    {busy ? 'Recording...' : 'Submit Report'}
                   </button>
-                ))}
-              </div>
-              <textarea
-                rows={2}
-                maxLength={400}
-                value={reportNote}
-                onChange={(e) => setReportNote(e.target.value)}
-                placeholder="Describe your request (never include sensitive ID numbers or passwords)."
-                className="vintora-input dark:bg-[#1E1915] dark:border-[#3D3027] dark:text-[#F7F3EC]"
-              />
-              <div className="flex gap-2">
-                <button type="submit" disabled={busy} className="vintora-btn-primary py-2 text-xs">
-                  {busy ? 'Recording...' : 'Submit Report'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowReportForm(false)}
-                  className="vintora-btn-secondary py-2 text-xs"
-                >
-                  Close
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReportForm(false)}
+                    className="vintora-btn-secondary min-h-[44px] py-2 text-xs dark:border-[#4A3B30] dark:text-[#D6CBB9]"
+                  >
+                    Close
+                  </button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+        </section>
       )}
 
-      {/* Transaction Permissions & Spending Limit Preferences */}
-      <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 space-y-5">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
+      {/* Side-by-Side Edition Comparison Matrix */}
+      <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-5">
+        <div className="space-y-1">
+          <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+            Compare Editions
+          </h3>
+          <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A]">
+            Specification overview across <VintoraWordmark /> Standard and Premium. Final terms are confirmed by the approved issuing partner.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto -mx-2 px-2">
+          <table className="w-full min-w-[560px] text-left border-collapse">
+            <thead>
+              <tr className="border-b border-[#D9CFBF] dark:border-[#362B23]">
+                <th className="py-4 pr-4 text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E] w-[34%]">
+                  Specification
+                </th>
+                <th className="py-4 px-4 w-[33%]">
+                  <div className="flex items-center gap-3">
+                    <VintoraEmvChip edition="standard" className="w-9 h-7" />
+                    <div>
+                      <p className="font-display text-base text-[#16120F] dark:text-[#F1F3F5]">
+                        Standard
+                      </p>
+                      <p className="text-[11px] font-normal text-[#7A6B5E] dark:text-[#9E8F7E]">
+                        Titanium-Charcoal
+                      </p>
+                    </div>
+                  </div>
+                </th>
+                <th className="py-4 pl-4 w-[33%]">
+                  <div className="flex items-center gap-3">
+                    <VintoraEmvChip edition="premium" className="w-9 h-7" />
+                    <div>
+                      <p className="font-display text-base text-[#8A653A] dark:text-[#DFC08A]">
+                        Premium
+                      </p>
+                      <p className="text-[11px] font-normal text-[#7A6B5E] dark:text-[#9E8F7E]">
+                        Obsidian &amp; 18K Gold
+                      </p>
+                    </div>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B] text-xs sm:text-[13px]">
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">Surface Finish</td>
+                <td className="py-3.5 px-4 text-[#16120F] dark:text-[#E7DCCA]">
+                  {standardSpec.material}
+                </td>
+                <td className="py-3.5 pl-4 text-[#16120F] dark:text-[#F3E2BA] font-medium">
+                  {premiumSpec.material}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">EMV Chip Finish</td>
+                <td className="py-3.5 px-4 text-[#16120F] dark:text-[#E7DCCA]">
+                  Brushed Titanium-Silver 6-Pad
+                </td>
+                <td className="py-3.5 pl-4 text-[#16120F] dark:text-[#F3E2BA] font-medium">
+                  18K Brushed-Gold 6-Pad
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">Default Daily Pref</td>
+                <td className="py-3.5 px-4 font-mono-tabular text-[#16120F] dark:text-[#E7DCCA]">
+                  {formatUsd(standardSpec.defaultDailyLimitUsdCents)}
+                </td>
+                <td className="py-3.5 pl-4 font-mono-tabular text-[#16120F] dark:text-[#F3E2BA] font-medium">
+                  {formatUsd(premiumSpec.defaultDailyLimitUsdCents)}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">Max Daily Ceiling</td>
+                <td className="py-3.5 px-4 font-mono-tabular text-[#16120F] dark:text-[#E7DCCA]">
+                  {formatUsd(standardSpec.maxDailyLimitUsdCents)}
+                </td>
+                <td className="py-3.5 pl-4 font-mono-tabular text-[#16120F] dark:text-[#F3E2BA] font-medium">
+                  {formatUsd(premiumSpec.maxDailyLimitUsdCents)}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">Max Monthly Ceiling</td>
+                <td className="py-3.5 px-4 font-mono-tabular text-[#16120F] dark:text-[#E7DCCA]">
+                  {formatUsd(standardSpec.maxMonthlyLimitUsdCents)}
+                </td>
+                <td className="py-3.5 pl-4 font-mono-tabular text-[#16120F] dark:text-[#F3E2BA] font-medium">
+                  {formatUsd(premiumSpec.maxMonthlyLimitUsdCents)}
+                </td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">International Default</td>
+                <td className="py-3.5 px-4 text-[#6B5D51] dark:text-[#A89A8A]">Opt-in</td>
+                <td className="py-3.5 pl-4 text-[#16120F] dark:text-[#F3E2BA] font-medium">Enabled preference</td>
+              </tr>
+              <tr>
+                <td className="py-3.5 pr-4 text-[#6B5D51] dark:text-[#A89A8A]">Fee Schedule</td>
+                <td className="py-3.5 px-4 text-[#6B5D51] dark:text-[#A89A8A]">
+                  {standardSpec.annualFeeLabel}
+                </td>
+                <td className="py-3.5 pl-4 text-[#6B5D51] dark:text-[#A89A8A]">
+                  {premiumSpec.annualFeeLabel}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* Transaction Permissions & Spending Limits */}
+      <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E3DACB] dark:border-[#2D241E] pb-4">
+          <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" />
-              <h3 className="font-display text-lg text-[#16120F] dark:text-[#F7F3EC]">
-                Transaction Permissions &amp; Spending Limits
+              <SlidersHorizontal className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" aria-hidden="true" />
+              <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+                Permissions &amp; Spending Limits
               </h3>
             </div>
-            <p className="text-xs text-[#706256] dark:text-[#A89A8A] mt-0.5">
-              Saved preferences for <strong>{activeSpec.name}</strong>. Enforcement synchronizes automatically once issued by an approved partner bank.
+            <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A]">
+              Saved preferences for <strong className="text-[#16120F] dark:text-[#F7F3EC]">{renderVintoraText(activeSpec.name)}</strong>.
+              {!isIssued && ' · Awaiting issuer sync'}
             </p>
           </div>
-          {!isIssued && (
-            <span className="px-2 py-0.5 text-[10px] font-medium rounded-[3px] border border-[#C9A46B]/45 bg-[#FBF4E6] dark:bg-[#2D2216] text-[#7D5A2B] dark:text-[#DFC08A]">
-              Preferences — Awaiting Issuer Sync
-            </span>
-          )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(
-            [
-              { key: 'allowOnline', label: 'Online & E-Commerce Payments', note: 'Allow web and mobile checkout purchases.' },
-              { key: 'allowInternational', label: 'International Transactions', note: 'Allow cross-border merchant charges.' },
-              { key: 'allowContactless', label: 'Contactless Tap-to-Pay', note: 'Allow NFC tap terminals once issued.' },
-              { key: 'allowAtm', label: 'ATM Cash Withdrawals', note: 'Allow supported ATM withdrawals once issued.' },
-            ] as const
-          ).map((item) => (
-            <label
-              key={item.key}
-              className="p-3.5 rounded-[4px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8] dark:bg-[#14110E] flex items-start justify-between gap-3 cursor-pointer"
-            >
-              <div>
-                <p className="text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC]">{item.label}</p>
-                <p className="text-[11px] text-[#706256] dark:text-[#A89A8A] mt-0.5">{item.note}</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={draftControls[item.key]}
-                onChange={(e) =>
-                  setDraftControls((prev) => ({ ...prev, [item.key]: e.target.checked }))
-                }
-                className="w-4 h-4 accent-[#4A1F24] mt-0.5 shrink-0"
-              />
-            </label>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div>
-            <label className="vintora-label dark:text-[#D6CBB9]">
-              Daily Limit Preference (USD, max ${(activeSpec.maxDailyLimitUsdCents / 100).toLocaleString()})
-            </label>
-            <input
-              type="number"
-              min={10}
-              max={activeSpec.maxDailyLimitUsdCents / 100}
-              step={50}
-              value={Math.round(draftControls.dailyLimitUsdCents / 100)}
-              onChange={(e) =>
-                setDraftControls((prev) => ({
-                  ...prev,
-                  dailyLimitUsdCents: Math.max(0, Number(e.target.value) || 0) * 100,
-                }))
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-2 divide-y lg:divide-y-0 divide-[#EAE2D6] dark:divide-[#2A211B]">
+          <div className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B]">
+            <FintechToggle
+              checked={draftControls.allowOnline}
+              onChange={(next) => setDraftControls((prev) => ({ ...prev, allowOnline: next }))}
+              label="Online & E-Commerce Payments"
+              description="Allow web and mobile checkout purchases."
+              reducedMotion={prefersReduced}
+            />
+            <FintechToggle
+              checked={draftControls.allowInternational}
+              onChange={(next) =>
+                setDraftControls((prev) => ({ ...prev, allowInternational: next }))
               }
-              className="vintora-input font-mono-tabular dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+              label="International Transactions"
+              description="Allow cross-border merchant charges."
+              reducedMotion={prefersReduced}
             />
           </div>
-          <div>
-            <label className="vintora-label dark:text-[#D6CBB9]">
-              Monthly Limit Preference (USD, max ${(activeSpec.maxMonthlyLimitUsdCents / 100).toLocaleString()})
-            </label>
-            <input
-              type="number"
-              min={50}
-              max={activeSpec.maxMonthlyLimitUsdCents / 100}
-              step={100}
-              value={Math.round(draftControls.monthlyLimitUsdCents / 100)}
-              onChange={(e) =>
-                setDraftControls((prev) => ({
-                  ...prev,
-                  monthlyLimitUsdCents: Math.max(0, Number(e.target.value) || 0) * 100,
-                }))
+          <div className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B]">
+            <FintechToggle
+              checked={draftControls.allowContactless}
+              onChange={(next) =>
+                setDraftControls((prev) => ({ ...prev, allowContactless: next }))
               }
-              className="vintora-input font-mono-tabular dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+              label="Contactless Tap-to-Pay"
+              description="Allow NFC tap terminals once issued."
+              reducedMotion={prefersReduced}
+            />
+            <FintechToggle
+              checked={draftControls.allowAtm}
+              onChange={(next) => setDraftControls((prev) => ({ ...prev, allowAtm: next }))}
+              label="ATM Cash Withdrawals"
+              description="Allow supported ATM withdrawals once issued."
+              reducedMotion={prefersReduced}
             />
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => handleSaveControls('controls')}
-          className="vintora-btn-primary py-2 text-xs"
-        >
-          {busy ? 'Saving...' : 'Save Spending & Permission Preferences'}
-        </button>
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-[#E3DACB] dark:border-[#2D241E]">
+          <LimitSliderField
+            id="vintora-daily-limit"
+            label="Daily Limit Preference"
+            valueCents={draftControls.dailyLimitUsdCents}
+            minUsd={10}
+            maxCents={activeSpec.maxDailyLimitUsdCents}
+            stepUsd={50}
+            isPremium={isPremium}
+            onChangeCents={(nextCents) =>
+              setDraftControls((prev) => ({ ...prev, dailyLimitUsdCents: nextCents }))
+            }
+          />
+          <LimitSliderField
+            id="vintora-monthly-limit"
+            label="Monthly Limit Preference"
+            valueCents={draftControls.monthlyLimitUsdCents}
+            minUsd={50}
+            maxCents={activeSpec.maxMonthlyLimitUsdCents}
+            stepUsd={100}
+            isPremium={isPremium}
+            onChangeCents={(nextCents) =>
+              setDraftControls((prev) => ({ ...prev, monthlyLimitUsdCents: nextCents }))
+            }
+          />
+        </div>
 
-      {/* Card Notifications */}
-      <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 space-y-4">
-        <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" />
-          <h3 className="font-display text-lg text-[#16120F] dark:text-[#F7F3EC]">
+        <div className="pt-1">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => handleSaveControls('controls')}
+            className="vintora-btn-primary min-h-[44px] px-6 text-xs"
+          >
+            {busy ? 'Saving...' : 'Save Spending & Permission Preferences'}
+          </button>
+        </div>
+      </section>
+
+      {/* Card Notification Preferences */}
+      <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-5">
+        <div className="flex items-center gap-2 border-b border-[#E3DACB] dark:border-[#2D241E] pb-4">
+          <Bell className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" aria-hidden="true" />
+          <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
             Card Notification Preferences
           </h3>
         </div>
 
-        <div className="divide-y divide-[#E6DDD0] dark:divide-[#2C241E]">
+        <div className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B]">
           {(
             [
-              { key: 'notifTransactions', label: 'Transaction Alerts', note: 'Instant notices when a card charge settles.' },
-              { key: 'notifSecurity', label: 'Security & Freeze Alerts', note: 'Application updates, KYC steps, and security reports.' },
-              { key: 'notifDeclines', label: 'Declined Attempts', note: 'Alerts if a transaction is declined by a limit or rule.' },
-              { key: 'notifLimitAlerts', label: 'Spending Limit Alerts', note: 'Reminders when approaching daily or monthly thresholds.' },
-              { key: 'notifStatements', label: 'Monthly Statement Summaries', note: 'Digest notifications for card activity statements.' },
+              {
+                key: 'notifTransactions',
+                label: 'Transaction Alerts',
+                description: 'Instant notices when a card charge settles.',
+              },
+              {
+                key: 'notifSecurity',
+                label: 'Security & Freeze Alerts',
+                description: 'Application updates, KYC steps, and security reports.',
+              },
+              {
+                key: 'notifDeclines',
+                label: 'Declined Attempts',
+                description: 'Alerts if a transaction is declined by a limit or rule.',
+              },
+              {
+                key: 'notifLimitAlerts',
+                label: 'Spending Limit Alerts',
+                description: 'Reminders when approaching daily or monthly thresholds.',
+              },
+              {
+                key: 'notifStatements',
+                label: 'Monthly Statement Summaries',
+                description: 'Digest notifications for card activity statements.',
+              },
             ] as const
           ).map((item) => (
-            <label
+            <FintechToggle
               key={item.key}
-              className="py-3 flex items-center justify-between gap-4 cursor-pointer"
-            >
-              <div>
-                <p className="text-xs sm:text-sm font-medium text-[#16120F] dark:text-[#F7F3EC]">{item.label}</p>
-                <p className="text-[11px] text-[#706256] dark:text-[#A89A8A]">{item.note}</p>
-              </div>
-              <input
-                type="checkbox"
-                checked={draftControls[item.key]}
-                onChange={(e) =>
-                  setDraftControls((prev) => ({ ...prev, [item.key]: e.target.checked }))
-                }
-                className="w-4 h-4 accent-[#4A1F24] shrink-0"
-              />
-            </label>
+              checked={draftControls[item.key]}
+              onChange={(next) =>
+                setDraftControls((prev) => ({ ...prev, [item.key]: next }))
+              }
+              label={item.label}
+              description={item.description}
+              reducedMotion={prefersReduced}
+            />
           ))}
         </div>
 
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => handleSaveControls('notifications')}
-          className="vintora-btn-primary py-2 text-xs"
-        >
-          {busy ? 'Saving...' : 'Save Card Notifications'}
-        </button>
-      </div>
+        <div className="pt-1">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => handleSaveControls('notifications')}
+            className="vintora-btn-primary min-h-[44px] px-6 text-xs"
+          >
+            {busy ? 'Saving...' : 'Save Card Notifications'}
+          </button>
+        </div>
+      </section>
+
+      {/* Honest Issuing Infrastructure & Wallet Connectivity */}
+      {capabilities && (
+        <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-[#E3DACB] dark:border-[#2D241E] pb-4">
+            <div className="space-y-1">
+              <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+                Issuing Infrastructure &amp; Wallet Status
+              </h3>
+              <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A]">
+                Verified connectivity for card issuance, identity verification, and <VintoraWordmark /> Wallet.
+              </p>
+            </div>
+            <p
+              className={`text-xs font-medium shrink-0 ${
+                capabilities.issuerConfigured
+                  ? statusTextClasses('active')
+                  : statusTextClasses('pending_issuer_onboarding')
+              }`}
+            >
+              {capabilities.issuerStatusLabel}
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#EAE2D6] dark:divide-[#2A211B] text-xs sm:text-sm">
+            <div className="py-3 md:py-1 md:pr-6 space-y-1">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+                Card Issuer
+              </p>
+              <p className="font-medium text-[#16120F] dark:text-[#F7F3EC]">
+                {capabilities.issuerConfigured
+                  ? capabilities.issuerProvider
+                  : 'Not connected (credentials pending)'}
+              </p>
+            </div>
+            <div className="py-3 md:py-1 md:px-6 space-y-1">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+                Identity Verification (KYC)
+              </p>
+              <p className="font-medium text-[#16120F] dark:text-[#F7F3EC]">
+                {capabilities.kycProviderConfigured
+                  ? capabilities.kycProviderName
+                  : 'Awaiting regulated KYC provider'}
+              </p>
+            </div>
+            <div className="py-3 md:py-1 md:pl-6 space-y-1">
+              <p className="text-[11px] uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
+                <VintoraWordmark /> Wallet Ledger
+              </p>
+              <p className="font-medium text-[#16120F] dark:text-[#F7F3EC]">
+                {capabilities.walletLedgerConnected
+                  ? 'Connected'
+                  : 'Not yet provisioned (express checkout only)'}
+              </p>
+            </div>
+          </div>
+
+          {!capabilities.issuerConfigured && (
+            <div className="pt-4 border-t border-[#E3DACB] dark:border-[#2D241E] flex items-start gap-2.5 text-xs text-[#5A4E43] dark:text-[#CBBFAE]">
+              <Lock className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-1 leading-relaxed">
+                <p>{renderVintoraText(capabilities.issuerStatusDetail)}</p>
+                <p className="text-[#7A6B5E] dark:text-[#9E8F7E]">
+                  Sensitive card numbers, CVVs, PINs, and identity documents are never collected or stored by <VintoraWordmark />.
+                </p>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Application History & Card Activity Timeline */}
       {user && (
-        <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 space-y-5">
-          <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" />
-            <h3 className="font-display text-lg text-[#16120F] dark:text-[#F7F3EC]">
-              {activeSpec.name} Activity &amp; Application History
+        <section className="vintora-surface dark:bg-[#191512] dark:border-[#362B23] p-6 sm:p-7 space-y-5">
+          <div className="flex items-center gap-2 border-b border-[#E3DACB] dark:border-[#2D241E] pb-4">
+            <History className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" aria-hidden="true" />
+            <h3 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
+              {renderVintoraText(activeSpec.name)} Activity &amp; History
             </h3>
           </div>
 
           {recentEditionApps.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#706256] dark:text-[#A89A8A]">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A6B5E] dark:text-[#9E8F7E]">
                 Applications
               </p>
-              <div className="divide-y divide-[#E6DDD0] dark:divide-[#2C241E] border border-[#DCD2C2] dark:border-[#3D3027] rounded-[4px]">
+              <div className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B] border-y border-[#E3DACB] dark:border-[#2D241E]">
                 {recentEditionApps.map((app) => (
                   <div
                     key={app.id}
-                    className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FCFBF8] dark:bg-[#14110E]"
+                    className="py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
                   >
                     <div>
-                      <span className="font-mono-tabular font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+                      <span className="font-mono-tabular font-medium text-[#16120F] dark:text-[#F7F3EC]">
                         {app.applicationRef}
                       </span>
-                      <span className="text-[#706256] dark:text-[#A89A8A]">
+                      <span className="text-[#6B5D51] dark:text-[#A89A8A]">
                         {' '}· {app.cardholderName} · {app.countryCode} ({app.currency})
                       </span>
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <span className={`px-2 py-0.5 rounded-[3px] border text-[10px] font-medium ${statusBadgeClasses(app.status)}`}>
+                    <div className="flex items-center gap-3">
+                      <span className={`text-xs font-medium ${statusTextClasses(app.status)}`}>
                         {app.statusLabel}
                       </span>
-                      <span className="text-[11px] text-[#706256] dark:text-[#A89A8A] tabular-nums">
+                      <span className="text-xs text-[#7A6B5E] dark:text-[#9E8F7E] tabular-nums">
                         {new Date(app.createdAt).toLocaleDateString()}
                       </span>
                     </div>
@@ -1365,25 +1652,27 @@ export function VintoraCardsView({
           )}
 
           {editionEvents.length === 0 ? (
-            <p className="text-xs text-[#706256] dark:text-[#A89A8A]">
-              No activity recorded yet for {activeSpec.name}.
+            <p className="text-xs sm:text-sm text-[#6B5D51] dark:text-[#A89A8A]">
+              No activity recorded yet for {renderVintoraText(activeSpec.name)}.
             </p>
           ) : (
-            <div className="divide-y divide-[#E6DDD0] dark:divide-[#2C241E] border border-[#DCD2C2] dark:border-[#3D3027] rounded-[4px] max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#EAE2D6] dark:divide-[#2A211B] max-h-72 overflow-y-auto pr-1">
               {editionEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#FCFBF8] dark:bg-[#14110E]"
+                  className="py-3 flex flex-wrap items-baseline justify-between gap-2 text-xs"
                 >
-                  <span className="text-[#3C3026] dark:text-[#E7DCCA]">{ev.summary}</span>
-                  <span className="text-[#706256] dark:text-[#A89A8A] tabular-nums shrink-0">
+                  <span className="text-[#3C3026] dark:text-[#E7DCCA]">
+                    {renderVintoraText(ev.summary)}
+                  </span>
+                  <span className="text-[#7A6B5E] dark:text-[#9E8F7E] tabular-nums shrink-0">
                     {new Date(ev.createdAt).toLocaleString()}
                   </span>
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </section>
       )}
     </motion.div>
   );

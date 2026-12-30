@@ -190,13 +190,120 @@ export function PageTransition({ pageKey, children }: PageTransitionProps) {
   return (
     <motion.div
       key={pageKey}
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={{ duration: 0.34, ease: VINTORA_EASE }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.36, ease: VINTORA_EASE }}
       className="w-full"
     >
       {children}
     </motion.div>
   );
 }
+
+/**
+ * Choreographed container for staggered editorial grids and lists.
+ */
+export function AtelierStagger({
+  children,
+  className = '',
+  delay = 0.04,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) return <div className={className}>{children}</div>;
+
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.05 }}
+      variants={{
+        hidden: {},
+        visible: {
+          transition: { staggerChildren: delay, delayChildren: 0.04 },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Individual staggered child item inside AtelierStagger.
+ */
+export function AtelierStaggerItem({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) return <div className={className}>{children}</div>;
+
+  return (
+    <motion.div
+      variants={{
+        hidden: { opacity: 0, y: 14 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: 0.48, ease: VINTORA_EASE },
+        },
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/**
+ * Warm champagne/espresso luxury shimmer skeleton placeholder.
+ */
+export function AtelierSkeleton({
+  className = 'h-4 w-full rounded-[4px]',
+  tone = 'light',
+}: {
+  className?: string;
+  tone?: 'light' | 'dark';
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`${tone === 'dark' ? 'vintora-skeleton-dark' : 'vintora-skeleton'} ${className}`}
+    />
+  );
+}
+
+/**
+ * Calm editorial entrance wrapper for empty states and confirmations.
+ */
+export function AtelierEmptyState({
+  children,
+  className = '',
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const prefersReduced = useReducedMotion();
+  if (prefersReduced) return <div className={className}>{children}</div>;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.985, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.42, ease: VINTORA_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
+

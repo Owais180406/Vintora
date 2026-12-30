@@ -182,9 +182,11 @@ export function CartDrawer({
                 : `Add ${formatMoney(remainingForFree, currency)} more for complimentary international delivery.`}
             </p>
             <div className="h-1.5 w-full bg-[#3D3027] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-gradient-to-r from-[#B18A4F] to-[#E7CE9F] transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
+              <motion.div
+                initial={false}
+                animate={{ width: `${progressPct}%` }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="h-full bg-gradient-to-r from-[#B18A4F] via-[#DFC08A] to-[#E7CE9F]"
               />
             </div>
           </div>
@@ -207,8 +209,20 @@ export function CartDrawer({
           )}
 
           {step === 'confirmed' && confirmedOrder ? (
-            <div className="space-y-5 py-4">
-              <CheckCircle2 className="w-10 h-10 text-[#2C5E44] stroke-[1.6]" />
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-5 py-4"
+            >
+              <motion.div
+                initial={{ scale: 0.65, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24, delay: 0.08 }}
+                className="inline-flex"
+              >
+                <CheckCircle2 className="w-10 h-10 text-[#2C5E44] stroke-[1.6]" />
+              </motion.div>
               <div>
                 <p className="text-xs text-[#706256]">Order Reference</p>
                 <h3 className="font-display text-2xl text-[#16120F] mt-0.5 font-mono-tabular">
@@ -257,7 +271,7 @@ export function CartDrawer({
                   Continue
                 </button>
               </div>
-            </div>
+            </motion.div>
           ) : step === 'checkout' ? (
             <form id="vintora-checkout-form" onSubmit={handleCheckoutSubmit} className="space-y-4">
               {error && (

@@ -10,6 +10,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
+import { VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
 import { formatMoney } from '../lib/currency.ts';
 import type { CurrencyCode, ProductSummary } from '../types.ts';
 
@@ -170,7 +171,7 @@ export function ShowroomView({
   if (!active) {
     return (
       <div className="vintora-ambient-espresso py-28 px-6 text-center text-[#F7F3EC]">
-        <p className="vintora-kicker-gold">Vintora Atelier</p>
+        <p className="vintora-kicker-gold"><VintoraWordmark /> Atelier</p>
         <h1 className="mt-2 font-display text-3xl text-[#F7F3EC]">Atelier Gallery</h1>
         <p className="text-sm text-[#CBBFAE] mt-2">
           No exhibition pieces are currently published for this market.
@@ -383,7 +384,7 @@ export function ShowroomView({
                   Editorial Pairing
                 </p>
                 <p className="font-display text-lg text-[#F7F3EC]">{pairing.caption}</p>
-                <p className="text-xs text-[#CBBFAE] leading-relaxed">{pairing.note}</p>
+                <p className="text-xs text-[#CBBFAE] leading-relaxed">{renderVintoraText(pairing.note)}</p>
               </div>
             </div>
           </div>

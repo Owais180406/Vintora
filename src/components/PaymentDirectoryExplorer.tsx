@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { VintoraWordmark } from './VintoraLogo.tsx';
 import {
   PAYMENT_ENTITY_LABELS,
   PAYMENT_FILTER_TABS,
@@ -215,7 +216,7 @@ export function PaymentDirectoryExplorer({
           Showing <strong>{filtered.length}</strong> of <strong>{providers.length}</strong> country-aware payment entries for{' '}
           <strong>{countryCode}</strong> (display currency <strong>{currency}</strong>, base settlement <strong>USD</strong>).
           Traditional banks, digital banks, wallets, instant networks, and processors are explicitly separated.
-          VINTORA never stores raw card numbers, CVVs, or banking passwords.
+          <VintoraWordmark /> never stores raw card numbers, CVVs, or banking passwords.
         </p>
       </div>
 

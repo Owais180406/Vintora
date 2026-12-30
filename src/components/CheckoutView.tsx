@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   CheckCircle2,
   AlertCircle,
@@ -333,16 +334,23 @@ export function CheckoutView({
               return (
                 <div
                   key={label}
-                  className={`px-2.5 py-2 rounded-[4px] border text-[11px] flex items-center gap-1.5 ${
+                  className={`relative px-2.5 py-2 rounded-[4px] border text-[11px] flex items-center gap-1.5 transition-colors duration-250 overflow-hidden ${
                     active
-                      ? 'bg-[#C9A46B] text-[#16120F] border-[#DFC08A] font-semibold'
+                      ? 'text-[#16120F] border-[#DFC08A] font-semibold'
                       : done
                         ? 'bg-[#2C5E44]/35 text-[#D8F3E5] border-[#2C5E44]'
                         : 'bg-[#211A15] text-[#A89A8A] border-[#3D3027]'
                   }`}
                 >
-                  <span className="tabular-nums font-bold">{num}.</span>
-                  <span className="truncate">{label}</span>
+                  {active && (
+                    <motion.span
+                      layoutId="checkoutActiveStepBg"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 bg-gradient-to-r from-[#DFC08A] to-[#C9A46B]"
+                    />
+                  )}
+                  <span className="relative z-10 tabular-nums font-bold">{num}.</span>
+                  <span className="relative z-10 truncate">{label}</span>
                 </div>
               );
             })}
@@ -352,10 +360,15 @@ export function CheckoutView({
 
       <section className="vintora-container py-10">
         {error && (
-          <div className="mb-6 flex items-start gap-2 p-3.5 rounded-[4px] border border-[#8E2D24]/40 bg-[#F9EFEE] dark:bg-[#2E1917] text-xs text-[#8E2D24] dark:text-[#F09A91]">
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-6 flex items-start gap-2 p-3.5 rounded-[4px] border border-[#8E2D24]/40 bg-[#F9EFEE] dark:bg-[#2E1917] text-xs text-[#8E2D24] dark:text-[#F09A91]"
+          >
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
-          </div>
+          </motion.div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

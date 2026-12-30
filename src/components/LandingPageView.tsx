@@ -18,7 +18,7 @@ import {
 import { EditorialImage } from './EditorialImage.tsx';
 import { ProductCard } from './ProductCard.tsx';
 import { BrandTiersSection } from './BrandTiersSection.tsx';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark } from './VintoraLogo.tsx';
 import {
   AtelierReveal,
   EditorialParallax,
@@ -340,13 +340,13 @@ export function LandingPageView({
                   onClick={scrollToDiscover}
                   className="vintora-btn-outline-light px-5 py-3"
                 >
-                  Discover VINTORA
+                  Discover <VintoraWordmark />
                 </button>
               </motion.div>
 
               {!isSignedIn && (
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#CBBFAE]">
-                  <span>New to Vintora?</span>
+                  <span>New to <VintoraWordmark />?</span>
                   <button
                     type="button"
                     onClick={() => onOpenAuth('signup')}
@@ -844,7 +844,7 @@ export function LandingPageView({
               </p>
               <div>
                 <button type="button" onClick={onOpenFresh} className="vintora-btn-gold">
-                  Browse VINTORA Grocery
+                  Browse <VintoraWordmark /> Grocery
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -916,7 +916,7 @@ export function LandingPageView({
               </p>
               <div>
                 <button type="button" onClick={onOpenFood} className="vintora-btn-gold">
-                  Explore VINTORA Food
+                  Explore <VintoraWordmark /> Food
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1078,7 +1078,7 @@ export function LandingPageView({
               Compare Craft, Upload Photos, Check Real Stock
             </h2>
             <p className="text-sm text-[#D6D4C8] leading-relaxed max-w-[54ch]">
-              Grounded directly in VINTORA’s live catalog, pricing, and country payment options. Ask for gift pairings under budget, upload a reference image for visual matching, or check your order status after signing in.
+              Grounded directly in <VintoraWordmark />&rsquo;s live catalog, pricing, and country payment options. Ask for gift pairings under budget, upload a reference image for visual matching, or check your order status after signing in.
             </p>
             <MagneticWrapper>
               <button type="button" onClick={() => onOpenConcierge()} className="vintora-btn-gold">
@@ -1120,7 +1120,7 @@ export function LandingPageView({
               Independent Workshops &amp; Brands
             </p>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] leading-[1.08] text-[#16120F]">
-              Become a VINTORA Seller
+              Become a <VintoraWordmark /> Seller
             </h2>
             <p className="text-sm text-[#4E433A] leading-relaxed max-w-[52ch]">
               Launch a storefront reaching buyers across 9 supported currencies and regional markets. Publish real inventory, manage shipping lead times, and submit your workshop for moderation review.

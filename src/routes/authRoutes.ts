@@ -72,17 +72,19 @@ async function issueVerificationEmail(req: Request, user: { id: number; email: s
   });
   const link = `${resolvePublicAppUrl(req)}/?mode=verifyEmail&token=${encodeURIComponent(raw)}`;
   const safeName = escapeHtmlText(user.displayName || 'Valued Member');
+  const emailWordmark = `<span style="font-family:'Great Vibes',Georgia,serif;font-size:1.38em;font-weight:400;font-style:normal;letter-spacing:0.012em;white-space:nowrap;">Vintora</span>`;
   const sent = await sendTransactionalEmail({
     to: user.email,
     subject: 'Verify your VINTORA email address',
     text: `Hello ${user.displayName || 'Member'},\n\nPlease verify your VINTORA email address by opening this link (valid for 24 hours):\n${link}\n\nIf you did not create this account, you can safely ignore this message.`,
-    html: `<p>Hello ${safeName},</p><p>Please verify your VINTORA email address using the link below (valid for 24 hours):</p><p><a href="${escapeHtmlText(link)}">Verify Email Address</a></p><p>If you did not create this account, you can safely ignore this message.</p>`,
+    html: `<p>Hello ${safeName},</p><p>Please verify your ${emailWordmark} email address using the link below (valid for 24 hours):</p><p><a href="${escapeHtmlText(link)}">Verify Email Address</a></p><p>If you did not create this account, you can safely ignore this message.</p>`,
   });
   return { sent: sent.sent, configured: true };
 }
 
 // 1. Public Auth Capability Status (honest configuration reporting)
 authRouter.get('/config-status', (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.json({
     emailPasswordBackend: true,
     googleOAuthConfigured: true,
@@ -96,14 +98,12 @@ authRouter.get('/config-status', (_req: Request, res: Response) => {
 
 // 2. Register New Account (PostgreSQL + scrypt + DB session)
 const registerSchema = z.object({
-  fullName: z.string().trim().min(2, 'Please enter your full name.').max(80),
+  fullName: z.string().trim().min(2, 'Please enter your full name (at least 2 characters).').max(80),
   email: z.string().trim().email('Please enter a valid email address.').max(160),
   password: z.string().min(8, 'Password must be at least 8 characters.').max(128),
-  confirmPassword: z.string(),
+  confirmPassword: z.string().optional(),
   countryCode: z.string().min(2).max(4).optional().default('US'),
-  acceptTerms: z.literal(true, {
-    message: 'Please accept the Terms of Service and Privacy Policy.',
-  }),
+  acceptTerms: z.boolean().optional(),
 });
 
 authRouter.post('/register', async (req: Request, res: Response) => {
@@ -125,15 +125,20 @@ authRouter.post('/register', async (req: Request, res: Response) => {
     return;
   }
 
-  const { fullName, password, confirmPassword, countryCode } = parsed.data;
+  const { fullName, password, confirmPassword, countryCode, acceptTerms } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
+
+  if (acceptTerms === false) {
+    res.status(400).json({ error: 'Please accept the Terms of Service and Privacy Policy.' });
+    return;
+  }
 
   const strengthErr = validatePasswordStrength(password);
   if (strengthErr) {
     res.status(400).json({ error: strengthErr });
     return;
   }
-  if (password !== confirmPassword) {
+  if (confirmPassword !== undefined && password !== confirmPassword) {
     res.status(400).json({ error: 'Passwords do not match.' });
     return;
   }
@@ -191,6 +196,13 @@ authRouter.post('/register', async (req: Request, res: Response) => {
       emailDeliveryConfigured: verifyInfo.configured,
     });
   } catch (error) {
+    const pgCode =
+      (error as { code?: unknown; cause?: { code?: unknown } } | null)?.code ??
+      (error as { cause?: { code?: unknown } } | null)?.cause?.code;
+    if (pgCode === '23505') {
+      res.status(409).json({ error: 'An account with this email already exists. Please sign in instead.' });
+      return;
+    }
     console.error('Account registration error:', error);
     res.status(500).json({ error: 'Could not create your account right now. Please try again.' });
   }
@@ -366,6 +378,7 @@ authRouter.post('/google-session', async (req: Request, res: Response) => {
 
 // 5. Restore Current Session (cookie or Bearer token)
 authRouter.get('/session', optionalAuth, async (req: AuthRequest, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
   if (!req.user?.uid) {
     res.json({ authenticated: false, user: null });
     return;
@@ -592,11 +605,12 @@ authRouter.post('/forgot-password', async (req: Request, res: Response) => {
       if (emailConfigured) {
         const link = `${resolvePublicAppUrl(req)}/?mode=resetPassword&token=${encodeURIComponent(raw)}`;
         const safeName = escapeHtmlText(user.displayName || 'Member');
+        const emailWordmark = `<span style="font-family:'Great Vibes',Georgia,serif;font-size:1.38em;font-weight:400;font-style:normal;letter-spacing:0.012em;white-space:nowrap;">Vintora</span>`;
         await sendTransactionalEmail({
           to: user.email,
           subject: 'Reset your VINTORA password',
           text: `Hello ${user.displayName || 'Member'},\n\nReset your VINTORA password using this single-use link (expires in 30 minutes):\n${link}\n\nIf you did not request this, ignore this email.`,
-          html: `<p>Hello ${safeName},</p><p>Reset your VINTORA password using this single-use link (expires in 30 minutes):</p><p><a href="${escapeHtmlText(link)}">Reset Password</a></p><p>If you did not request this, you can safely ignore this email.</p>`,
+          html: `<p>Hello ${safeName},</p><p>Reset your ${emailWordmark} password using this single-use link (expires in 30 minutes):</p><p><a href="${escapeHtmlText(link)}">Reset Password</a></p><p>If you did not request this, you can safely ignore this email.</p>`,
         });
       }
       await recordAuditLog(

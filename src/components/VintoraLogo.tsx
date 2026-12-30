@@ -1,3 +1,5 @@
+import { Fragment, type ReactNode } from 'react';
+
 interface VintoraLogoProps {
   tone?: 'gold' | 'light' | 'dark';
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -26,11 +28,56 @@ export function VintoraLogo({
 }: VintoraLogoProps) {
   return (
     <span
-      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] tracking-[0.015em] whitespace-nowrap shrink-0 pl-[0.46em] pr-[0.34em] pt-[0.16em] pb-[0.2em] overflow-visible ${
+      aria-label="VINTORA"
+      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] normal-case tracking-[0.015em] whitespace-nowrap shrink-0 pl-[0.46em] pr-[0.34em] pt-[0.16em] pb-[0.2em] overflow-visible ${
         alignLeft ? 'ml-0 -translate-x-[0.08em]' : ''
       } ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
     >
-      Vintora
+      <span aria-hidden="true">Vintora</span>
     </span>
   );
+}
+
+/**
+ * Global inline connected-cursive VINTORA brand wordmark.
+ * Inherits surrounding color and scales proportionally with body text so
+ * sentences, buttons, kickers, and notices keep their original typography.
+ */
+export function VintoraWordmark({ className = '' }: { className?: string }) {
+  return (
+    <span
+      aria-label="VINTORA"
+      className={`vintora-inline-wordmark select-none ${className}`}
+    >
+      <span aria-hidden="true">Vintora</span>
+    </span>
+  );
+}
+
+// Matches standalone brand tokens without touching emails, URLs, paths, or hyphenated slugs.
+const BRAND_TOKEN_RE = /(?<![@/.a-zA-Z0-9_-])(?:VINTORA|Vintora|vintora)(?![@/.a-zA-Z0-9_-])/g;
+
+/**
+ * Splits a dynamic customer-facing string and renders only the brand name
+ * occurrences using the shared connected-cursive VintoraWordmark component.
+ */
+export function renderVintoraText(text: string): ReactNode {
+  if (!text || !/vintora/i.test(text)) return text;
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  let matchIndex = 0;
+  BRAND_TOKEN_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = BRAND_TOKEN_RE.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    parts.push(<VintoraWordmark key={`vw-${matchIndex++}`} />);
+    lastIndex = match.index + match[0].length;
+  }
+  if (parts.length === 0) return text;
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  return <Fragment>{parts}</Fragment>;
 }

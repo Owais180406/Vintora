@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
@@ -13,7 +13,7 @@ import {
   ShieldCheck,
   Globe,
 } from 'lucide-react';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { WelcomeSlideshow } from './WelcomeSlideshow.tsx';
 import {
@@ -25,9 +25,40 @@ import {
   signInWithGoogle,
   verifyEmailWithToken,
 } from '../lib/firebase.ts';
-import { COUNTRY_LIST } from '../lib/commerceConfig.ts';
 import { GLOBAL_LANGUAGES } from '../lib/i18n.ts';
 import type { ProductSummary, UserProfile } from '../types.ts';
+
+function computePasswordStrength(pw: string): {
+  score: 0 | 1 | 2 | 3 | 4;
+  label: string;
+  barClass: string;
+  hasLength: boolean;
+  hasLetter: boolean;
+  hasNumber: boolean;
+} {
+  const hasLength = pw.length >= 8;
+  const hasLetter = /[A-Za-z]/.test(pw);
+  const hasNumber = /[0-9]/.test(pw);
+  const hasVariety = /[^A-Za-z0-9]/.test(pw) || (/[A-Z]/.test(pw) && /[a-z]/.test(pw));
+  if (!pw) {
+    return { score: 0, label: '', barClass: 'bg-[#3D3027]', hasLength, hasLetter, hasNumber };
+  }
+  let raw = 0;
+  if (hasLength) raw += 1;
+  if (hasLetter) raw += 1;
+  if (hasNumber) raw += 1;
+  if (hasLength && hasLetter && hasNumber && (hasVariety || pw.length >= 12)) raw += 1;
+  const score = Math.min(4, Math.max(1, raw)) as 1 | 2 | 3 | 4;
+  const meta: Record<1 | 2 | 3 | 4, { label: string; barClass: string }> = {
+    1: { label: 'Weak', barClass: 'bg-[#D96B61]' },
+    2: { label: 'Fair', barClass: 'bg-[#D4A054]' },
+    3: { label: 'Good', barClass: 'bg-[#B9B068]' },
+    4: { label: 'Strong', barClass: 'bg-[#6DA888]' },
+  };
+  return { score, ...meta[score], hasLength, hasLetter, hasNumber };
+}
+
+const EMAIL_SIMPLE_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export type AuthScreenTab = 'welcome' | 'signin' | 'signup' | 'forgot' | 'reset' | 'verify';
 
@@ -72,13 +103,24 @@ export function AuthEntryScreen({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [selectedCountry, setSelectedCountry] = useState(countryCode);
-  const [acceptTerms, setAcceptTerms] = useState(false);
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState<{ name?: boolean; email?: boolean; password?: boolean }>({});
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const submitInFlightRef = useRef(false);
+
+  const pwStrength = computePasswordStrength(password);
+  const nameInvalid = tab === 'signup' && touched.name && name.trim().length < 2;
+  const emailInvalid = tab !== 'reset' && touched.email && !EMAIL_SIMPLE_RE.test(email.trim());
+  const pwInvalid =
+    (tab === 'signup' || tab === 'reset') &&
+    touched.password &&
+    (!pwStrength.hasLength || !pwStrength.hasLetter || !pwStrength.hasNumber);
 
   const handleGoogle = async () => {
+    if (submitInFlightRef.current) return;
+    submitInFlightRef.current = true;
     setError(null);
     setNotice(null);
     setBusy(true);
@@ -88,15 +130,18 @@ export function AuthEntryScreen({
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
+      submitInFlightRef.current = false;
       setBusy(false);
     }
   };
 
   const handleVerifyEmailNow = async () => {
+    if (submitInFlightRef.current) return;
     if (!initialToken) {
       setError('Missing verification token.');
       return;
     }
+    submitInFlightRef.current = true;
     setError(null);
     setNotice(null);
     setBusy(true);
@@ -106,40 +151,60 @@ export function AuthEntryScreen({
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
+      submitInFlightRef.current = false;
       setBusy(false);
     }
   };
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitInFlightRef.current) return;
     setError(null);
     setNotice(null);
 
     if (tab === 'signup') {
+      setTouched({ name: true, email: true, password: true });
       if (name.trim().length < 2) {
         setError('Please enter your full name (at least 2 characters).');
         return;
       }
-      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      if (!EMAIL_SIMPLE_RE.test(email.trim())) {
+        setError('Please enter a valid email address.');
+        return;
+      }
+      if (!pwStrength.hasLength || !pwStrength.hasLetter || !pwStrength.hasNumber) {
         setError('Password must be at least 8 characters and include both letters and numbers.');
         return;
       }
-      if (password !== confirmPassword) {
-        setError('Passwords do not match.');
+    }
+
+    if (tab === 'signin') {
+      setTouched({ email: true, password: true });
+      if (!EMAIL_SIMPLE_RE.test(email.trim())) {
+        setError('Please enter a valid email address.');
         return;
       }
-      if (!acceptTerms) {
-        setError('Please accept the Terms of Service and Privacy Policy to create an account.');
+      if (!password) {
+        setError('Please enter your password.');
+        return;
+      }
+    }
+
+    if (tab === 'forgot') {
+      setTouched({ email: true });
+      if (!EMAIL_SIMPLE_RE.test(email.trim())) {
+        setError('Please enter a valid email address.');
         return;
       }
     }
 
     if (tab === 'reset') {
+      setTouched({ password: true });
       if (!initialToken) {
         setError('Reset link token is missing or invalid.');
         return;
       }
-      if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      if (!pwStrength.hasLength || !pwStrength.hasLetter || !pwStrength.hasNumber) {
         setError('New password must be at least 8 characters with letters and numbers.');
         return;
       }
@@ -149,27 +214,28 @@ export function AuthEntryScreen({
       }
     }
 
+    submitInFlightRef.current = true;
     setBusy(true);
     try {
       if (tab === 'signin') {
-        const user = await loginWithPassword(email, password);
+        const user = await loginWithPassword(email.trim(), password);
         onAuthenticated(user);
       } else if (tab === 'signup') {
+        const activeCountry = selectedCountry || countryCode || 'US';
         const result = await registerAccount({
           fullName: name.trim(),
           email: email.trim(),
           password,
-          confirmPassword,
-          countryCode: selectedCountry,
-          acceptTerms,
+          countryCode: activeCountry,
+          acceptTerms: true,
         });
-        onCountryChange?.(selectedCountry);
+        onCountryChange?.(activeCountry);
         onAuthenticated(result.user, {
           emailVerificationSent: result.emailVerificationSent,
           emailDeliveryConfigured: result.emailDeliveryConfigured,
         });
       } else if (tab === 'forgot') {
-        const res = await resetPassword(email);
+        const res = await resetPassword(email.trim());
         setNotice(res.message);
       } else if (tab === 'reset' && initialToken) {
         const msg = await completePasswordReset(initialToken, password, confirmPassword);
@@ -181,6 +247,7 @@ export function AuthEntryScreen({
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
+      submitInFlightRef.current = false;
       setBusy(false);
     }
   };
@@ -191,6 +258,7 @@ export function AuthEntryScreen({
     setNotice(null);
     setPassword('');
     setConfirmPassword('');
+    setTouched({});
   };
 
   const cardContent = (
@@ -209,8 +277,13 @@ export function AuthEntryScreen({
               How Would You Like to Continue?
             </h1>
             <p className="text-sm text-[#CBBFAE] leading-relaxed">
-              {contextMessage ||
-                'Choose how you would like to enter VINTORA. Create an account for synced orders and wishlists, sign in to an existing account, or browse freely as a guest.'}
+              {contextMessage ? (
+                renderVintoraText(contextMessage)
+              ) : (
+                <>
+                  Choose how you would like to enter <VintoraWordmark />. Create an account for synced orders and wishlists, sign in to an existing account, or browse freely as a guest.
+                </>
+              )}
             </p>
           </>
         )}
@@ -218,7 +291,7 @@ export function AuthEntryScreen({
           <>
             <h2 className="font-display text-2xl sm:text-3xl text-[#F7F3EC]">Welcome Back</h2>
             <p className="text-sm text-[#CBBFAE]">
-              {contextMessage || 'Sign in to access your bag, saved pieces, and order history.'}
+              {contextMessage ? renderVintoraText(contextMessage) : 'Sign in to access your bag, saved pieces, and order history.'}
             </p>
           </>
         )}
@@ -226,7 +299,7 @@ export function AuthEntryScreen({
           <>
             <h2 className="font-display text-2xl sm:text-3xl text-[#F7F3EC]">Create Your Account</h2>
             <p className="text-sm text-[#CBBFAE]">
-              Join VINTORA to sync your bag, track orders, and shop your local market.
+              Join <VintoraWordmark /> to sync your bag, track orders, and shop your local market.
             </p>
           </>
         )}
@@ -268,14 +341,14 @@ export function AuthEntryScreen({
       {error && (
         <div className="flex items-start gap-2.5 p-3 rounded-[4px] border border-[#D96B61]/40 bg-[#4A1F24]/70 text-xs text-[#F9D8D5]">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#F19A92]" />
-          <span>{error}</span>
+          <span>{renderVintoraText(error)}</span>
         </div>
       )}
 
       {notice && (
         <div className="flex items-start gap-2.5 p-3 rounded-[4px] border border-[#6DA888]/40 bg-[#232B24]/80 text-xs text-[#D6EEE0]">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#8BC9A7]" />
-          <span>{notice}</span>
+          <span>{renderVintoraText(notice)}</span>
         </div>
       )}
 
@@ -347,7 +420,7 @@ export function AuthEntryScreen({
             <span>
               <span className="block text-sm font-semibold text-[#16120F]">Create Account</span>
               <span className="block text-[11px] font-normal text-[#3C2F1E]">
-                New to VINTORA? Register for wishlists, synced bag &amp; checkout
+                New to <VintoraWordmark />? Register for wishlists, synced bag &amp; checkout
               </span>
             </span>
             <ArrowRight className="w-4 h-4 shrink-0" />
@@ -444,47 +517,68 @@ export function AuthEntryScreen({
             </div>
           )}
 
-          <form onSubmit={handleEmailSubmit} className="space-y-3">
+          <form onSubmit={handleEmailSubmit} noValidate className="space-y-3">
             {tab === 'signup' && (
               <div>
-                <label className="block text-xs font-medium text-[#DFC08A] mb-1">Full Name</label>
+                <label htmlFor="auth-full-name" className="block text-xs font-medium text-[#DFC08A] mb-1">
+                  Full Name
+                </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-[#A89A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-full-name"
                     required
                     minLength={2}
+                    maxLength={80}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
+                    onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
                     placeholder="Your full name"
                     autoComplete="name"
-                    className="vintora-input-dark pl-10 py-2.5 text-sm"
+                    aria-invalid={nameInvalid ? 'true' : undefined}
+                    className={`vintora-input-dark pl-10 py-2.5 text-sm ${
+                      nameInvalid ? 'border-[#D96B61] focus:border-[#D96B61]' : ''
+                    }`}
                   />
                 </div>
+                {nameInvalid && (
+                  <p className="mt-1 text-[11px] text-[#F19A92]">Enter at least 2 characters.</p>
+                )}
               </div>
             )}
 
             {tab !== 'reset' && (
               <div>
-                <label className="block text-xs font-medium text-[#DFC08A] mb-1">Email Address</label>
+                <label htmlFor="auth-email" className="block text-xs font-medium text-[#DFC08A] mb-1">
+                  Email Address
+                </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-[#A89A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-email"
                     required
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
                     placeholder="you@example.com"
                     autoComplete="email"
-                    className="vintora-input-dark pl-10 py-2.5 text-sm"
+                    aria-invalid={emailInvalid ? 'true' : undefined}
+                    className={`vintora-input-dark pl-10 py-2.5 text-sm ${
+                      emailInvalid ? 'border-[#D96B61] focus:border-[#D96B61]' : ''
+                    }`}
                   />
                 </div>
+                {emailInvalid && (
+                  <p className="mt-1 text-[11px] text-[#F19A92]">Enter a valid email address.</p>
+                )}
               </div>
             )}
 
             {tab !== 'forgot' && (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-[#DFC08A]">
+                  <label htmlFor="auth-password" className="block text-xs font-medium text-[#DFC08A]">
                     {tab === 'reset' ? 'New Password' : 'Password'}
                   </label>
                   {tab === 'signin' && (
@@ -500,14 +594,20 @@ export function AuthEntryScreen({
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#A89A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-password"
                     required
                     type={showPw ? 'text' : 'password'}
                     minLength={tab === 'signin' ? 1 : 8}
+                    maxLength={128}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={tab === 'signin' ? 'Enter your password' : '8+ chars with letters & numbers'}
+                    onBlur={() => setTouched((prev) => ({ ...prev, password: true }))}
+                    placeholder={tab === 'signin' ? 'Enter your password' : 'Create a password (8+ characters)'}
                     autoComplete={tab === 'signin' ? 'current-password' : 'new-password'}
-                    className="vintora-input-dark pl-10 pr-10 py-2.5 text-sm"
+                    aria-invalid={pwInvalid ? 'true' : undefined}
+                    className={`vintora-input-dark pl-10 pr-10 py-2.5 text-sm ${
+                      pwInvalid ? 'border-[#D96B61] focus:border-[#D96B61]' : ''
+                    }`}
                   />
                   <button
                     type="button"
@@ -518,23 +618,55 @@ export function AuthEntryScreen({
                     {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+
+                {(tab === 'signup' || tab === 'reset') && (
+                  <div className="mt-2 space-y-1.5" aria-live="polite">
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4].map((seg) => (
+                        <span
+                          key={seg}
+                          className={`h-1 flex-1 rounded-full transition-colors ${
+                            pwStrength.score >= seg ? pwStrength.barClass : 'bg-[#3D3027]'
+                          }`}
+                        />
+                      ))}
+                      {pwStrength.label && (
+                        <span className="text-[10px] font-medium text-[#CBBFAE] pl-1 shrink-0">
+                          {pwStrength.label}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[10px]">
+                      <span className={pwStrength.hasLength ? 'text-[#8BC9A7]' : 'text-[#9E8F7E]'}>
+                        {pwStrength.hasLength ? '✓' : '·'} 8+ characters
+                      </span>
+                      <span className={pwStrength.hasLetter ? 'text-[#8BC9A7]' : 'text-[#9E8F7E]'}>
+                        {pwStrength.hasLetter ? '✓' : '·'} Letter
+                      </span>
+                      <span className={pwStrength.hasNumber ? 'text-[#8BC9A7]' : 'text-[#9E8F7E]'}>
+                        {pwStrength.hasNumber ? '✓' : '·'} Number
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
-            {(tab === 'signup' || tab === 'reset') && (
+            {tab === 'reset' && (
               <div>
-                <label className="block text-xs font-medium text-[#DFC08A] mb-1">
-                  Confirm Password
+                <label htmlFor="auth-confirm-password" className="block text-xs font-medium text-[#DFC08A] mb-1">
+                  Confirm New Password
                 </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-[#A89A8A] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-confirm-password"
                     required
                     type={showPw ? 'text' : 'password'}
                     minLength={8}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
+                    placeholder="Re-enter new password"
                     autoComplete="new-password"
                     className="vintora-input-dark pl-10 py-2.5 text-sm"
                   />
@@ -543,37 +675,18 @@ export function AuthEntryScreen({
             )}
 
             {tab === 'signup' && (
-              <>
-                <div>
-                  <label className="block text-xs font-medium text-[#DFC08A] mb-1">
-                    Country / Shopping Market
-                  </label>
-                  <CountryCurrencySelector
-                    countryCode={selectedCountry}
-                    onCountryChange={(code) => setSelectedCountry(code)}
-                    mode="country"
-                    variant="welcome-dark"
-                  />
-                </div>
-
-                <label className="flex items-start gap-2.5 text-[11px] leading-relaxed text-[#CBBFAE] cursor-pointer pt-0.5">
-                  <input
-                    type="checkbox"
-                    checked={acceptTerms}
-                    onChange={(e) => setAcceptTerms(e.target.checked)}
-                    className="mt-0.5 accent-[#C9A46B]"
-                  />
-                  <span>
-                    I accept the <strong className="text-[#E7CE9F]">Terms of Service</strong> and{' '}
-                    <strong className="text-[#E7CE9F]">Privacy Policy</strong>.
-                  </span>
-                </label>
-              </>
+              <p className="text-[11px] leading-relaxed text-[#A89A8A] pt-0.5">
+                By creating an account, you agree to <VintoraWordmark />&apos;s{' '}
+                <strong className="text-[#E7CE9F] font-medium">Terms of Service</strong> and{' '}
+                <strong className="text-[#E7CE9F] font-medium">Privacy Policy</strong>.
+              </p>
             )}
 
-            <button type="submit" disabled={busy} className="vintora-btn-gold w-full py-3 mt-1">
+            <button type="submit" disabled={busy} className="vintora-btn-gold w-full py-3 mt-1 disabled:opacity-60">
               {busy
-                ? 'Please wait...'
+                ? tab === 'signup'
+                  ? 'Creating account...'
+                  : 'Please wait...'
                 : tab === 'signin'
                   ? 'Sign In'
                   : tab === 'signup'

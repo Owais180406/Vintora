@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
 import { ProductCard } from './ProductCard.tsx';
+import { AtelierEmptyState, AtelierSkeleton } from './MotionPrimitives.tsx';
 import { formatMoney } from '../lib/currency.ts';
 import type { CurrencyCode, ProductSummary, ReviewItem } from '../types.ts';
 
@@ -107,12 +108,15 @@ export function ProductDetailView({
     return (
       <div className="bg-[#EFE9DF] py-14">
         <div className="vintora-container grid grid-cols-1 lg:grid-cols-12 gap-10">
-          <div className="lg:col-span-7 aspect-[4/3] bg-[#E3DACB] rounded-[6px] animate-pulse" />
-          <div className="lg:col-span-5 space-y-4">
-            <div className="h-4 w-32 bg-[#E3DACB] rounded" />
-            <div className="h-10 w-4/5 bg-[#E3DACB] rounded" />
-            <div className="h-6 w-28 bg-[#E3DACB] rounded" />
-            <div className="h-28 w-full bg-[#E3DACB] rounded" />
+          <div className="lg:col-span-7">
+            <AtelierSkeleton className="aspect-[4/3] w-full rounded-[8px]" />
+          </div>
+          <div className="lg:col-span-5 space-y-5 pt-2">
+            <AtelierSkeleton className="h-3.5 w-32 rounded-[4px]" />
+            <AtelierSkeleton className="h-10 w-4/5 rounded-[4px]" />
+            <AtelierSkeleton className="h-7 w-28 rounded-[4px]" />
+            <AtelierSkeleton className="h-28 w-full rounded-[6px]" />
+            <AtelierSkeleton className="h-12 w-full rounded-[6px]" />
           </div>
         </div>
       </div>
@@ -121,12 +125,12 @@ export function ProductDetailView({
 
   if (error || !product) {
     return (
-      <div className="bg-[#EFE9DF] py-28 px-6 text-center">
+      <AtelierEmptyState className="bg-[#EFE9DF] py-28 px-6 text-center">
         <p className="font-display text-2xl text-[#16120F]">{error || 'Product unavailable'}</p>
         <button type="button" onClick={onBack} className="vintora-btn-primary mt-6">
           Return to Marketplace
         </button>
-      </div>
+      </AtelierEmptyState>
     );
   }
 

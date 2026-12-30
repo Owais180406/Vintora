@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import http from 'http';
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -67,7 +67,7 @@ import {
 import { cardsRouter } from './src/routes/cardsRouter.ts';
 import { getCryptoEligibilityForCountry } from './src/lib/cryptoRegistry.ts';
 import { getGeminiClient } from './src/lib/gemini.ts';
-import { checkRateLimit } from './src/lib/authCrypto.ts';
+import { checkRateLimit, getAllowedOrigins } from './src/lib/authCrypto.ts';
 import {
   filterPaymentProviders,
   getPaymentProvidersForCountry,
@@ -102,6 +102,48 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-DNS-Prefetch-Control', 'off');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+  next();
+});
+
+// Strict allowlisted CORS middleware for split frontend/backend deployments (never wildcard *)
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin) {
+    const allowed = getAllowedOrigins();
+    let normalized = '';
+    try {
+      normalized = new URL(origin).origin.toLowerCase();
+    } catch {
+      normalized = '';
+    }
+    const requestHost = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '')
+      .split(',')[0]
+      ?.trim()
+      .toLowerCase();
+    const isSameHost = (() => {
+      try {
+        return Boolean(requestHost && new URL(origin).host.toLowerCase() === requestHost);
+      } catch {
+        return false;
+      }
+    })();
+
+    if (normalized && (isSameHost || allowed.has(normalized))) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,PATCH,DELETE,OPTIONS');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization, X-Requested-With, Idempotency-Key',
+      );
+      res.setHeader('Access-Control-Max-Age', '600');
+    }
+  }
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
   next();
 });
 
@@ -2843,6 +2885,31 @@ async function startServer() {
   const PORT = Number.isFinite(cliPort) && cliPort > 0
     ? cliPort
     : Number(process.env['PORT'] ?? 3000);
+
+  // Return clean JSON 404 & error responses for unknown or failing /api/* requests
+  // so API clients never receive SPA index.html or raw stack traces.
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+    if (!req.originalUrl.startsWith('/api/')) {
+      next(err);
+      return;
+    }
+    console.error('Unhandled API error:', err);
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    const status =
+      typeof err === 'object' && err !== null && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const message = status >= 400 && status < 500
+      ? 'Invalid request payload.'
+      : 'Internal server error. Please try again.';
+    res.status(status).json({ error: message });
+  });
 
   const httpServer = http.createServer(app);
   if (process.env['NODE_ENV'] !== 'production') {

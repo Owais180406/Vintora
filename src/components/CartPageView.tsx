@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
 import { VintoraLogo } from './VintoraLogo.tsx';
+import { AtelierEmptyState } from './MotionPrimitives.tsx';
 import { authFetch } from '../lib/firebase.ts';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { formatMoney } from '../lib/currency.ts';
@@ -177,7 +178,7 @@ export function CartPageView({
 
       <section className="vintora-container py-10">
         {items.length === 0 ? (
-          <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] py-20 px-6 text-center max-w-xl mx-auto">
+          <AtelierEmptyState className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] py-20 px-6 text-center max-w-xl mx-auto">
             <div className="w-16 h-16 mx-auto rounded-full bg-[#EDE4D4] dark:bg-[#261E18] border border-[#C9A46B]/40 flex items-center justify-center mb-4">
               <ShoppingBag className="w-7 h-7 text-[#8A653A] dark:text-[#DFC08A] stroke-[1.5]" />
             </div>
@@ -190,7 +191,7 @@ export function CartPageView({
             <button type="button" onClick={onContinueShopping} className="vintora-btn-gold mt-6">
               Explore Marketplace
             </button>
-          </div>
+          </AtelierEmptyState>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-8 space-y-6">

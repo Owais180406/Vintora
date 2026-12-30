@@ -9,6 +9,7 @@ import {
   browserSessionPersistence,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
+import { apiFetch, parseApiJson } from './apiClient.ts';
 import type { UserProfile } from '../types.ts';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -30,14 +31,6 @@ export function setSessionToken(token: string | null) {
 
 export function getSessionToken(): string | null {
   return inMemorySessionToken;
-}
-
-async function parseJsonSafe(res: Response): Promise<Record<string, unknown>> {
-  try {
-    return (await res.json()) as Record<string, unknown>;
-  } catch {
-    return {};
-  }
 }
 
 export function formatAuthError(err: unknown): string {
@@ -84,26 +77,27 @@ export async function registerAccount(payload: {
   fullName: string;
   email: string;
   password: string;
-  confirmPassword: string;
+  confirmPassword?: string;
   countryCode: string;
-  acceptTerms: boolean;
+  acceptTerms?: boolean;
 }): Promise<{
   user: UserProfile;
   emailVerificationSent: boolean;
   emailDeliveryConfigured: boolean;
 }> {
-  const res = await fetch('/api/auth/register', {
+  const res = await apiFetch('/api/auth/register', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify(payload),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Could not create your account.'));
+  }
+  if (!data['user']) {
+    throw new Error('Account confirmation was missing from the server. Please try signing in.');
   }
   if (typeof data['sessionToken'] === 'string') {
     setSessionToken(data['sessionToken']);
@@ -120,18 +114,19 @@ export async function loginWithPassword(
   email: string,
   password: string,
 ): Promise<UserProfile> {
-  const res = await fetch('/api/auth/login', {
+  const res = await apiFetch('/api/auth/login', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify({ email, password }),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Incorrect email or password.'));
+  }
+  if (!data['user']) {
+    throw new Error('Sign-in confirmation was missing from the server. Please try again.');
   }
   if (typeof data['sessionToken'] === 'string') {
     setSessionToken(data['sessionToken']);
@@ -143,17 +138,15 @@ export async function loginWithPassword(
 export async function signInWithGoogle(countryCode = 'US'): Promise<UserProfile> {
   const cred = await signInWithPopup(auth, googleAuthProvider);
   const idToken = await cred.user.getIdToken(true);
-  const res = await fetch('/api/auth/google-session', {
+  const res = await apiFetch('/api/auth/google-session', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${idToken}`,
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify({ countryCode }),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Could not complete Google sign-in.'));
   }
@@ -179,12 +172,11 @@ export async function fetchActiveSession(): Promise<UserProfile | null> {
     }
   }
   try {
-    const res = await fetch('/api/auth/session', {
-      credentials: 'include',
+    const res = await apiFetch('/api/auth/session', {
       headers,
     });
     if (!res.ok) return null;
-    const data = await parseJsonSafe(res);
+    const data = await parseApiJson(res);
     if (data['authenticated'] && data['user']) {
       return data['user'] as UserProfile;
     }
@@ -199,16 +191,14 @@ export async function resetPassword(email: string): Promise<{
   message: string;
   emailDeliveryConfigured: boolean;
 }> {
-  const res = await fetch('/api/auth/forgot-password', {
+  const res = await apiFetch('/api/auth/forgot-password', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify({ email: email.trim() }),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Could not process password reset request.'));
   }
@@ -224,16 +214,14 @@ export async function completePasswordReset(
   password: string,
   confirmPassword: string,
 ): Promise<string> {
-  const res = await fetch('/api/auth/reset-password', {
+  const res = await apiFetch('/api/auth/reset-password', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify({ token, password, confirmPassword }),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Could not reset password.'));
   }
@@ -243,16 +231,14 @@ export async function completePasswordReset(
 
 // 7. Verify Email with single-use token
 export async function verifyEmailWithToken(token: string): Promise<string> {
-  const res = await fetch('/api/auth/verify-email', {
+  const res = await apiFetch('/api/auth/verify-email', {
     method: 'POST',
-    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      'X-Requested-With': 'vintora-web',
     },
     body: JSON.stringify({ token }),
   });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Invalid or expired verification link.'));
   }
@@ -262,7 +248,7 @@ export async function verifyEmailWithToken(token: string): Promise<string> {
 // 8. Resend Verification Email
 export async function resendVerificationEmail(): Promise<string> {
   const res = await authFetch('/api/auth/send-verification', { method: 'POST' });
-  const data = await parseJsonSafe(res);
+  const data = await parseApiJson(res);
   if (!res.ok) {
     throw new Error(String(data['error'] || 'Unable to send verification email.'));
   }
@@ -278,9 +264,8 @@ export async function logOut(): Promise<void> {
     headers['Authorization'] = `Bearer ${inMemorySessionToken}`;
   }
   try {
-    await fetch('/api/auth/logout', {
+    await apiFetch('/api/auth/logout', {
       method: 'POST',
-      credentials: 'include',
       headers,
     });
   } catch {
@@ -311,14 +296,14 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  let res = await fetch(input, { ...init, credentials: 'include', headers });
+  let res = await apiFetch(input, { ...init, headers });
 
   // Retry once with a refreshed Firebase ID token if a Google session token expired
   if (res.status === 401 && !inMemorySessionToken && auth.currentUser) {
     try {
       const freshToken = await auth.currentUser.getIdToken(true);
       headers.set('Authorization', `Bearer ${freshToken}`);
-      res = await fetch(input, { ...init, credentials: 'include', headers });
+      res = await apiFetch(input, { ...init, headers });
     } catch {
       // Return original 401 response
     }

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, AlertCircle } from 'lucide-react';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
+import { apiFetch, parseApiJson } from '../lib/apiClient.ts';
 import type { UiStrings } from '../lib/i18n.ts';
 
 interface NewsletterFooterProps {
@@ -37,16 +38,16 @@ export function NewsletterFooter({
     if (!email.trim()) return;
     setBusy(true);
     try {
-      const res = await fetch('/api/newsletter', {
+      const res = await apiFetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: email.trim(), countryCode }),
       });
-      const data = await res.json();
+      const data = await parseApiJson(res);
       if (!res.ok) {
-        setError(data.error || 'Could not subscribe. Please try again.');
+        setError(String(data.error || 'Could not subscribe. Please try again.'));
       } else {
-        setNotice(data.message || 'Subscribed to VINTORA dispatches.');
+        setNotice(String(data.message || 'Subscribed to VINTORA dispatches.'));
         if (!data.alreadySubscribed) setEmail('');
       }
     } catch {
@@ -91,13 +92,13 @@ export function NewsletterFooter({
             {notice && (
               <p className="mt-2.5 text-xs text-[#8FD1AE] inline-flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                {notice}
+                <span>{renderVintoraText(notice)}</span>
               </p>
             )}
             {error && (
               <p className="mt-2.5 text-xs text-[#F19A92] inline-flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                {error}
+                <span>{renderVintoraText(error)}</span>
               </p>
             )}
           </div>
@@ -214,8 +215,8 @@ export function NewsletterFooter({
 
       <div className="border-t border-[#2F251E]">
         <div className="vintora-container py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-[#B5A796]">
-          <p className="whitespace-normal">© 2027 VINTORA. All rights reserved.</p>
-          <p className="whitespace-normal sm:text-right">Managed by VINTORA Group of Companies</p>
+          <p className="whitespace-normal">© 2027 <VintoraWordmark />. All rights reserved.</p>
+          <p className="whitespace-normal sm:text-right">Managed by <VintoraWordmark /> Group of Companies</p>
         </div>
       </div>
     </footer>

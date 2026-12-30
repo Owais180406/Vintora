@@ -1,5 +1,7 @@
+import { motion } from 'framer-motion';
 import { Heart, Play, ArrowUpRight } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
+import { AtelierStagger, AtelierStaggerItem } from './MotionPrimitives.tsx';
 import { formatMoney } from '../lib/currency.ts';
 import type { CurrencyCode, ProductSummary, ShoppableVideoView } from '../types.ts';
 
@@ -40,13 +42,13 @@ export function StoriesView({
       </div>
 
       <section className="vintora-container py-12 lg:py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <AtelierStagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {videos.map((video) => {
             const linked = byId.get(video.productId);
             return (
+              <AtelierStaggerItem key={video.id}>
               <article
-                key={video.id}
-                className="group flex flex-col bg-[#FCFBF8] border border-[#DCD2C2] rounded-[6px] overflow-hidden shadow-[0_6px_22px_rgba(22,18,15,0.08)] hover:-translate-y-1 hover:border-[#B18A4F] transition-all duration-300"
+                className="group flex flex-col h-full bg-[#FCFBF8] border border-[#DCD2C2] rounded-[6px] overflow-hidden shadow-[0_6px_22px_rgba(22,18,15,0.08)] hover:-translate-y-1 hover:border-[#B18A4F] transition-all duration-300"
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#16120F]">
                   <EditorialImage
@@ -85,14 +87,15 @@ export function StoriesView({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.88 }}
                         onClick={() => onLike(video.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs border border-[#DCD2C2] rounded-[4px] hover:border-[#8A653A] hover:bg-[#EDE4D4] active:scale-95 transition-all text-[#16120F] tabular-nums"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] text-xs border border-[#DCD2C2] rounded-[4px] hover:border-[#8A653A] hover:bg-[#EDE4D4] transition-colors text-[#16120F] tabular-nums"
                       >
                         <Heart className="w-3.5 h-3.5 text-[#8A653A]" />
                         {video.likesCount}
-                      </button>
+                      </motion.button>
 
                       {linked && (
                         <div className="flex items-center gap-1.5">
@@ -117,9 +120,10 @@ export function StoriesView({
                   </div>
                 </div>
               </article>
+              </AtelierStaggerItem>
             );
           })}
-        </div>
+        </AtelierStagger>
       </section>
     </div>
   );

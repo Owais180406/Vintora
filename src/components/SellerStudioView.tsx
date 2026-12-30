@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import { formatMoney, formatOrderStatus } from '../lib/currency.ts';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark } from './VintoraLogo.tsx';
 import type { CategoryView, CurrencyCode, SellerProfile } from '../types.ts';
 
 interface SellerStudioViewProps {
@@ -155,8 +155,9 @@ export function SellerStudioView({
   if (loading && !seller) {
     return (
       <div className="bg-[#EFE9DF] py-16">
-        <div className="vintora-container">
-          <div className="h-72 bg-[#E3DACB] rounded-[6px] animate-pulse" />
+        <div className="vintora-container space-y-5">
+          <div className="h-12 w-64 rounded-[6px] vintora-skeleton" />
+          <div className="h-72 rounded-[8px] vintora-skeleton" />
         </div>
       </div>
     );
@@ -712,7 +713,7 @@ export function SellerStudioView({
                     Verified Photography Studio
                   </h2>
                   <p className="text-sm text-[#5B4F44] mt-1.5 max-w-2xl leading-relaxed">
-                    VINTORA showcases real product photography first so customers can judge exact color, grain, stitching, and finish before purchasing.
+                    <VintoraWordmark /> showcases real product photography first so customers can judge exact color, grain, stitching, and finish before purchasing.
                   </p>
                 </div>
 

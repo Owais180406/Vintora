@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe, ShieldCheck } from 'lucide-react';
-import { VintoraLogo } from './VintoraLogo.tsx';
+import { VintoraLogo, VintoraWordmark } from './VintoraLogo.tsx';
 import { WelcomeSlideshow } from './WelcomeSlideshow.tsx';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { GLOBAL_LANGUAGES } from '../lib/i18n.ts';
@@ -65,7 +65,9 @@ export function MobileWelcomeView({
       >
         <div className="space-y-3.5">
           <div className="space-y-1">
-            <p className="vintora-kicker-gold">Welcome to VINTORA</p>
+            <p className="vintora-kicker-gold">
+              Welcome to <VintoraWordmark />
+            </p>
             <h1 className="font-display text-2xl text-[#F7F3EC] leading-tight">
               How would you like to continue?
             </h1>
@@ -109,7 +111,7 @@ export function MobileWelcomeView({
               <span>
                 <span className="block text-sm font-semibold text-[#16120F]">Create Account</span>
                 <span className="block text-[11px] font-normal text-[#3C2F1E]">
-                  New to VINTORA? Register in under a minute
+                  New to <VintoraWordmark />? Register in under a minute
                 </span>
               </span>
               <ArrowRight className="w-4 h-4 shrink-0" />
@@ -171,8 +173,8 @@ export function MobileWelcomeView({
             Browse freely — sign in anytime to sync bag &amp; orders
           </p>
           <div className="flex flex-col items-center gap-0.5 text-[10px] text-[#9E8F7E]">
-            <p>© 2027 VINTORA. All rights reserved.</p>
-            <p>Managed by VINTORA Group of Companies</p>
+            <p>© 2027 <VintoraWordmark />. All rights reserved.</p>
+            <p>Managed by <VintoraWordmark /> Group of Companies</p>
           </div>
         </div>
       </motion.div>

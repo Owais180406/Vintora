@@ -34,6 +34,7 @@ import type {
   ServiceabilityResult,
 } from '../types.ts';
 import { formatMoney } from '../lib/currency.ts';
+import { VintoraWordmark } from './VintoraLogo.tsx';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { authFetch } from '../lib/firebase.ts';
 import {
@@ -463,7 +464,7 @@ export function FoodView({
             </button>
             <p className="vintora-kicker-gold inline-flex items-center gap-1.5">
               <UtensilsCrossed className="w-3.5 h-3.5" />
-              Vintora Food · {country.name}
+              <VintoraWordmark /> Food · {country.name}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.08] text-[#F7F3EC]">
               Dining Rooms, Online Delivery &amp; Table Reservations

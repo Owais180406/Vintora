@@ -663,6 +663,24 @@
   font-family: var(--font-script);
 }
 
+/* Global inline connected cursive brand wordmark (keeps surrounding text unchanged) */
+.vintora-inline-wordmark {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-style: normal;
+  font-synthesis: none;
+  text-transform: none !important;
+  letter-spacing: 0.012em;
+  font-size: 1.4em;
+  line-height: 0.84;
+  display: inline-block;
+  vertical-align: -0.06em;
+  padding-left: 0.08em;
+  padding-right: 0.16em;
+  white-space: nowrap;
+  color: inherit;
+}
+
 .font-display {
   font-family: var(--font-display);
 }
@@ -676,6 +694,58 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Warm luxury editorial shimmer skeletons (GPU transform-only sweep) */
+@keyframes vintora-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.vintora-skeleton,
+.vintora-skeleton-dark {
+  position: relative;
+  overflow: hidden;
+}
+
+.vintora-skeleton {
+  background-color: #E7DFD2;
+}
+
+.vintora-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 250, 240, 0.58) 50%,
+    transparent 100%
+  );
+  animation: vintora-shimmer 1.65s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.vintora-skeleton-dark {
+  background-color: #211B16;
+}
+
+.vintora-skeleton-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 192, 138, 0.14) 50%,
+    transparent 100%
+  );
+  animation: vintora-shimmer 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 /* Reduced motion compliance */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -685,6 +755,10 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .vintora-skeleton::after,
+  .vintora-skeleton-dark::after {
+    animation: none;
   }
 }
 

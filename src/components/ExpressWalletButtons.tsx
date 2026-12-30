@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Smartphone } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { VintoraWordmark } from './VintoraLogo.tsx';
 
 interface GooglePayConfig {
   configured: boolean;
@@ -383,7 +384,7 @@ export function ExpressWalletButtons({
 
       <p className="flex items-center gap-1.5 text-[10px] text-[#706256] dark:text-[#A89A8A]">
         <Lock className="w-3 h-3 shrink-0" />
-        Tokens are verified strictly on the server against your database order total. VINTORA never stores raw card numbers or CVVs.
+        Tokens are verified strictly on the server against your database order total. <VintoraWordmark /> never stores raw card numbers or CVVs.
       </p>
     </div>
   );
