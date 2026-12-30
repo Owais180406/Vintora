@@ -12,6 +12,7 @@ import { EditorialImage } from './EditorialImage.tsx';
 import { ProductCard } from './ProductCard.tsx';
 import { AtelierEmptyState, AtelierSkeleton } from './MotionPrimitives.tsx';
 import { formatMoney } from '../lib/currency.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import type { CurrencyCode, ProductSummary, ReviewItem } from '../types.ts';
 
 interface ProductDetailViewProps {
@@ -80,7 +81,7 @@ export function ProductDetailView({
     setError(null);
     setZoomActive(false);
 
-    fetch(`/api/products/${encodeURIComponent(slug)}`)
+    apiFetch(`/api/products/${encodeURIComponent(slug)}`)
       .then(async (res) => {
         if (!res.ok) throw new Error('Product could not be found.');
         return res.json();

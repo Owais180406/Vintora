@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import { COUNTRY_LIST, getCountryConfig } from '../lib/commerceConfig.ts';
 import type {
   DeliveryLocationDraft,
@@ -362,7 +363,7 @@ export function LocationPickerModal({
     async (cCode: string, lat: number | null, lng: number | null) => {
       setCheckingService(true);
       try {
-        const res = await fetch('/api/location/check-serviceability', {
+        const res = await apiFetch('/api/location/check-serviceability', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -391,7 +392,7 @@ export function LocationPickerModal({
       setReverseLoading(true);
       setGeoError(null);
       try {
-        const res = await fetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+        const res = await apiFetch(`/api/location/reverse-geocode?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
         const data = await res.json();
         if (res.status === 429) setQuotaBlocked(true);
         if (!res.ok) {
@@ -568,7 +569,7 @@ export function LocationPickerModal({
     let finalServiceability = serviceability;
     if (!finalServiceability) {
       try {
-        const res = await fetch('/api/location/check-serviceability', {
+        const res = await apiFetch('/api/location/check-serviceability', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

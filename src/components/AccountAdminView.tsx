@@ -15,7 +15,9 @@ import {
   ShoppingBasket,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
+import { BankLogo } from './BankLogo.tsx';
 import { VintoraLogo } from './VintoraLogo.tsx';
 import {
   formatMoney,
@@ -147,7 +149,7 @@ export function AccountAdminView({
   const loadGroceryAdmin = (countryCode = groceryCountry) => {
     setGroceryLoading(true);
     setAdminError(null);
-    fetch(`/api/fresh?country=${encodeURIComponent(countryCode)}&limit=100`)
+    apiFetch(`/api/fresh?country=${encodeURIComponent(countryCode)}&limit=100`)
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not load grocery listings.');
@@ -531,9 +533,20 @@ export function AccountAdminView({
                   </div>
 
                   <div className="pt-3 border-t border-[#DCD2C2] dark:border-[#3D3027] flex flex-wrap justify-between gap-2 text-xs text-[#706256] dark:text-[#A89A8A]">
-                    <span>
-                      {ord.shippingName}, {ord.shippingCity}, {ord.shippingCountry}
-                      {ord.selectedBankName ? ` · Bank: ${ord.selectedBankName}` : ''}
+                    <span className="inline-flex flex-wrap items-center gap-1.5">
+                      <span>{ord.shippingName}, {ord.shippingCity}, {ord.shippingCountry}</span>
+                      {ord.selectedBankName ? (
+                        <span className="inline-flex items-center gap-1.5">
+                          ·
+                          <BankLogo
+                            countryCode={ord.shippingCountry}
+                            code={ord.selectedBankCode ?? undefined}
+                            labelFallback={ord.selectedBankName}
+                            size="xs"
+                          />
+                          <span>{ord.selectedBankName}</span>
+                        </span>
+                      ) : null}
                       {ord.paymentReference ? ` · Ref: ${ord.paymentReference}` : ''}
                     </span>
                     <span className="font-semibold text-[#16120F] dark:text-[#DFC08A] tabular-nums">
@@ -919,7 +932,17 @@ export function AccountAdminView({
                                 {tr.orderNumber}
                               </td>
                               <td className="py-3 px-4">
-                                {tr.bankName} ({tr.countryCode})
+                                <span className="inline-flex items-center gap-2">
+                                  <BankLogo
+                                    countryCode={tr.countryCode}
+                                    code={tr.bankCode}
+                                    labelFallback={tr.bankName}
+                                    size="xs"
+                                  />
+                                  <span>
+                                    {tr.bankName} ({tr.countryCode})
+                                  </span>
+                                </span>
                               </td>
                               <td className="py-3 px-4 font-mono-tabular">
                                 {tr.transactionReference || '—'}

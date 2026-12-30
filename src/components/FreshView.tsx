@@ -27,6 +27,7 @@ import type {
   FreshStoreView,
 } from '../types.ts';
 import { formatMoney } from '../lib/currency.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import { VintoraWordmark } from './VintoraLogo.tsx';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { authFetch } from '../lib/firebase.ts';
@@ -256,7 +257,7 @@ export function FreshView({
     if (Number.isFinite(maxNum) && maxNum > 0) params.set('maxPrice', String(Math.round(maxNum * 100)));
 
     try {
-      const res = await fetch(`/api/fresh?${params.toString()}`);
+      const res = await apiFetch(`/api/fresh?${params.toString()}`);
       if (!res.ok) throw new Error('Unable to load regional grocery & kitchen catalog.');
       const data = await res.json();
       setStores(Array.isArray(data.stores) ? data.stores : []);
@@ -293,7 +294,7 @@ export function FreshView({
       return;
     }
     let cancelled = false;
-    fetch('/api/location/check-serviceability', {
+    apiFetch('/api/location/check-serviceability', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

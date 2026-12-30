@@ -28,6 +28,7 @@ import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { PaymentDirectoryExplorer } from './PaymentDirectoryExplorer.tsx';
 import { CryptoCheckoutPanel } from './CryptoCheckoutPanel.tsx';
 import { ExpressWalletButtons } from './ExpressWalletButtons.tsx';
+import { BankLogo } from './BankLogo.tsx';
 import { VintoraLogo } from './VintoraLogo.tsx';
 import type {
   CartItemView,
@@ -677,21 +678,49 @@ export function CheckoutView({
                       </label>
 
                       {paymentMethod === 'bank_transfer' && (
-                        <div className="mt-4 pl-6 space-y-3">
+                        <div className="mt-4 pl-0 sm:pl-6 space-y-3">
                           <label className="vintora-label dark:text-[#D6CBB9]">
                             Select Your Bank ({countryCfg.name})
                           </label>
-                          <select
-                            value={selectedBankCode}
-                            onChange={(e) => setSelectedBankCode(e.target.value)}
-                            className="vintora-input dark:bg-[#14110E] dark:border-[#3D3027] dark:text-[#F7F3EC]"
+                          <div
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                            role="radiogroup"
+                            aria-label={`Select bank in ${countryCfg.name}`}
                           >
-                            {countryCfg.banks.map((bank) => (
-                              <option key={bank.code} value={bank.code}>
-                                {bank.name} — {bank.rail}
-                              </option>
-                            ))}
-                          </select>
+                            {countryCfg.banks.map((bank) => {
+                              const active = selectedBankCode === bank.code;
+                              return (
+                                <button
+                                  key={bank.code}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={active}
+                                  onClick={() => setSelectedBankCode(bank.code)}
+                                  className={`p-2.5 rounded-[5px] border text-left flex items-center gap-2.5 transition-colors ${
+                                    active
+                                      ? 'border-[#C9A46B] bg-[#FCFBF8] dark:bg-[#1E1813] ring-1 ring-[#C9A46B]/50'
+                                      : 'border-[#DCD2C2] dark:border-[#3D3027] bg-[#FCFBF8]/80 dark:bg-[#14110E] hover:border-[#C9A46B]/70'
+                                  }`}
+                                >
+                                  <BankLogo
+                                    institutionId={bank.institutionId}
+                                    countryCode={countryCfg.code}
+                                    code={bank.code}
+                                    labelFallback={bank.name}
+                                    size="sm"
+                                  />
+                                  <span className="min-w-0 flex-1">
+                                    <span className="block text-xs font-semibold text-[#16120F] dark:text-[#F7F3EC] leading-snug truncate">
+                                      {bank.name}
+                                    </span>
+                                    <span className="block text-[10px] text-[#706256] dark:text-[#A89A8A] truncate">
+                                      {bank.rail}
+                                    </span>
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
                           {selectedBank && (
                             <p className="text-[11px] text-[#706256] dark:text-[#A89A8A]">
                               {selectedBank.note}. We never ask for your banking password or PIN.
@@ -957,9 +986,18 @@ export function CheckoutView({
                 {paymentMethod === 'bank_transfer' && selectedBank && (
                   <div className="space-y-4">
                     <div className="p-4 rounded-[6px] bg-[#EDE4D4] dark:bg-[#261E18] border border-[#C9A46B]/45 text-xs space-y-2">
-                      <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">
-                        Selected Bank: {selectedBank.name} ({selectedBank.rail})
-                      </p>
+                      <div className="flex items-center gap-2.5">
+                        <BankLogo
+                          institutionId={selectedBank.institutionId}
+                          countryCode={countryCfg.code}
+                          code={selectedBank.code}
+                          labelFallback={selectedBank.name}
+                          size="sm"
+                        />
+                        <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+                          Selected Bank: {selectedBank.name} ({selectedBank.rail})
+                        </p>
+                      </div>
                       <p className="text-[#4E433A] dark:text-[#D6CBB9]">
                         Verified merchant IBAN / account numbers will be displayed here once connected by the platform administrator. Entering a reference below records your order as <strong>Pending Manual Verification</strong> — it is never marked paid automatically.
                       </p>
@@ -1069,9 +1107,19 @@ export function CheckoutView({
                     <h3 className="font-display text-lg text-[#16120F] dark:text-[#F7F3EC]">
                       Submit Bank Transfer Reference
                     </h3>
-                    <p className="text-xs text-[#4E433A] dark:text-[#CBBFAE]">
-                      Selected Bank: <strong>{confirmedOrder.selectedBankName}</strong>. Submitting a reference keeps your order in <strong>Pending Manual Verification</strong> until reconciled by an administrator.
-                    </p>
+                    <div className="flex items-center gap-2.5 text-xs text-[#4E433A] dark:text-[#CBBFAE]">
+                      {confirmedOrder.selectedBankCode && (
+                        <BankLogo
+                          countryCode={confirmedOrder.shippingCountry}
+                          code={confirmedOrder.selectedBankCode}
+                          labelFallback={confirmedOrder.selectedBankName ?? confirmedOrder.selectedBankCode}
+                          size="xs"
+                        />
+                      )}
+                      <p>
+                        Selected Bank: <strong>{confirmedOrder.selectedBankName}</strong>. Submitting a reference keeps your order in <strong>Pending Manual Verification</strong> until reconciled by an administrator.
+                      </p>
+                    </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <input
                         required

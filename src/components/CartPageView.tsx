@@ -15,6 +15,7 @@ import { EditorialImage } from './EditorialImage.tsx';
 import { VintoraLogo } from './VintoraLogo.tsx';
 import { AtelierEmptyState } from './MotionPrimitives.tsx';
 import { authFetch } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { formatMoney } from '../lib/currency.ts';
 import type {
@@ -135,7 +136,7 @@ export function CartPageView({
     if (!promoInput.trim()) return;
     setPromoLoading(true);
     try {
-      const res = await fetch('/api/cart/promo', {
+      const res = await apiFetch('/api/cart/promo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: promoInput.trim(), subtotalCents }),

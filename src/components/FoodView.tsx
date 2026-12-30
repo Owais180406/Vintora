@@ -23,6 +23,7 @@ import {
   LocationPickerModal,
   readGuestDeliveryAddress,
 } from './LocationPickerModal.tsx';
+import { apiFetch } from '../lib/apiClient.ts';
 import type {
   CurrencyCode,
   DeliveryLocationDraft,
@@ -164,7 +165,7 @@ export function FoodView({
     });
     if (searchQuery.trim()) params.set('q', searchQuery.trim());
     try {
-      const res = await fetch(`/api/food?${params.toString()}`);
+      const res = await apiFetch(`/api/food?${params.toString()}`);
       if (!res.ok) throw new Error('Unable to load regional restaurant directory.');
       const data = await res.json();
       setRestaurants(Array.isArray(data.restaurants) ? data.restaurants : []);
@@ -219,7 +220,7 @@ export function FoodView({
         guests: String(resGuests),
         seating: resSeating,
       });
-      const res = await fetch(`/api/food/restaurants/${activeRest.id}/availability?${params.toString()}`);
+      const res = await apiFetch(`/api/food/restaurants/${activeRest.id}/availability?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setSlots(Array.isArray(data.slots) ? data.slots : []);

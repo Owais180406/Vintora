@@ -1,9 +1,11 @@
 import type { CurrencyCode } from '../types.ts';
 import { GLOBAL_LANGUAGES } from './i18n.ts';
 import { GLOBAL_COUNTRIES, getGlobalCountry } from './globalCountries.ts';
+import { getInstitutionsForCountry } from './bankLogoRegistry.ts';
 
 export interface BankEntry {
   code: string;
+  institutionId?: string;
   name: string;
   rail: string;
   kind?: 'bank' | 'upi' | 'wallet';
@@ -99,18 +101,19 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferNote:
       'Pakistan bank & wallet directory. Transfer references remain pending manual verification — never auto-marked paid. Verified merchant IBANs required before live transfers.',
     banks: [
-      { code: 'HBL', name: 'Habib Bank Limited (HBL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'MEEZAN', name: 'Meezan Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'UBL', name: 'United Bank Limited (UBL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'MCB', name: 'MCB Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'ABL', name: 'Allied Bank Limited (ABL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'ALFALAH', name: 'Bank Alfalah', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'FAYSAL', name: 'Faysal Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'BAHL', name: 'Bank Al Habib', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'SCB_PK', name: 'Standard Chartered Pakistan', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'ASKARI', name: 'Askari Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
-      { code: 'EASYPAISA', name: 'Easypaisa Mobile Wallet', rail: 'Wallet (Setup Required)', kind: 'wallet', directGatewayIntegrated: false, note: 'Requires live Easypaisa merchant credentials' },
-      { code: 'JAZZCASH', name: 'JazzCash Mobile Wallet', rail: 'Wallet (Setup Required)', kind: 'wallet', directGatewayIntegrated: false, note: 'Requires live JazzCash merchant credentials' },
+      { code: 'HBL', institutionId: 'pk-hbl', name: 'Habib Bank Limited (HBL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'MEEZAN', institutionId: 'pk-meezan', name: 'Meezan Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'UBL', institutionId: 'pk-ubl', name: 'United Bank Limited (UBL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'MCB', institutionId: 'pk-mcb', name: 'MCB Bank Limited', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'ABL', institutionId: 'pk-abl', name: 'Allied Bank Limited (ABL)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'ALFALAH', institutionId: 'pk-alfalah', name: 'Bank Alfalah', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'FAYSAL', institutionId: 'pk-faysal', name: 'Faysal Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'SCB_PK', institutionId: 'pk-scb', name: 'Standard Chartered Pakistan', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'BAHL', institutionId: 'pk-bahl', name: 'Bank Al Habib', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'ASKARI', institutionId: 'pk-askari', name: 'Askari Bank', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'NBP', institutionId: 'pk-nbp', name: 'National Bank of Pakistan (NBP)', rail: 'IBFT / Raast', kind: 'bank', directGatewayIntegrated: false, note: 'Manual transfer reference (reconciliation required)' },
+      { code: 'EASYPAISA', institutionId: 'pk-easypaisa', name: 'Easypaisa', rail: 'Wallet (Setup Required)', kind: 'wallet', directGatewayIntegrated: false, note: 'Requires live Easypaisa merchant credentials' },
+      { code: 'JAZZCASH', institutionId: 'pk-jazzcash', name: 'JazzCash', rail: 'Wallet (Setup Required)', kind: 'wallet', directGatewayIntegrated: false, note: 'Requires live JazzCash merchant credentials' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Standard Domestic / Regional Courier', etaLabel: '4–8 business days', feeCentsUsd: 1800, freeThresholdCentsUsd: 50000 },
@@ -147,14 +150,15 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferNote:
       'India UPI & bank directory (IMPS / NEFT / RTGS). Never asks for UPI PIN or netbanking password. Transfers remain pending manual verification until reconciled.',
     banks: [
-      { code: 'UPI_DIRECT', name: 'UPI (BHIM / Google Pay / PhonePe)', rail: 'UPI', kind: 'upi', directGatewayIntegrated: false, note: 'Requires live UPI gateway / PSP merchant integration' },
-      { code: 'HDFC', name: 'HDFC Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'ICICI', name: 'ICICI Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'SBI', name: 'State Bank of India (SBI)', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'AXIS', name: 'Axis Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'KOTAK', name: 'Kotak Mahindra Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'PNB', name: 'Punjab National Bank (PNB)', rail: 'IMPS / NEFT', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
-      { code: 'BOB', name: 'Bank of Baroda', rail: 'IMPS / NEFT', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'UPI', institutionId: 'in-upi', name: 'UPI (Unified Payments Interface)', rail: 'UPI', kind: 'upi', directGatewayIntegrated: false, note: 'Requires live UPI gateway / PSP merchant integration' },
+      { code: 'BHIM', institutionId: 'in-bhim', name: 'BHIM', rail: 'UPI', kind: 'upi', directGatewayIntegrated: false, note: 'Requires live UPI gateway / PSP merchant integration' },
+      { code: 'HDFC', institutionId: 'in-hdfc', name: 'HDFC Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'ICICI', institutionId: 'in-icici', name: 'ICICI Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'SBI', institutionId: 'in-sbi', name: 'State Bank of India (SBI)', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'AXIS', institutionId: 'in-axis', name: 'Axis Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'KOTAK', institutionId: 'in-kotak', name: 'Kotak Mahindra Bank', rail: 'IMPS / NEFT / UPI', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'PNB', institutionId: 'in-pnb', name: 'Punjab National Bank (PNB)', rail: 'IMPS / NEFT', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
+      { code: 'BOB', institutionId: 'in-bob', name: 'Bank of Baroda', rail: 'IMPS / NEFT', kind: 'bank', directGatewayIntegrated: false, note: 'Manual bank transfer reference (reconciliation required)' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Tracked India Standard Courier', etaLabel: '4–7 business days', feeCentsUsd: 1600, freeThresholdCentsUsd: 50000 },
@@ -186,10 +190,14 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'US domestic ACH / Wire transfer directory. Never asks for banking passwords. Orders stay pending until verified merchant reconciliation.',
     banks: [
-      { code: 'US_ACH', name: 'ACH Bank Transfer (US Routing)', rail: 'ACH', kind: 'bank', directGatewayIntegrated: false, note: 'Requires verified merchant routing details' },
-      { code: 'US_WIRE', name: 'Domestic Wire Transfer', rail: 'Fedwire', kind: 'bank', directGatewayIntegrated: false, note: 'Recommended for high-value orders over $2,000' },
-      { code: 'CHASE', name: 'Chase / Major US Bank Transfer', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
-      { code: 'BOFA', name: 'Bank of America Transfer', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'CHASE', institutionId: 'us-chase', name: 'Chase Bank', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'BOFA', institutionId: 'us-bofa', name: 'Bank of America', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'WELLSFARGO', institutionId: 'us-wellsfargo', name: 'Wells Fargo', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'CITI', institutionId: 'us-citi', name: 'Citibank', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'CAPITALONE', institutionId: 'us-capitalone', name: 'Capital One', rail: 'ACH / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'GOLDMAN', institutionId: 'us-goldman', name: 'Goldman Sachs / Marcus', rail: 'ACH', kind: 'bank', directGatewayIntegrated: false, note: 'Reference recorded as pending verification' },
+      { code: 'US_ACH', institutionId: 'us-ach', name: 'ACH Bank Transfer (US Routing)', rail: 'ACH', kind: 'bank', directGatewayIntegrated: false, note: 'Requires verified merchant routing details' },
+      { code: 'US_WIRE', institutionId: 'us-wire', name: 'Domestic Wire Transfer (Fedwire)', rail: 'Fedwire', kind: 'bank', directGatewayIntegrated: false, note: 'Recommended for high-value orders over $2,000' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Insured Standard Courier', etaLabel: '5–9 business days', feeCentsUsd: 2500, freeThresholdCentsUsd: 50000 },
@@ -221,8 +229,15 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'UK Faster Payments reference recorded for manual verification.',
     banks: [
-      { code: 'UK_FPS', name: 'Faster Payments (Sort Code)', rail: 'FPS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending merchant account configuration' },
-      { code: 'BARCLAYS', name: 'Barclays / HSBC / Lloyds Transfer', rail: 'FPS / CHAPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'BARCLAYS', institutionId: 'gb-barclays', name: 'Barclays', rail: 'FPS / CHAPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'HSBC_UK', institutionId: 'gb-hsbc', name: 'HSBC UK', rail: 'FPS / CHAPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'LLOYDS', institutionId: 'gb-lloyds', name: 'Lloyds Bank', rail: 'FPS / CHAPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'NATWEST', institutionId: 'gb-natwest', name: 'NatWest', rail: 'FPS / CHAPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'NATIONWIDE', institutionId: 'gb-nationwide', name: 'Nationwide Building Society', rail: 'FPS', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'MONZO', institutionId: 'gb-monzo', name: 'Monzo', rail: 'FPS / Open Banking', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'STARLING', institutionId: 'gb-starling', name: 'Starling Bank', rail: 'FPS / Open Banking', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'REVOLUT', institutionId: 'gb-revolut', name: 'Revolut', rail: 'FPS / Open Banking', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'UK_FPS', institutionId: 'gb-fps', name: 'Faster Payments (Sort Code)', rail: 'FPS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending merchant account configuration' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Tracked Royal Mail / International', etaLabel: '4–7 business days', feeCentsUsd: 2200, freeThresholdCentsUsd: 50000 },
@@ -253,10 +268,10 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'UAE local bank transfer recorded as pending verification.',
     banks: [
-      { code: 'ENBD', name: 'Emirates NBD', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
-      { code: 'ADCB', name: 'Abu Dhabi Commercial Bank (ADCB)', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
-      { code: 'FAB', name: 'First Abu Dhabi Bank (FAB)', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
-      { code: 'MASHREQ', name: 'Mashreq Bank', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
+      { code: 'ENBD', institutionId: 'ae-enbd', name: 'Emirates NBD', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
+      { code: 'ADCB', institutionId: 'ae-adcb', name: 'Abu Dhabi Commercial Bank (ADCB)', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
+      { code: 'FAB', institutionId: 'ae-fab', name: 'First Abu Dhabi Bank (FAB)', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
+      { code: 'MASHREQ', institutionId: 'ae-mashreq', name: 'Mashreq Bank', rail: 'UAEFTS', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Regional Express Courier', etaLabel: '3–6 business days', feeCentsUsd: 2000, freeThresholdCentsUsd: 50000 },
@@ -288,8 +303,10 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'SEPA Credit Transfer reference recorded as pending verification.',
     banks: [
-      { code: 'SEPA', name: 'SEPA Bank Transfer (EUR)', rail: 'SEPA', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
-      { code: 'DE_BANK', name: 'Deutsche Bank / BNP Paribas Transfer', rail: 'SEPA Instant', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'DEUTSCHE_BANK', institutionId: 'de-deutsche-bank', name: 'Deutsche Bank', rail: 'SEPA Instant', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'COMMERZBANK', institutionId: 'de-commerzbank', name: 'Commerzbank', rail: 'SEPA Instant', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'N26', institutionId: 'de-n26', name: 'N26', rail: 'SEPA Instant', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'SEPA', institutionId: 'de-sepa', name: 'SEPA Bank Transfer (EUR)', rail: 'SEPA', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Insured EU Courier', etaLabel: '3–6 business days', feeCentsUsd: 2000, freeThresholdCentsUsd: 50000 },
@@ -320,9 +337,10 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'SARIE bank transfer reference recorded pending manual verification.',
     banks: [
-      { code: 'ALRAJHI', name: 'Al Rajhi Bank', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
-      { code: 'SNB', name: 'Saudi National Bank (SNB)', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
-      { code: 'RIYAD', name: 'Riyad Bank', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
+      { code: 'ALRAJHI', institutionId: 'sa-alrajhi', name: 'Al Rajhi Bank', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
+      { code: 'SNB', institutionId: 'sa-snb', name: 'Saudi National Bank (SNB)', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
+      { code: 'RIYAD', institutionId: 'sa-riyad', name: 'Riyad Bank', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
+      { code: 'ALINMA', institutionId: 'sa-alinma', name: 'Alinma Bank', rail: 'SARIE', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant IBAN' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Regional Tracked Courier', etaLabel: '4–8 business days', feeCentsUsd: 2400, freeThresholdCentsUsd: 50000 },
@@ -354,8 +372,12 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'Canadian bank wire / EFT reference recorded pending verification.',
     banks: [
-      { code: 'CA_EFT', name: 'Interac / EFT Bank Transfer', rail: 'EFT', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
-      { code: 'RBC', name: 'RBC / TD / Scotiabank Transfer', rail: 'Wire / EFT', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'RBC', institutionId: 'ca-rbc', name: 'Royal Bank of Canada (RBC)', rail: 'EFT / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'TD', institutionId: 'ca-td', name: 'TD Canada Trust', rail: 'EFT / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'SCOTIABANK', institutionId: 'ca-scotiabank', name: 'Scotiabank', rail: 'EFT / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'BMO', institutionId: 'ca-bmo', name: 'Bank of Montreal (BMO)', rail: 'EFT / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'CIBC', institutionId: 'ca-cibc', name: 'CIBC', rail: 'EFT / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'INTERAC', institutionId: 'ca-interac', name: 'Interac e-Transfer / Online', rail: 'Interac', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Tracked International Standard', etaLabel: '5–9 business days', feeCentsUsd: 2500, freeThresholdCentsUsd: 50000 },
@@ -387,8 +409,11 @@ export const COUNTRY_CONFIGS: Record<string, CountryConfig> = {
     bankTransferSupported: true,
     bankTransferNote: 'Australian PayID / Bank transfer recorded pending verification.',
     banks: [
-      { code: 'AU_PAYID', name: 'PayID / NPP Bank Transfer', rail: 'NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
-      { code: 'CBA', name: 'CommBank / ANZ / Westpac Transfer', rail: 'BSB / Wire', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'CBA', institutionId: 'au-commbank', name: 'Commonwealth Bank (CommBank)', rail: 'BSB / NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'ANZ', institutionId: 'au-anz', name: 'ANZ Bank', rail: 'BSB / NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'WESTPAC', institutionId: 'au-westpac', name: 'Westpac', rail: 'BSB / NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'NAB', institutionId: 'au-nab', name: 'National Australia Bank (NAB)', rail: 'BSB / NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Manual reconciliation required' },
+      { code: 'AU_PAYID', institutionId: 'au-payid', name: 'PayID / NPP Instant Payment', rail: 'NPP', kind: 'bank', directGatewayIntegrated: false, note: 'Pending verified merchant account' },
     ],
     shippingOptions: [
       { id: 'standard', label: 'Tracked Air International', etaLabel: '6–10 business days', feeCentsUsd: 2800, freeThresholdCentsUsd: 50000 },
@@ -441,16 +466,43 @@ export function getCountryConfig(code?: string | null): CountryConfig {
     ],
     bankTransferSupported: true,
     bankTransferNote: `International wire / SWIFT transfer reference for ${global.name}. Orders remain pending manual verification until reconciled.`,
-    banks: [
-      {
-        code: 'INTL_SWIFT',
-        name: 'International Wire Transfer (SWIFT)',
-        rail: 'SWIFT',
-        kind: 'bank',
-        directGatewayIntegrated: false,
-        note: 'Requires verified merchant beneficiary IBAN / SWIFT details',
-      },
-    ],
+    banks: (() => {
+      const registered = getInstitutionsForCountry(global.code)
+        .filter((i) =>
+          [
+            'national_bank',
+            'commercial_bank',
+            'private_bank',
+            'government_bank',
+            'islamic_bank',
+            'digital_bank',
+            'neobank',
+            'savings_bank',
+            'regional_bank',
+            'credit_union',
+          ].includes(i.category),
+        )
+        .map((i): BankEntry => ({
+          code: i.code,
+          institutionId: i.id,
+          name: i.name,
+          rail: i.capabilities.map((c) => c.toUpperCase().replace(/_/g, ' ')).join(' / ') || 'SWIFT / Local',
+          kind: 'bank',
+          directGatewayIntegrated: false,
+          note: `Manual transfer reference for ${i.name} (pending verified merchant settlement account)`,
+        }));
+      return [
+        ...registered,
+        {
+          code: 'INTL_SWIFT',
+          name: 'International Wire Transfer (SWIFT)',
+          rail: 'SWIFT',
+          kind: 'bank',
+          directGatewayIntegrated: false,
+          note: 'Requires verified merchant beneficiary IBAN / SWIFT details',
+        },
+      ];
+    })(),
     shippingOptions: [
       { id: 'standard', label: 'International Tracked Courier', etaLabel: '7–14 business days', feeCentsUsd: 2600, freeThresholdCentsUsd: 75000 },
       { id: 'express', label: 'Express International Air', etaLabel: '3–6 business days', feeCentsUsd: 5900, freeThresholdCentsUsd: null },

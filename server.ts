@@ -67,13 +67,18 @@ import {
 import { cardsRouter } from './src/routes/cardsRouter.ts';
 import { getCryptoEligibilityForCountry } from './src/lib/cryptoRegistry.ts';
 import { getGeminiClient } from './src/lib/gemini.ts';
-import { checkRateLimit, getAllowedOrigins } from './src/lib/authCrypto.ts';
+import { checkRateLimit, getAllowedOrigins, isEmailDeliveryConfigured } from './src/lib/authCrypto.ts';
 import {
   filterPaymentProviders,
   getPaymentProvidersForCountry,
   type PaymentFilterCategory,
   type ProviderRuntimeFlags,
 } from './src/lib/paymentRegistry.ts';
+import {
+  INSTITUTION_CATEGORY_LABELS,
+  getInstitutionsForCountry,
+  getLogoCoverageReport,
+} from './src/lib/bankLogoRegistry.ts';
 import {
   COUNTRY_LIST,
   SUPPORTED_CURRENCIES,
@@ -308,9 +313,54 @@ async function calculatePromoDiscount(codeInput: string | undefined, subtotalCen
   };
 }
 
-// Health check
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.json({ status: 'ok', service: 'vintora-api' });
+// Health check — genuinely probes PostgreSQL connectivity without exposing secrets
+app.get('/api/health', async (_req: Request, res: Response) => {
+  const startedAt = Date.now();
+  let dbConnected = false;
+  let dbLatencyMs: number | null = null;
+  try {
+    await db.execute(sql`SELECT 1`);
+    dbConnected = true;
+    dbLatencyMs = Date.now() - startedAt;
+  } catch {
+    dbConnected = false;
+    dbLatencyMs = Date.now() - startedAt;
+  }
+
+  const ext = getExtensionRuntimeCapabilities();
+  const paymentsConfigured = Boolean(
+    process.env['STRIPE_SECRET_KEY']?.trim() ||
+      (process.env['PAYPAL_CLIENT_ID']?.trim() && process.env['PAYPAL_CLIENT_SECRET']?.trim()) ||
+      (process.env['RAZORPAY_KEY_ID']?.trim() && process.env['RAZORPAY_KEY_SECRET']?.trim()) ||
+      process.env['CHECKOUT_SECRET_KEY']?.trim() ||
+      process.env['ADYEN_API_KEY']?.trim() ||
+      ext.googlePay.configured ||
+      ext.applePay.configured,
+  );
+  const firebaseAdminConfigured = Boolean(
+    process.env['FIREBASE_SERVICE_ACCOUNT_KEY']?.trim() ||
+      process.env['GOOGLE_APPLICATION_CREDENTIALS']?.trim() ||
+      process.env['VITE_FIREBASE_PROJECT_ID']?.trim(),
+  );
+
+  const statusCode = dbConnected ? 200 : 503;
+  res.status(statusCode).json({
+    status: dbConnected ? 'ok' : 'degraded',
+    service: 'vintora-api',
+    environment: process.env['NODE_ENV'] === 'production' ? 'production' : 'development',
+    timestamp: new Date().toISOString(),
+    uptimeSeconds: Math.round(process.uptime()),
+    database: {
+      status: dbConnected ? 'connected' : 'unavailable',
+      latencyMs: dbLatencyMs,
+    },
+    dependencies: {
+      emailConfigured: isEmailDeliveryConfigured(),
+      firebaseAdminConfigured,
+      paymentsConfigured,
+      geminiConfigured: Boolean(process.env['GEMINI_API_KEY']?.trim()),
+    },
+  });
 });
 
 // Regional commerce config & live/cached exchange rates
@@ -363,6 +413,31 @@ app.get('/api/commerce/suggest-country', (req: Request, res: Response) => {
     suggestedCountryCode: matched ? matched.code : null,
     source: matched ? 'edge_geo_header' : 'unavailable',
   });
+});
+
+// Centralized Bank & Financial Institution Logo Registry (honest asset coverage)
+app.get('/api/payments/institutions', (req: Request, res: Response) => {
+  const countryCode =
+    typeof req.query['country'] === 'string'
+      ? req.query['country'].trim().toUpperCase()
+      : 'US';
+  const institutions = getInstitutionsForCountry(countryCode).map((inst) => ({
+    ...inst,
+    categoryLabel: INSTITUTION_CATEGORY_LABELS[inst.category],
+  }));
+  const verified = institutions.filter((i) => i.verificationStatus === 'verified_official').length;
+  const pending = institutions.length - verified;
+  res.json({
+    countryCode,
+    total: institutions.length,
+    verifiedCount: verified,
+    pendingCount: pending,
+    institutions,
+  });
+});
+
+app.get('/api/payments/logo-coverage', (_req: Request, res: Response) => {
+  res.json(getLogoCoverageReport());
 });
 
 // Global Digital Banking & Payment Provider Directory (runtime env-honest)
@@ -2892,7 +2967,7 @@ async function startServer() {
     res.status(404).json({ error: 'API endpoint not found.' });
   });
   app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-    if (!req.originalUrl.startsWith('/api/')) {
+    if (!/^\/api(?:\/|\?|$)/.test(req.originalUrl)) {
       next(err);
       return;
     }

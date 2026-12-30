@@ -17,6 +17,12 @@ import {
   X,
 } from 'lucide-react';
 import { VintoraWordmark } from './VintoraLogo.tsx';
+import { BankLogo } from './BankLogo.tsx';
+import { apiFetch } from '../lib/apiClient.ts';
+import {
+  getBankInstitutionByCode,
+  getBankInstitutionById,
+} from '../lib/bankLogoRegistry.ts';
 import {
   PAYMENT_ENTITY_LABELS,
   PAYMENT_FILTER_TABS,
@@ -75,7 +81,7 @@ export function PaymentDirectoryExplorer({
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    fetch(
+    apiFetch(
       `/api/payments/providers?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
     )
       .then(async (res) => {
@@ -112,6 +118,21 @@ export function PaymentDirectoryExplorer({
     () => filterPaymentProviders(providers, { category, query }),
     [providers, category, query],
   );
+
+  const logoStats = useMemo(() => {
+    let verified = 0;
+    let pending = 0;
+    for (const p of providers) {
+      if (p.entityType === 'cod') continue;
+      const inst = getBankInstitutionById(p.institutionId) ?? getBankInstitutionByCode(p.countryCode, p.code);
+      if (inst?.verificationStatus === 'verified_official') {
+        verified += 1;
+      } else {
+        pending += 1;
+      }
+    }
+    return { verified, pending };
+  }, [providers]);
 
   const availableTabs = useMemo(() => {
     return PAYMENT_FILTER_TABS.filter((tab) => {
@@ -214,9 +235,12 @@ export function PaymentDirectoryExplorer({
         <Lock className="w-3.5 h-3.5 text-[#8A653A] dark:text-[#DFC08A] shrink-0 mt-0.5" />
         <p className="leading-relaxed">
           Showing <strong>{filtered.length}</strong> of <strong>{providers.length}</strong> country-aware payment entries for{' '}
-          <strong>{countryCode}</strong> (display currency <strong>{currency}</strong>, base settlement <strong>USD</strong>).
-          Traditional banks, digital banks, wallets, instant networks, and processors are explicitly separated.
-          <VintoraWordmark /> never stores raw card numbers, CVVs, or banking passwords.
+          <strong>{countryCode}</strong> (display currency <strong>{currency}</strong>, base settlement <strong>USD</strong>).{' '}
+          <strong>{logoStats.verified}</strong> official logos verified
+          {logoStats.pending > 0 ? (
+            <>, <strong>{logoStats.pending}</strong> pending brand-portal authorization or rail-level entries</>
+          ) : null}
+          . <VintoraWordmark /> never stores raw card numbers, CVVs, or banking passwords.
         </p>
       </div>
 
@@ -254,10 +278,20 @@ export function PaymentDirectoryExplorer({
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <span className="w-7 h-7 rounded-[4px] bg-[#16120F] dark:bg-[#261E18] border border-[#C9A46B]/30 flex items-center justify-center shrink-0 mt-0.5">
-                        <Icon className="w-3.5 h-3.5 text-[#DFC08A]" />
-                      </span>
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      {prov.entityType === 'cod' ? (
+                        <span className="w-14 h-8 rounded-[4px] bg-[#16120F] dark:bg-[#261E18] border border-[#C9A46B]/30 flex items-center justify-center shrink-0">
+                          <Icon className="w-4 h-4 text-[#DFC08A]" />
+                        </span>
+                      ) : (
+                        <BankLogo
+                          institutionId={prov.institutionId}
+                          countryCode={prov.countryCode}
+                          code={prov.code}
+                          labelFallback={prov.name}
+                          size="sm"
+                        />
+                      )}
                       <div className="min-w-0">
                         <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC] leading-snug">
                           {prov.name}

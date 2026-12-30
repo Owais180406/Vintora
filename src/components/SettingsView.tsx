@@ -29,12 +29,14 @@ import {
   resendVerificationEmail,
   resetPassword,
 } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import {
   LANGUAGES,
   getCountryConfig,
 } from '../lib/commerceConfig.ts';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { PaymentDirectoryExplorer } from './PaymentDirectoryExplorer.tsx';
+import { BankLogo } from './BankLogo.tsx';
 import { VintoraCardsView } from './VintoraCardsView.tsx';
 import { VintoraLogo, VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
 import { formatMoney, formatPaymentStatus } from '../lib/currency.ts';
@@ -238,7 +240,7 @@ export function SettingsView({
   const loadSecurityCenter = async () => {
     setLoadingSecurity(true);
     try {
-      const cfgRes = await fetch('/api/auth/config-status');
+      const cfgRes = await apiFetch('/api/auth/config-status');
       if (cfgRes.ok) {
         setAuthConfig(await cfgRes.json());
       }
@@ -1351,13 +1353,23 @@ export function SettingsView({
                           key={ord.id}
                           className="p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs bg-[#FCFBF8] dark:bg-[#14110E]"
                         >
-                          <div>
-                            <span className="font-mono-tabular font-semibold text-[#16120F] dark:text-[#F7F3EC]">
-                              {ord.orderNumber}
-                            </span>
-                            <span className="text-[#706256] dark:text-[#A89A8A]">
-                              {' '}· {ord.selectedBankName || ord.paymentMethod}
-                            </span>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {ord.paymentMethod !== 'cod' && (
+                              <BankLogo
+                                countryCode={ord.shippingCountry}
+                                code={ord.selectedBankCode ?? ord.paymentMethod}
+                                labelFallback={ord.selectedBankName || ord.paymentMethod}
+                                size="xs"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <span className="font-mono-tabular font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+                                {ord.orderNumber}
+                              </span>
+                              <span className="text-[#706256] dark:text-[#A89A8A]">
+                                {' '}· {ord.selectedBankName || ord.paymentMethod}
+                              </span>
+                            </div>
                           </div>
                           <div className="flex items-center gap-3">
                             <span className="text-[#4E433A] dark:text-[#CBBFAE]">

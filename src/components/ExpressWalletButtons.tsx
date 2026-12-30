@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Smartphone } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
+import { BankLogo } from './BankLogo.tsx';
 import { VintoraWordmark } from './VintoraLogo.tsx';
 
 interface GooglePayConfig {
@@ -123,7 +125,7 @@ export function ExpressWalletButtons({
     setDeviceSupported(null);
 
     if (walletType === 'google_pay') {
-      fetch(
+      apiFetch(
         `/api/payments/google-pay/config?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
       )
         .then((r) => (r.ok ? r.json() : null))
@@ -160,7 +162,7 @@ export function ExpressWalletButtons({
           if (!cancelled) setDeviceSupported(false);
         });
     } else {
-      fetch(
+      apiFetch(
         `/api/payments/apple-pay/config?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
       )
         .then((r) => (r.ok ? r.json() : null))
@@ -321,8 +323,11 @@ export function ExpressWalletButtons({
 
   return (
     <div className="p-4 rounded-[6px] border border-[#C9A46B]/45 bg-[#FCFBF8] dark:bg-[#171310] space-y-3 text-xs">
-      <div className="flex items-start gap-2.5">
-        <Smartphone className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A] shrink-0 mt-0.5" />
+      <div className="flex items-start gap-3">
+        <BankLogo
+          institutionId={isGoogle ? 'global-google-pay' : 'global-apple-pay'}
+          size="sm"
+        />
         <div className="space-y-1">
           <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">
             {isGoogle ? 'Google Pay — Official Web & Android Integration' : 'Apple Pay — Official Web & iOS PassKit Integration'}

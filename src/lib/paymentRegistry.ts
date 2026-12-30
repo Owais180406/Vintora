@@ -1,5 +1,10 @@
 import { getGlobalCountry } from './globalCountries.ts';
 import { getCryptoEligibilityForCountry } from './cryptoRegistry.ts';
+import {
+  getBankInstitutionByCode,
+  getInstitutionsForCountry,
+  type BankInstitutionRecord,
+} from './bankLogoRegistry.ts';
 
 export type PaymentEntityType =
   | 'traditional_bank'
@@ -62,6 +67,7 @@ export interface PaymentProviderRecord {
   requiresEnvKey?: string;
   checkoutMethodId?: CheckoutMethodId;
   bankCode?: string;
+  institutionId?: string;
   deviceRequirement?: 'any' | 'google_pay_browser' | 'apple_pay_safari_ios';
 }
 
@@ -145,6 +151,7 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       ['BAHL', 'Bank Al Habib'],
       ['SCB_PK', 'Standard Chartered Pakistan'],
       ['ASKARI', 'Askari Bank'],
+      ['NBP', 'National Bank of Pakistan (NBP)'],
     ] as const).map(([code, name]): PaymentProviderRecord => ({
       id: `pk-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'PK', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'IBFT / 1LINK',
@@ -231,6 +238,8 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       ['SBI', 'State Bank of India (SBI)'],
       ['AXIS', 'Axis Bank'],
       ['KOTAK', 'Kotak Mahindra Bank'],
+      ['PNB', 'Punjab National Bank (PNB)'],
+      ['BOB', 'Bank of Baroda'],
     ] as const).map(([code, name]): PaymentProviderRecord => ({
       id: `in-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'IN', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'IMPS / NEFT / RTGS',
@@ -249,6 +258,20 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
   ],
 
   US: () => [
+    ...([
+      ['CHASE', 'Chase Bank'],
+      ['BOFA', 'Bank of America'],
+      ['WELLSFARGO', 'Wells Fargo'],
+      ['CITI', 'Citibank'],
+      ['CAPITALONE', 'Capital One'],
+      ['GOLDMAN', 'Goldman Sachs / Marcus'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `us-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'US', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'ACH / Wire',
+      currencies: ['USD'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
+      processingTime: 'Manual reconciliation (1–3 business days)', checkoutMethodId: 'bank_transfer',
+      note: 'US commercial bank. Never asks for online banking passwords. Transfer reference remains pending until verified.',
+    })),
     {
       id: 'us-ach', code: 'US_ACH', bankCode: 'US_ACH', countryCode: 'US', name: 'ACH Bank Transfer',
       entityType: 'bank_transfer', category: 'banks', rail: 'NACHA ACH',
@@ -351,7 +374,7 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       ['NATWEST', 'NatWest'],
       ['NATIONWIDE', 'Nationwide Building Society'],
     ] as const).map(([code, name]): PaymentProviderRecord => ({
-      id: `gb-bank-${code.toLowerCase()}`, code, bankCode: code === 'BARCLAYS' ? 'BARCLAYS' : 'UK_FPS',
+      id: `gb-bank-${code.toLowerCase()}`, code, bankCode: code,
       countryCode: 'GB', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'Faster Payments / CHAPS',
       currencies: ['GBP'], status: 'directory_manual', feeSummary: 'Free domestic Faster Payment',
@@ -468,7 +491,7 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       ['RIYAD', 'Riyad Bank'],
       ['ALINMA', 'Alinma Bank'],
     ] as const).map(([code, name]): PaymentProviderRecord => ({
-      id: `sa-bank-${code.toLowerCase()}`, code, bankCode: code === 'ALINMA' ? 'ALRAJHI' : code,
+      id: `sa-bank-${code.toLowerCase()}`, code, bankCode: code,
       countryCode: 'SA', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'SARIE / IBAN',
       currencies: ['SAR'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
@@ -508,19 +531,25 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
 
   CA: () => [
     {
-      id: 'ca-interac', code: 'INTERAC', bankCode: 'CA_EFT', countryCode: 'CA', name: 'Interac e-Transfer / Online',
+      id: 'ca-interac', code: 'INTERAC', bankCode: 'INTERAC', countryCode: 'CA', name: 'Interac e-Transfer / Online',
       entityType: 'instant_payment', category: 'instant', rail: 'Interac Network',
       currencies: ['CAD'], status: 'requires_merchant_approval', feeSummary: 'Per acquiring partner',
       processingTime: 'Instant once approved', checkoutMethodId: 'bank_transfer',
       note: 'Requires approved Canadian Interac merchant integration (not personal email transfers).',
     },
-    {
-      id: 'ca-banks', code: 'RBC', bankCode: 'RBC', countryCode: 'CA', name: 'RBC / TD / Scotiabank EFT',
+    ...([
+      ['RBC', 'Royal Bank of Canada (RBC)'],
+      ['TD', 'TD Canada Trust'],
+      ['SCOTIABANK', 'Scotiabank'],
+      ['BMO', 'Bank of Montreal (BMO)'],
+      ['CIBC', 'CIBC'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `ca-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'CA', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'Canadian EFT / Wire',
       currencies: ['CAD'], status: 'directory_manual', feeSummary: 'Bank fee may apply',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Pending verified Canadian corporate settlement account.',
-    },
+    })),
     {
       id: 'ca-cards', code: 'STRIPE_CA', countryCode: 'CA', name: 'Cards via Stripe Canada',
       entityType: 'payment_processor', category: 'cards', rail: 'Visa / Mastercard / Amex',
@@ -545,13 +574,18 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       processingTime: 'Near-instant once connected', checkoutMethodId: 'bank_transfer',
       note: 'Requires Australian PayID / PayTo merchant bank agreement.',
     },
-    {
-      id: 'au-banks', code: 'CBA', bankCode: 'CBA', countryCode: 'AU', name: 'CommBank / ANZ / Westpac',
-      entityType: 'traditional_bank', category: 'banks', rail: 'BSB / Wire',
+    ...([
+      ['CBA', 'Commonwealth Bank (CommBank)'],
+      ['ANZ', 'ANZ Bank'],
+      ['WESTPAC', 'Westpac'],
+      ['NAB', 'National Australia Bank (NAB)'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `au-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'AU', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'BSB / NPP',
       currencies: ['AUD'], status: 'directory_manual', feeSummary: 'Sender fee may apply',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Pending verified Australian corporate BSB/Account.',
-    },
+    })),
     {
       id: 'au-cards', code: 'STRIPE_AU', countryCode: 'AU', name: 'Cards via Stripe Australia',
       entityType: 'payment_processor', category: 'cards', rail: 'Visa / Mastercard / eftpos',
@@ -561,26 +595,69 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
     },
   ],
 
-  DE: () => buildEuroProviders('DE', 'Deutsche Bank / Commerzbank'),
-  FR: () => buildEuroProviders('FR', 'BNP Paribas / Crédit Agricole'),
+  DE: () => [
+    ...([
+      ['DEUTSCHE_BANK', 'Deutsche Bank'],
+      ['COMMERZBANK', 'Commerzbank'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `de-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'DE', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'SEPA / SEPA Instant',
+      currencies: ['EUR'], status: 'directory_manual', feeSummary: 'Standard EU bank fee',
+      processingTime: '1–2 business days (manual reconciliation)', checkoutMethodId: 'bank_transfer',
+      note: 'Pending verified German / EU corporate IBAN before live settlement.',
+    })),
+    {
+      id: 'de-n26', code: 'N26', bankCode: 'N26', countryCode: 'DE', name: 'N26',
+      entityType: 'digital_bank', category: 'digital_banks', rail: 'SEPA / Debit Card',
+      currencies: ['EUR'], status: 'requires_merchant_approval', feeSummary: 'Per acquiring partner',
+      processingTime: 'Instant once Open Banking / card PSP is live',
+      note: 'Licensed German digital bank.',
+    },
+    ...buildEuroProviders('DE', 'SEPA Instant'),
+  ],
+
+  FR: () => [
+    ...([
+      ['BNP_PARIBAS', 'BNP Paribas'],
+      ['CREDIT_AGRICOLE', 'Crédit Agricole'],
+      ['SOCGEN', 'Société Générale'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `fr-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'FR', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'SEPA / SEPA Instant',
+      currencies: ['EUR'], status: 'directory_manual', feeSummary: 'Standard EU bank fee',
+      processingTime: '1–2 business days (manual reconciliation)', checkoutMethodId: 'bank_transfer',
+      note: 'Pending verified French / EU corporate IBAN before live settlement.',
+    })),
+    ...buildEuroProviders('FR', 'SEPA Instant'),
+  ],
 
   JP: () => [
-    {
-      id: 'jp-banks', code: 'JP_FURIKOMI', countryCode: 'JP', name: 'MUFG / SMBC / Mizuho Bank Transfer',
+    ...([
+      ['MUFG', 'MUFG Bank'],
+      ['SMBC', 'Sumitomo Mitsui Banking Corp. (SMBC)'],
+      ['MIZUHO', 'Mizuho Bank'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `jp-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'JP', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'Zengin System / Furikomi',
       currencies: ['JPY'], status: 'directory_manual', feeSummary: 'Sender bank transfer fee',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Requires verified Japanese corporate bank account.',
-    },
+    })),
     {
-      id: 'jp-paypay', code: 'PAYPAY', countryCode: 'JP', name: 'PayPay Wallet',
+      id: 'jp-paypay', code: 'PAYPAY', countryCode: 'JP', name: 'PayPay',
       entityType: 'mobile_wallet', category: 'wallets', rail: 'PayPay Merchant API',
       currencies: ['JPY'], status: 'requires_merchant_approval', feeSummary: 'Standard Japan MDR',
       processingTime: 'Instant once approved', note: 'Requires local Japanese entity & merchant approval.',
     },
     {
-      id: 'jp-cards', code: 'STRIPE_JP', countryCode: 'JP', name: 'JCB / Visa / Mastercard (Stripe JP)',
-      entityType: 'payment_processor', category: 'cards', rail: 'Card Networks',
+      id: 'jp-rakuten', code: 'RAKUTEN', countryCode: 'JP', name: 'Rakuten Pay / Bank',
+      entityType: 'digital_bank', category: 'digital_banks', rail: 'Rakuten Pay',
+      currencies: ['JPY'], status: 'requires_merchant_approval', feeSummary: 'Standard Japan MDR',
+      processingTime: 'Instant once approved', note: 'Requires local merchant onboarding.',
+    },
+    {
+      id: 'jp-jcb', code: 'JCB', countryCode: 'JP', name: 'JCB Card Network',
+      entityType: 'card_network', category: 'cards', rail: 'JCB / Stripe JP',
       currencies: ['JPY', 'USD'], status: 'requires_credentials', requiresEnvKey: 'STRIPE_SECRET_KEY',
       feeSummary: 'Standard processor fee', processingTime: 'Instant upon authorization',
       checkoutMethodId: 'stripe_pending', note: 'Zero-decimal JPY handled cleanly.',
@@ -620,6 +697,35 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       note: 'Requires approved Brazil PSP merchant onboarding.',
     },
     {
+      id: 'br-nubank', code: 'NUBANK', bankCode: 'NUBANK', countryCode: 'BR', name: 'Nubank',
+      entityType: 'digital_bank', category: 'digital_banks', rail: 'Pix / Card',
+      currencies: ['BRL'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
+      processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
+      note: 'Leading Brazilian digital bank.',
+    },
+    ...([
+      ['ITAU', 'Itaú Unibanco'],
+      ['BRADESCO', 'Banco Bradesco'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `br-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'BR', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'Pix / TED',
+      currencies: ['BRL'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
+      processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
+      note: 'Pending verified Brazilian corporate settlement account.',
+    })),
+    {
+      id: 'br-mercadopago', code: 'MERCADO_PAGO', countryCode: 'BR', name: 'Mercado Pago',
+      entityType: 'mobile_wallet', category: 'wallets', rail: 'Mercado Pago Checkout',
+      currencies: ['BRL'], status: 'requires_merchant_approval', feeSummary: 'Standard MDR',
+      processingTime: 'Instant once live', note: 'Requires merchant API integration.',
+    },
+    {
+      id: 'br-picpay', code: 'PICPAY', countryCode: 'BR', name: 'PicPay',
+      entityType: 'mobile_wallet', category: 'wallets', rail: 'PicPay / Pix',
+      currencies: ['BRL'], status: 'requires_merchant_approval', feeSummary: 'Standard MDR',
+      processingTime: 'Instant once live', note: 'Requires merchant API integration.',
+    },
+    {
       id: 'br-cards', code: 'STRIPE_BR', countryCode: 'BR', name: 'Debit / Credit Cards',
       entityType: 'payment_processor', category: 'cards', rail: 'Visa / Mastercard / Elo',
       currencies: ['BRL', 'USD'], status: 'requires_credentials', requiresEnvKey: 'STRIPE_SECRET_KEY',
@@ -636,12 +742,23 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       feeSummary: 'Low instant rail fee', processingTime: 'Instant once connected',
       note: 'Requires Singapore UEN corporate merchant onboarding.',
     },
-    {
-      id: 'sg-banks', code: 'SG_DBS', countryCode: 'SG', name: 'DBS / OCBC / UOB Bank Transfer',
+    ...([
+      ['DBS', 'DBS Bank'],
+      ['OCBC', 'OCBC Bank'],
+      ['UOB', 'United Overseas Bank (UOB)'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `sg-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'SG', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'FAST / GIRO',
       currencies: ['SGD'], status: 'directory_manual', feeSummary: 'Sender fee may apply',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Pending verified Singapore corporate bank account.',
+    })),
+    {
+      id: 'sg-grab', code: 'GRABPAY', countryCode: 'SG', name: 'GrabPay',
+      entityType: 'mobile_wallet', category: 'wallets', rail: 'GrabPay Merchant API',
+      currencies: ['SGD'], status: 'requires_merchant_approval',
+      feeSummary: 'Standard wallet MDR', processingTime: 'Instant once live',
+      note: 'Requires GrabPay merchant onboarding.',
     },
     {
       id: 'sg-cards', code: 'STRIPE_SG', countryCode: 'SG', name: 'Cards via Stripe Singapore',
@@ -660,6 +777,16 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       feeSummary: 'Per Malaysian acquirer schedule', processingTime: 'Instant once approved',
       note: 'Requires PayNet / local PSP merchant approval.',
     },
+    ...([
+      ['MAYBANK', 'Maybank'],
+      ['CIMB', 'CIMB Bank'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `my-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'MY', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'DuitNow / FPX',
+      currencies: ['MYR'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
+      processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
+      note: 'Pending verified Malaysian corporate bank account.',
+    })),
     {
       id: 'my-cards', code: 'STRIPE_MY', countryCode: 'MY', name: 'Debit & Credit Cards',
       entityType: 'payment_processor', category: 'cards', rail: 'Visa / Mastercard / MyDebit',
@@ -677,12 +804,31 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       feeSummary: 'Per Indonesian PSP schedule', processingTime: 'Instant once approved',
       note: 'Requires Indonesian PSP merchant onboarding.',
     },
-    {
-      id: 'id-banks', code: 'ID_BCA', countryCode: 'ID', name: 'BCA / Mandiri / BRI Virtual Account',
+    ...([
+      ['BCA', 'Bank Central Asia (BCA)'],
+      ['MANDIRI', 'Bank Mandiri'],
+      ['BRI', 'Bank Rakyat Indonesia (BRI)'],
+      ['BNI', 'Bank Negara Indonesia (BNI)'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `id-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'ID', name,
       entityType: 'traditional_bank', category: 'banks', rail: 'BI-FAST / VA',
       currencies: ['IDR'], status: 'directory_manual', feeSummary: 'Standard VA fee once live',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Requires local payment gateway or corporate account setup.',
+    })),
+    {
+      id: 'id-gopay', code: 'GOPAY', countryCode: 'ID', name: 'GoPay (Gojek)',
+      entityType: 'mobile_wallet', category: 'wallets', rail: 'QRIS / GoPay API',
+      currencies: ['IDR'], status: 'requires_merchant_approval',
+      feeSummary: 'Standard MDR', processingTime: 'Instant once live',
+      note: 'Requires Indonesian PSP integration.',
+    },
+    {
+      id: 'id-shopeepay', code: 'SHOPEEPAY', countryCode: 'ID', name: 'ShopeePay',
+      entityType: 'mobile_wallet', category: 'wallets', rail: 'QRIS / ShopeePay API',
+      currencies: ['IDR'], status: 'requires_merchant_approval',
+      feeSummary: 'Standard MDR', processingTime: 'Instant once live',
+      note: 'Requires Indonesian PSP integration.',
     },
   ],
 
@@ -711,13 +857,17 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
   ],
 
   TR: () => [
-    {
-      id: 'tr-fast', code: 'TR_FAST', countryCode: 'TR', name: 'FAST / EFT Bank Transfer',
-      entityType: 'instant_payment', category: 'instant', rail: 'CBRT FAST / IBAN',
+    ...([
+      ['ISBANK', 'Türkiye İş Bankası'],
+      ['AKBANK', 'Akbank'],
+      ['GARANTI', 'Garanti BBVA'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `tr-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'TR', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'CBRT FAST / EFT',
       currencies: ['TRY'], status: 'directory_manual', feeSummary: 'Sender bank fee may apply',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
-      note: 'Traditional Turkish banks (Garanti BBVA, Isbank, Akbank) via verified corporate IBAN.',
-    },
+      note: 'Traditional Turkish bank via verified corporate IBAN.',
+    })),
     {
       id: 'tr-cards', code: 'TR_CARDS', countryCode: 'TR', name: 'Troy / Visa / Mastercard',
       entityType: 'card_network', category: 'cards', rail: 'Local Acquirer / International',
@@ -735,13 +885,18 @@ const REGISTRY_BUILDERS: Record<string, () => PaymentProviderRecord[]> = {
       feeSummary: 'Per South African PSP', processingTime: 'Instant once approved',
       note: 'Requires approved South African merchant PSP integration.',
     },
-    {
-      id: 'za-banks', code: 'ZA_BANKS', countryCode: 'ZA', name: 'FNB / Standard Bank / Capitec',
-      entityType: 'traditional_bank', category: 'banks', rail: 'EFT',
+    ...([
+      ['CAPITEC', 'Capitec Bank'],
+      ['ABSA', 'Absa Bank'],
+      ['FNB', 'First National Bank (FNB)'],
+      ['STANDARD_BANK', 'Standard Bank'],
+    ] as const).map(([code, name]): PaymentProviderRecord => ({
+      id: `za-bank-${code.toLowerCase()}`, code, bankCode: code, countryCode: 'ZA', name,
+      entityType: 'traditional_bank', category: 'banks', rail: 'EFT / PayShap',
       currencies: ['ZAR'], status: 'directory_manual', feeSummary: 'Sender bank fee',
       processingTime: 'Manual reconciliation', checkoutMethodId: 'bank_transfer',
       note: 'Pending verified corporate South African bank account.',
-    },
+    })),
   ],
 };
 
@@ -790,9 +945,52 @@ export function getPaymentProvidersForCountry(
   const global = getGlobalCountry(code);
   const builder = REGISTRY_BUILDERS[code];
 
+  const mapInstitutionToProvider = (inst: BankInstitutionRecord): PaymentProviderRecord => {
+    const isDigital = inst.category === 'digital_bank' || inst.category === 'neobank';
+    const isWallet = inst.category === 'mobile_wallet';
+    const isInstant = inst.category === 'instant_payment';
+    const isProcessor = inst.category === 'payment_processor';
+    const entityType: PaymentEntityType = isDigital
+      ? 'digital_bank'
+      : isWallet
+        ? 'mobile_wallet'
+        : isInstant
+          ? 'instant_payment'
+          : isProcessor
+            ? 'payment_processor'
+            : 'traditional_bank';
+    const category: Exclude<PaymentFilterCategory, 'all'> = isDigital
+      ? 'digital_banks'
+      : isWallet
+        ? 'wallets'
+        : isInstant
+          ? 'instant'
+          : isProcessor
+            ? 'cards'
+            : 'banks';
+    return {
+      id: inst.id,
+      code: inst.code,
+      bankCode: inst.code,
+      institutionId: inst.id,
+      countryCode: inst.countryCode,
+      name: inst.name,
+      entityType,
+      category,
+      rail: inst.capabilities.map((c) => c.toUpperCase().replace(/_/g, ' ')).join(' / ') || 'Local / SWIFT',
+      currencies: [global.currencyCode, 'USD'].filter((v, i, a) => a.indexOf(v) === i),
+      status: 'directory_manual',
+      feeSummary: 'Sender bank fee may apply',
+      processingTime: 'Manual reconciliation (1–3 business days)',
+      checkoutMethodId: 'bank_transfer',
+      note: `${inst.name} (${inst.countryCode}). Pending verified corporate settlement details before live transfers.`,
+    };
+  };
+
   const baseList: PaymentProviderRecord[] = builder
     ? builder()
     : [
+        ...getInstitutionsForCountry(code).map(mapInstitutionToProvider),
         {
           id: `${code.toLowerCase()}-swift`,
           code: 'INTL_SWIFT',
@@ -936,26 +1134,31 @@ export function getPaymentProvidersForCountry(
       : cryptoPolicy.reason,
   });
 
-  // Upgrade status honestly ONLY when real server credentials exist
+  // Upgrade status honestly ONLY when real server credentials exist and attach stable institutionId
   return normalizedBase.map((prov) => {
-    if (prov.requiresEnvKey === 'STRIPE_SECRET_KEY' && runtimeFlags.stripeConfigured) {
+    const inst = prov.institutionId
+      ? undefined
+      : getBankInstitutionByCode(prov.countryCode, prov.code);
+    const enriched = inst ? { ...prov, institutionId: inst.id } : prov;
+
+    if (enriched.requiresEnvKey === 'STRIPE_SECRET_KEY' && runtimeFlags.stripeConfigured) {
       return {
-        ...prov,
+        ...enriched,
         status: 'live' as const,
         note: 'Server Stripe API key detected. Verify webhook secret & sandbox/live mode before accepting customer funds.',
       };
     }
-    if (prov.requiresEnvKey === 'PAYPAL_CLIENT_ID' && runtimeFlags.paypalConfigured) {
+    if (enriched.requiresEnvKey === 'PAYPAL_CLIENT_ID' && runtimeFlags.paypalConfigured) {
       return {
-        ...prov,
+        ...enriched,
         status: 'live' as const,
         note: 'Server PayPal credentials detected. Server-side capture verification enforced.',
       };
     }
-    if (prov.requiresEnvKey === 'RAZORPAY_KEY_ID' && runtimeFlags.razorpayConfigured) {
-      return { ...prov, status: 'live' as const };
+    if (enriched.requiresEnvKey === 'RAZORPAY_KEY_ID' && runtimeFlags.razorpayConfigured) {
+      return { ...enriched, status: 'live' as const };
     }
-    return prov;
+    return enriched;
   });
 }
 
