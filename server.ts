@@ -1,14 +1,12 @@
+import './src/lib/env.ts';
 import crypto from 'crypto';
-import fs from 'fs';
 import http from 'http';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { createServer as createViteServer } from 'vite';
-import { db } from './src/db/index.ts';
+import { closePool, db, probeDatabase } from './src/db/index.ts';
 import {
   aiConversations,
   auditLogs,
@@ -67,6 +65,17 @@ import {
 import { cardsRouter } from './src/routes/cardsRouter.ts';
 import { getCryptoEligibilityForCountry } from './src/lib/cryptoRegistry.ts';
 import { getGeminiClient } from './src/lib/gemini.ts';
+import {
+  getCleanEnv,
+  getCoreEnv,
+  getEmailDiagnostics,
+  getGeminiDiagnostics,
+  getPaymentProviderDiagnostics,
+  getSafeEnvDiagnostics,
+  getShippingDiagnostics,
+  isEnvConfigured,
+  logStartupEnvSummary,
+} from './src/lib/env.ts';
 import { checkRateLimit, getAllowedOrigins, isEmailDeliveryConfigured } from './src/lib/authCrypto.ts';
 import {
   filterPaymentProviders,
@@ -91,13 +100,7 @@ import type { CurrencyCode } from './src/types.ts';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Load local .env only when present (hosted environments inject secrets directly)
-const localEnvPath = path.join(__dirname, '.env');
-if (fs.existsSync(localEnvPath)) {
-  dotenv.config({ path: localEnvPath, quiet: true });
-}
-
-const app = express();
+export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
@@ -152,6 +155,57 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
+// Lightweight PII-free runtime telemetry & burst protection (exempts probes & signed webhooks)
+let isShuttingDown = false;
+const runtimeMetrics = {
+  totalRequests: 0,
+  totalErrors5xx: 0,
+  slowRequestsOver1s: 0,
+  latencySumMs: 0,
+  unhandledRejections: 0,
+};
+
+function getClientIpKey(req: Request): string {
+  const fwd = String(req.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim();
+  return fwd || req.socket.remoteAddress || 'unknown';
+}
+
+app.use('/api', (req, res, next) => {
+  const reqPath = req.path;
+  const isHealthProbe = reqPath === '/health' || reqPath.startsWith('/health/');
+  const isWebhook =
+    reqPath.startsWith('/payments/webhooks/') ||
+    reqPath.startsWith('/payments/crypto/webhooks/');
+
+  if (isShuttingDown && !isHealthProbe) {
+    res.status(503).json({ error: 'Server is restarting. Please retry shortly.' });
+    return;
+  }
+
+  if (!isHealthProbe && !isWebhook) {
+    const ipKey = getClientIpKey(req);
+    const limit = checkRateLimit(`api_global:${ipKey}`, 240, 60_000);
+    if (!limit.allowed) {
+      res.setHeader('Retry-After', String(limit.retryAfterSec));
+      res.status(429).json({ error: 'Too many requests. Please slow down and try again shortly.' });
+      return;
+    }
+  }
+
+  if (!isHealthProbe) {
+    const startedAt = Date.now();
+    res.on('finish', () => {
+      const durationMs = Date.now() - startedAt;
+      runtimeMetrics.totalRequests += 1;
+      runtimeMetrics.latencySumMs += durationMs;
+      if (durationMs >= 1000) runtimeMetrics.slowRequestsOver1s += 1;
+      if (res.statusCode >= 500) runtimeMetrics.totalErrors5xx += 1;
+    });
+  }
+
+  next();
+});
+
 // Capture raw payload strictly for signed payment webhook HMAC verification
 app.use(
   express.json({
@@ -172,7 +226,7 @@ app.use('/api', superAppRouter);
 
 // Apple Pay Domain Verification File (serves real configured value only; 404 when unset)
 app.get('/.well-known/apple-developer-merchantid-domain-association', (_req: Request, res: Response) => {
-  const assoc = process.env['APPLE_PAY_DOMAIN_ASSOCIATION']?.trim();
+  const assoc = getCleanEnv('APPLE_PAY_DOMAIN_ASSOCIATION');
   if (!assoc) {
     res.status(404).type('text/plain').send('Apple Pay domain association file is not configured.');
     return;
@@ -183,14 +237,14 @@ app.get('/.well-known/apple-developer-merchantid-domain-association', (_req: Req
 function getPaymentRuntimeFlags(): ProviderRuntimeFlags {
   const ext = getExtensionRuntimeCapabilities();
   return {
-    stripeConfigured: Boolean(process.env['STRIPE_SECRET_KEY']?.trim()),
-    stripeWebhookConfigured: Boolean(process.env['STRIPE_WEBHOOK_SECRET']?.trim()),
-    paypalConfigured: Boolean(process.env['PAYPAL_CLIENT_ID']?.trim() && process.env['PAYPAL_CLIENT_SECRET']?.trim()),
-    razorpayConfigured: Boolean(process.env['RAZORPAY_KEY_ID']?.trim() && process.env['RAZORPAY_KEY_SECRET']?.trim()),
-    easypaisaConfigured: Boolean(process.env['EASYPAISA_STORE_ID']?.trim()),
-    jazzcashConfigured: Boolean(process.env['JAZZCASH_MERCHANT_ID']?.trim()),
-    checkoutComConfigured: Boolean(process.env['CHECKOUT_SECRET_KEY']?.trim()),
-    adyenConfigured: Boolean(process.env['ADYEN_API_KEY']?.trim()),
+    stripeConfigured: isEnvConfigured('STRIPE_SECRET_KEY'),
+    stripeWebhookConfigured: isEnvConfigured('STRIPE_WEBHOOK_SECRET'),
+    paypalConfigured: isEnvConfigured('PAYPAL_CLIENT_ID') && isEnvConfigured('PAYPAL_CLIENT_SECRET'),
+    razorpayConfigured: isEnvConfigured('RAZORPAY_KEY_ID') && isEnvConfigured('RAZORPAY_KEY_SECRET'),
+    easypaisaConfigured: isEnvConfigured('EASYPAISA_STORE_ID'),
+    jazzcashConfigured: isEnvConfigured('JAZZCASH_MERCHANT_ID'),
+    checkoutComConfigured: isEnvConfigured('CHECKOUT_SECRET_KEY'),
+    adyenConfigured: isEnvConfigured('ADYEN_API_KEY'),
     googlePayConfigured: ext.googlePay.configured,
     applePayConfigured: ext.applePay.configured,
     applePayDomainVerified: ext.applePay.domainVerificationConfigured,
@@ -313,53 +367,90 @@ async function calculatePromoDiscount(codeInput: string | undefined, subtotalCen
   };
 }
 
-// Health check — genuinely probes PostgreSQL connectivity without exposing secrets
-app.get('/api/health', async (_req: Request, res: Response) => {
-  const startedAt = Date.now();
-  let dbConnected = false;
-  let dbLatencyMs: number | null = null;
-  try {
-    await db.execute(sql`SELECT 1`);
-    dbConnected = true;
-    dbLatencyMs = Date.now() - startedAt;
-  } catch {
-    dbConnected = false;
-    dbLatencyMs = Date.now() - startedAt;
+function buildDependencyFlags() {
+  const payments = getPaymentProviderDiagnostics();
+  const shipping = getShippingDiagnostics();
+  const email = getEmailDiagnostics();
+  const gemini = getGeminiDiagnostics();
+  return {
+    emailConfigured: isEmailDeliveryConfigured() && email.configured,
+    firebaseAdminConfigured: Boolean(
+      getCleanEnv('FIREBASE_SERVICE_ACCOUNT_KEY') ||
+        getCleanEnv('GOOGLE_APPLICATION_CREDENTIALS') ||
+        getCleanEnv('VITE_FIREBASE_PROJECT_ID'),
+    ),
+    paymentsConfigured: payments.some((p) => p.configured),
+    paymentsConfiguredCount: payments.filter((p) => p.configured).length,
+    paymentsTotalProviders: payments.length,
+    shippingConfigured: shipping.some((s) => s.configured),
+    shippingConfiguredCount: shipping.filter((s) => s.configured).length,
+    geminiConfigured: gemini.configured,
+  };
+}
+
+// Liveness probe: verifies process event loop is alive & not shutting down
+app.get('/api/health/live', (_req: Request, res: Response) => {
+  res.status(isShuttingDown ? 503 : 200).json({
+    status: isShuttingDown ? 'shutting_down' : 'alive',
+    uptimeSeconds: Math.round(process.uptime()),
+  });
+});
+
+// Readiness probe: verifies traffic can be safely served (not shutting down + DB reachable)
+app.get('/api/health/ready', async (_req: Request, res: Response) => {
+  if (isShuttingDown) {
+    res.status(503).json({ status: 'not_ready', reason: 'shutting_down' });
+    return;
   }
+  const dbProbe = await probeDatabase();
+  res.status(dbProbe.connected ? 200 : 503).json({
+    status: dbProbe.connected ? 'ready' : 'not_ready',
+    database: {
+      status: dbProbe.connected ? 'connected' : 'unavailable',
+      latencyMs: dbProbe.latencyMs,
+    },
+  });
+});
 
-  const ext = getExtensionRuntimeCapabilities();
-  const paymentsConfigured = Boolean(
-    process.env['STRIPE_SECRET_KEY']?.trim() ||
-      (process.env['PAYPAL_CLIENT_ID']?.trim() && process.env['PAYPAL_CLIENT_SECRET']?.trim()) ||
-      (process.env['RAZORPAY_KEY_ID']?.trim() && process.env['RAZORPAY_KEY_SECRET']?.trim()) ||
-      process.env['CHECKOUT_SECRET_KEY']?.trim() ||
-      process.env['ADYEN_API_KEY']?.trim() ||
-      ext.googlePay.configured ||
-      ext.applePay.configured,
-  );
-  const firebaseAdminConfigured = Boolean(
-    process.env['FIREBASE_SERVICE_ACCOUNT_KEY']?.trim() ||
-      process.env['GOOGLE_APPLICATION_CREDENTIALS']?.trim() ||
-      process.env['VITE_FIREBASE_PROJECT_ID']?.trim(),
-  );
+// Health check — genuinely probes PostgreSQL connectivity & safe runtime metrics without exposing secrets or PII
+app.get('/api/health', async (_req: Request, res: Response) => {
+  const dbProbe = await probeDatabase();
+  const mem = process.memoryUsage();
+  const avgLatencyMs =
+    runtimeMetrics.totalRequests > 0
+      ? Math.round(runtimeMetrics.latencySumMs / runtimeMetrics.totalRequests)
+      : 0;
+  const errorRatePercent =
+    runtimeMetrics.totalRequests > 0
+      ? Number(((runtimeMetrics.totalErrors5xx / runtimeMetrics.totalRequests) * 100).toFixed(2))
+      : 0;
 
-  const statusCode = dbConnected ? 200 : 503;
-  res.status(statusCode).json({
-    status: dbConnected ? 'ok' : 'degraded',
+  const healthy = !isShuttingDown && dbProbe.connected;
+  res.status(healthy ? 200 : 503).json({
+    status: isShuttingDown ? 'shutting_down' : dbProbe.connected ? 'ok' : 'degraded',
     service: 'vintora-api',
-    environment: process.env['NODE_ENV'] === 'production' ? 'production' : 'development',
+    environment: getCoreEnv().runtimeEnv,
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.round(process.uptime()),
     database: {
-      status: dbConnected ? 'connected' : 'unavailable',
-      latencyMs: dbLatencyMs,
+      status: dbProbe.connected ? 'connected' : 'unavailable',
+      latencyMs: dbProbe.latencyMs,
+      pool: dbProbe.pool,
     },
-    dependencies: {
-      emailConfigured: isEmailDeliveryConfigured(),
-      firebaseAdminConfigured,
-      paymentsConfigured,
-      geminiConfigured: Boolean(process.env['GEMINI_API_KEY']?.trim()),
+    metrics: {
+      totalRequests: runtimeMetrics.totalRequests,
+      totalErrors5xx: runtimeMetrics.totalErrors5xx,
+      errorRatePercent,
+      slowRequestsOver1s: runtimeMetrics.slowRequestsOver1s,
+      avgLatencyMs,
+      unhandledRejections: runtimeMetrics.unhandledRejections,
+      memoryMb: {
+        rss: Math.round(mem.rss / 1_048_576),
+        heapUsed: Math.round(mem.heapUsed / 1_048_576),
+        heapTotal: Math.round(mem.heapTotal / 1_048_576),
+      },
     },
+    dependencies: buildDependencyFlags(),
   });
 });
 
@@ -502,8 +593,8 @@ app.get('/api/payments/providers', (req: Request, res: Response) => {
 // Signed Payment Webhook Endpoint (fails closed when secret is unset; HMAC-SHA256 + 5-min replay protection)
 app.post('/api/payments/webhooks/:provider', async (req: Request, res: Response) => {
   const provider = String(req.params['provider'] ?? '').toLowerCase();
-  const stripeSecret = process.env['STRIPE_WEBHOOK_SECRET']?.trim();
-  const genericSecret = process.env['PAYMENT_WEBHOOK_SECRET']?.trim();
+  const stripeSecret = getCleanEnv('STRIPE_WEBHOOK_SECRET');
+  const genericSecret = getCleanEnv('PAYMENT_WEBHOOK_SECRET');
 
   if (provider === 'stripe') {
     if (!stripeSecret) {
@@ -1103,7 +1194,25 @@ app.post('/api/ai/assistant', optionalAuth, async (req: AuthRequest, res: Respon
     const msg = error instanceof Error ? error.message : 'Shopping assistant is temporarily unavailable.';
     if (msg.includes('GEMINI_API_KEY')) {
       res.status(503).json({
-        error: 'The AI concierge is not configured yet. Check your API key in Settings > Secrets.',
+        error: 'The AI concierge is not configured yet. Set GEMINI_API_KEY on the backend.',
+      });
+      return;
+    }
+    if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
+      res.status(429).json({
+        error: 'The AI concierge is experiencing high request volume. Please wait a moment and try again.',
+      });
+      return;
+    }
+    if (/401|403|API_KEY_INVALID|invalid.*api.?key/i.test(msg)) {
+      res.status(502).json({
+        error: 'The AI concierge rejected the configured server credentials. Verify GEMINI_API_KEY.',
+      });
+      return;
+    }
+    if (/503|UNAVAILABLE|timeout|aborted|high demand/i.test(msg)) {
+      res.status(503).json({
+        error: 'The AI concierge is temporarily busy. Please try again shortly.',
       });
       return;
     }
@@ -1183,6 +1292,19 @@ app.post('/api/ai/seller-assist', requireAuth, async (req: AuthRequest, res: Res
     res.json(parsedJson);
   } catch (error) {
     console.error('Seller AI failed:', error);
+    const msg = error instanceof Error ? error.message : '';
+    if (msg.includes('GEMINI_API_KEY')) {
+      res.status(503).json({ error: 'Seller AI assistant is not configured yet. Set GEMINI_API_KEY on the backend.' });
+      return;
+    }
+    if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
+      res.status(429).json({ error: 'Seller AI rate limit reached. Please retry in a moment.' });
+      return;
+    }
+    if (/503|UNAVAILABLE|timeout|aborted|high demand/i.test(msg)) {
+      res.status(503).json({ error: 'Seller AI service is temporarily busy. Please try again shortly.' });
+      return;
+    }
     res.status(502).json({ error: 'Unable to generate seller suggestions right now.' });
   }
 });
@@ -2686,6 +2808,17 @@ async function assertAdmin(req: AuthRequest, res: Response) {
   return user;
 }
 
+app.get('/api/admin/config/diagnostics', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const admin = await assertAdmin(req, res);
+    if (!admin) return;
+    res.json(getSafeEnvDiagnostics());
+  } catch (error) {
+    console.error('Admin config diagnostics failed:', error);
+    res.status(500).json({ error: 'Could not read configuration diagnostics.' });
+  }
+});
+
 app.get('/api/admin/overview', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const admin = await assertAdmin(req, res);
@@ -2943,7 +3076,34 @@ app.patch('/api/admin/brands/:id', requireAuth, async (req: AuthRequest, res: Re
   }
 });
 
+// Return clean JSON 404 & error responses for unknown or failing /api/* requests
+// so API clients never receive SPA index.html or raw stack traces.
+app.use('/api', (_req: Request, res: Response) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
+  if (!/^\/api(?:\/|\?|$)/.test(req.originalUrl)) {
+    next(err);
+    return;
+  }
+  console.error('Unhandled API error:', err);
+  if (res.headersSent) {
+    next(err);
+    return;
+  }
+  const status =
+    typeof err === 'object' && err !== null && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
+      ? (err as { status: number }).status
+      : 500;
+  const message = status >= 400 && status < 500
+    ? 'Invalid request payload.'
+    : 'Internal server error. Please try again.';
+  res.status(status).json({ error: message });
+});
+
 async function startServer() {
+  logStartupEnvSummary();
+
   try {
     await ensureGlobalMarketsSeeded();
     await ensureSuperAppSeeded();
@@ -2959,35 +3119,11 @@ async function startServer() {
       : NaN;
   const PORT = Number.isFinite(cliPort) && cliPort > 0
     ? cliPort
-    : Number(process.env['PORT'] ?? 3000);
-
-  // Return clean JSON 404 & error responses for unknown or failing /api/* requests
-  // so API clients never receive SPA index.html or raw stack traces.
-  app.use('/api', (_req: Request, res: Response) => {
-    res.status(404).json({ error: 'API endpoint not found.' });
-  });
-  app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-    if (!/^\/api(?:\/|\?|$)/.test(req.originalUrl)) {
-      next(err);
-      return;
-    }
-    console.error('Unhandled API error:', err);
-    if (res.headersSent) {
-      next(err);
-      return;
-    }
-    const status =
-      typeof err === 'object' && err !== null && 'status' in err && typeof (err as { status?: unknown }).status === 'number'
-        ? (err as { status: number }).status
-        : 500;
-    const message = status >= 400 && status < 500
-      ? 'Invalid request payload.'
-      : 'Internal server error. Please try again.';
-    res.status(status).json({ error: message });
-  });
+    : getCoreEnv().port;
 
   const httpServer = http.createServer(app);
-  if (process.env['NODE_ENV'] !== 'production') {
+  if (getCoreEnv().nodeEnv !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const disableHmr = process.env['DISABLE_HMR'] === 'true';
     const vite = await createViteServer({
       server: {
@@ -3010,12 +3146,63 @@ async function startServer() {
     });
   }
 
+  // Align keep-alive & request timeouts with managed HTTPS reverse proxies (Cloud Run, Render, Railway)
+  httpServer.keepAliveTimeout = 65_000;
+  httpServer.headersTimeout = 66_000;
+  httpServer.requestTimeout = 30_000;
+
+  const gracefulShutdown = (signal: string, exitCode = 0) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`[VINTORA] Received ${signal}. Starting graceful shutdown...`);
+
+    const forceTimer = setTimeout(() => {
+      console.error('[VINTORA] Graceful shutdown timed out after 10s; forcing exit.');
+      process.exit(exitCode || 1);
+    }, 10_000);
+    forceTimer.unref();
+
+    httpServer.close(async () => {
+      try {
+        await closePool();
+        console.log('[VINTORA] HTTP server and database pool closed cleanly.');
+      } catch (err) {
+        console.error('[VINTORA] Error while closing database pool:', err);
+      } finally {
+        clearTimeout(forceTimer);
+        process.exit(exitCode);
+      }
+    });
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM', 0));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT', 0));
+  process.on('unhandledRejection', (reason) => {
+    runtimeMetrics.unhandledRejections += 1;
+    console.error('[VINTORA] Unhandled promise rejection:', reason);
+  });
+  process.on('uncaughtException', (err) => {
+    console.error('[VINTORA] Fatal uncaught exception:', err);
+    gracefulShutdown('uncaughtException', 1);
+  });
+
   httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`VINTORA server running on http://0.0.0.0:${PORT}`);
+    console.log(`VINTORA server running on http://0.0.0.0:${PORT} (env=${getCoreEnv().runtimeEnv})`);
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start VINTORA server:', err);
-  process.exit(1);
-});
+// Start persistent HTTP server only outside serverless runtimes (e.g. Vercel Functions)
+const isDirectRun = (() => {
+  if (getCoreEnv().isVercel) return false;
+  if (!process.argv[1]) return false;
+  return path.resolve(process.argv[1]) === path.resolve(__filename);
+})();
+
+if (isDirectRun) {
+  startServer().catch((err) => {
+    console.error('Failed to start VINTORA server:', err);
+    process.exit(1);
+  });
+}
+
+export default app;

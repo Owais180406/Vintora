@@ -1,17 +1,12 @@
 import { defineConfig } from 'drizzle-kit';
-import * as dotenv from 'dotenv';
+import { getDatabaseEnv } from '../lib/env.ts';
 
-dotenv.config();
+const dbEnv = getDatabaseEnv();
 
-const sqlHost = process.env['SQL_HOST'];
-const sqlDbName = process.env['SQL_DB_NAME'];
-const user = process.env['SQL_ADMIN_USER'];
-const password = process.env['SQL_ADMIN_PASSWORD'];
-
-if (!sqlHost) throw new Error('SQL_HOST must be set in environment variables.');
-if (!sqlDbName) throw new Error('SQL_DB_NAME must be set in environment variables.');
-if (!user) throw new Error('SQL_ADMIN_USER must be set in environment variables.');
-if (!password) throw new Error('SQL_ADMIN_PASSWORD must be set in environment variables.');
+if (!dbEnv.host) throw new Error('SQL_HOST must be set (and not a placeholder) in environment variables.');
+if (!dbEnv.dbName) throw new Error('SQL_DB_NAME must be set (and not a placeholder) in environment variables.');
+if (!dbEnv.adminUser) throw new Error('SQL_ADMIN_USER must be set (and not a placeholder) in environment variables.');
+if (!dbEnv.adminPassword) throw new Error('SQL_ADMIN_PASSWORD must be set (and not a placeholder) in environment variables.');
 
 export default defineConfig({
   schema: './src/db/schema.ts',
@@ -19,11 +14,12 @@ export default defineConfig({
   dialect: 'postgresql',
   schemaFilter: ['public'],
   dbCredentials: {
-    host: sqlHost,
-    user,
-    password,
-    database: sqlDbName,
-    ssl: false,
+    host: dbEnv.host,
+    ...(dbEnv.port ? { port: dbEnv.port } : {}),
+    user: dbEnv.adminUser,
+    password: dbEnv.adminPassword,
+    database: dbEnv.dbName,
+    ssl: dbEnv.ssl,
   },
   verbose: true,
 });

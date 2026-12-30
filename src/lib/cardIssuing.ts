@@ -1,3 +1,5 @@
+import { getCleanEnv, isEnvConfigured } from './env.ts';
+
 export type CardEdition = 'standard' | 'premium';
 
 export type CardApplicationStatus =
@@ -96,13 +98,13 @@ export interface CardIssuingCapabilities {
 
 export function getCardIssuingCapabilities(): CardIssuingCapabilities {
   const hasStripeIssuing =
-    Boolean(process.env['STRIPE_ISSUING_SECRET_KEY']?.trim()) ||
-    (Boolean(process.env['STRIPE_SECRET_KEY']?.trim()) &&
-      process.env['STRIPE_ISSUING_ENABLED']?.trim().toLowerCase() === 'true');
+    isEnvConfigured('STRIPE_ISSUING_SECRET_KEY') ||
+    (isEnvConfigured('STRIPE_SECRET_KEY') &&
+      getCleanEnv('STRIPE_ISSUING_ENABLED').toLowerCase() === 'true');
   const hasMarqeta =
-    Boolean(process.env['MARQETA_APP_TOKEN']?.trim()) &&
-    Boolean(process.env['MARQETA_ADMIN_TOKEN']?.trim());
-  const hasLithic = Boolean(process.env['LITHIC_API_KEY']?.trim());
+    isEnvConfigured('MARQETA_APP_TOKEN') &&
+    isEnvConfigured('MARQETA_ADMIN_TOKEN');
+  const hasLithic = isEnvConfigured('LITHIC_API_KEY');
 
   const issuerProvider: CardIssuingCapabilities['issuerProvider'] = hasStripeIssuing
     ? 'stripe_issuing'
@@ -114,11 +116,11 @@ export function getCardIssuingCapabilities(): CardIssuingCapabilities {
   const issuerConfigured = issuerProvider !== 'none';
 
   const kycProviderConfigured = Boolean(
-    process.env['KYC_PROVIDER_API_KEY']?.trim() ||
-      process.env['STRIPE_IDENTITY_ENABLED']?.trim().toLowerCase() === 'true',
+    isEnvConfigured('KYC_PROVIDER_API_KEY') ||
+      getCleanEnv('STRIPE_IDENTITY_ENABLED').toLowerCase() === 'true',
   );
   const kycProviderName = kycProviderConfigured
-    ? process.env['KYC_PROVIDER_NAME']?.trim() || 'Connected KYC Provider'
+    ? getCleanEnv('KYC_PROVIDER_NAME') || 'Connected KYC Provider'
     : 'Not connected';
 
   const missingRequirements: string[] = [];

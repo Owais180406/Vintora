@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import type { Request, Response } from 'express';
+import { getAllowedOriginsSet, getCleanEnv, getEmailDiagnostics } from './env.ts';
 
 export const SESSION_COOKIE_NAME = 'vintora_session';
 export const SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000; // 14 days
@@ -112,21 +113,7 @@ export function clearSessionCookie(req: Request, res: Response): void {
 }
 
 export function getAllowedOrigins(): Set<string> {
-  const raw = process.env['ALLOWED_ORIGINS'] ?? '';
-  const origins = new Set<string>();
-  for (const entry of raw.split(',')) {
-    const trimmed = entry.trim().replace(/\/+$/, '');
-    if (!trimmed || trimmed === '*') continue;
-    try {
-      const parsed = new URL(trimmed);
-      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-        origins.add(parsed.origin.toLowerCase());
-      }
-    } catch {
-      // Ignore malformed origin entries
-    }
-  }
-  return origins;
+  return getAllowedOriginsSet();
 }
 
 // Verify Origin/Host (or strictly allowlisted ALLOWED_ORIGINS) or explicit X-Requested-With header for cookie-authenticated mutations
@@ -190,11 +177,11 @@ export function getClientIp(req: Request): string {
 }
 
 export function isEmailDeliveryConfigured(): boolean {
-  return Boolean(process.env['RESEND_API_KEY'] && process.env['EMAIL_FROM']);
+  return getEmailDiagnostics().configured;
 }
 
 export function resolvePublicAppUrl(req: Request): string {
-  const envUrl = process.env['APP_URL']?.trim();
+  const envUrl = getCleanEnv('APP_URL');
   if (envUrl && /^https?:\/\//i.test(envUrl)) {
     return envUrl.replace(/\/+$/, '');
   }
@@ -211,9 +198,9 @@ export async function sendTransactionalEmail(params: {
   html: string;
   text: string;
 }): Promise<{ sent: boolean; reason?: string }> {
-  const apiKey = process.env['RESEND_API_KEY']?.trim();
-  const from = process.env['EMAIL_FROM']?.trim();
-  if (!apiKey || !from) {
+  const apiKey = getCleanEnv('RESEND_API_KEY');
+  const from = getCleanEnv('EMAIL_FROM');
+  if (!apiKey || !from || !isEmailDeliveryConfigured()) {
     return {
       sent: false,
       reason: 'EMAIL_NOT_CONFIGURED',

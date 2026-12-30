@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
+import { apiFetch } from '../lib/apiClient.ts';
 import {
   CRYPTO_ASSETS,
   CRYPTO_TX_STATUS_META,
@@ -127,7 +128,7 @@ export function CryptoCheckoutPanel({
   const loadDirectory = async () => {
     setLoading(true);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/payments/crypto/directory?country=${encodeURIComponent(countryCode)}&amountUsdCents=${Math.max(0, Math.round(amountUsdCents))}`,
       );
       if (!res.ok) throw new Error('Unable to load cryptocurrency rates.');

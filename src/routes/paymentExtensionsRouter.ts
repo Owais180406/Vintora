@@ -14,6 +14,7 @@ import {
 import { recordAuditLog, upsertUserByUid } from '../db/queries.ts';
 import { requireAuth, type AuthRequest } from '../middleware/auth.ts';
 import { checkRateLimit } from '../lib/authCrypto.ts';
+import { getCleanEnv, isEnvConfigured } from '../lib/env.ts';
 import {
   CRYPTO_ASSETS,
   CRYPTO_TX_STATUS_META,
@@ -97,31 +98,30 @@ async function fetchLiveCryptoSpotRates(): Promise<{
 }
 
 export function getExtensionRuntimeCapabilities() {
-  const stripeConfigured = Boolean(process.env['STRIPE_SECRET_KEY']?.trim());
-  const checkoutConfigured = Boolean(process.env['CHECKOUT_SECRET_KEY']?.trim());
-  const adyenConfigured = Boolean(process.env['ADYEN_API_KEY']?.trim());
+  const stripeConfigured = isEnvConfigured('STRIPE_SECRET_KEY');
+  const checkoutConfigured = isEnvConfigured('CHECKOUT_SECRET_KEY');
+  const adyenConfigured = isEnvConfigured('ADYEN_API_KEY');
   const cardProcessorConfigured = stripeConfigured || checkoutConfigured || adyenConfigured;
 
-  const googlePayMerchantId = process.env['GOOGLE_PAY_MERCHANT_ID']?.trim() ?? '';
-  const googlePayGateway = process.env['GOOGLE_PAY_GATEWAY']?.trim() || (stripeConfigured ? 'stripe' : '');
-  const googlePayGatewayMerchantId = process.env['GOOGLE_PAY_GATEWAY_MERCHANT_ID']?.trim() ?? '';
+  const googlePayMerchantId = getCleanEnv('GOOGLE_PAY_MERCHANT_ID');
+  const googlePayGateway = getCleanEnv('GOOGLE_PAY_GATEWAY') || (stripeConfigured ? 'stripe' : '');
+  const googlePayGatewayMerchantId = getCleanEnv('GOOGLE_PAY_GATEWAY_MERCHANT_ID');
   const googlePayEnvironment =
-    process.env['GOOGLE_PAY_ENVIRONMENT']?.trim().toUpperCase() === 'PRODUCTION'
+    getCleanEnv('GOOGLE_PAY_ENVIRONMENT').toUpperCase() === 'PRODUCTION'
       ? 'PRODUCTION'
       : 'TEST';
 
-  const applePayMerchantId = process.env['APPLE_PAY_MERCHANT_ID']?.trim() ?? '';
-  const applePayCertConfigured = Boolean(
-    process.env['APPLE_PAY_MERCHANT_CERT_PEM']?.trim() &&
-      process.env['APPLE_PAY_MERCHANT_KEY_PEM']?.trim(),
-  );
-  const applePayDomainVerified = Boolean(process.env['APPLE_PAY_DOMAIN_ASSOCIATION']?.trim());
+  const applePayMerchantId = getCleanEnv('APPLE_PAY_MERCHANT_ID');
+  const applePayCertConfigured =
+    isEnvConfigured('APPLE_PAY_MERCHANT_CERT_PEM') &&
+    isEnvConfigured('APPLE_PAY_MERCHANT_KEY_PEM');
+  const applePayDomainVerified = isEnvConfigured('APPLE_PAY_DOMAIN_ASSOCIATION');
 
-  const coinbaseCommerceConfigured = Boolean(process.env['COINBASE_COMMERCE_API_KEY']?.trim());
-  const coinbaseWebhookConfigured = Boolean(process.env['COINBASE_COMMERCE_WEBHOOK_SECRET']?.trim());
-  const nowpaymentsConfigured = Boolean(process.env['NOWPAYMENTS_API_KEY']?.trim());
-  const nowpaymentsIpnConfigured = Boolean(process.env['NOWPAYMENTS_IPN_SECRET']?.trim());
-  const bitpayConfigured = Boolean(process.env['BITPAY_API_TOKEN']?.trim());
+  const coinbaseCommerceConfigured = isEnvConfigured('COINBASE_COMMERCE_API_KEY');
+  const coinbaseWebhookConfigured = isEnvConfigured('COINBASE_COMMERCE_WEBHOOK_SECRET');
+  const nowpaymentsConfigured = isEnvConfigured('NOWPAYMENTS_API_KEY');
+  const nowpaymentsIpnConfigured = isEnvConfigured('NOWPAYMENTS_IPN_SECRET');
+  const bitpayConfigured = isEnvConfigured('BITPAY_API_TOKEN');
   const cryptoProviderConfigured =
     coinbaseCommerceConfigured || nowpaymentsConfigured || bitpayConfigured;
 
@@ -365,7 +365,7 @@ paymentExtensionsRouter.post('/crypto/intents', requireAuth, async (req: AuthReq
 
     if (caps.crypto.coinbaseCommerceConfigured) {
       providerName = 'coinbase_commerce';
-      const cbKey = process.env['COINBASE_COMMERCE_API_KEY']!.trim();
+      const cbKey = getCleanEnv('COINBASE_COMMERCE_API_KEY');
       const cbRes = await fetch('https://api.commerce.coinbase.com/charges', {
         method: 'POST',
         signal: AbortSignal.timeout(10000),
@@ -403,7 +403,7 @@ paymentExtensionsRouter.post('/crypto/intents', requireAuth, async (req: AuthReq
       paymentAddress = addrMap[pair.network.id] ?? addrMap[pair.asset.symbol.toLowerCase()] ?? '';
     } else if (caps.crypto.nowpaymentsConfigured) {
       providerName = 'nowpayments';
-      const npKey = process.env['NOWPAYMENTS_API_KEY']!.trim();
+      const npKey = getCleanEnv('NOWPAYMENTS_API_KEY');
       const npCurrency = mapNowPaymentsCurrency(pair.asset.symbol, pair.network.id);
       if (!npCurrency) {
         res.status(400).json({ error: `Selected asset/network (${pair.asset.symbol} on ${pair.network.label}) is not supported by NOWPayments.` });
@@ -620,7 +620,7 @@ paymentExtensionsRouter.post('/crypto/webhooks/:provider', async (req: Request, 
   const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
 
   if (provider === 'coinbase_commerce') {
-    const secret = process.env['COINBASE_COMMERCE_WEBHOOK_SECRET']?.trim();
+    const secret = getCleanEnv('COINBASE_COMMERCE_WEBHOOK_SECRET');
     if (!secret) {
       res.status(503).json({ error: 'COINBASE_COMMERCE_WEBHOOK_SECRET is not configured on this server.' });
       return;
@@ -671,7 +671,7 @@ paymentExtensionsRouter.post('/crypto/webhooks/:provider', async (req: Request, 
   }
 
   if (provider === 'nowpayments') {
-    const secret = process.env['NOWPAYMENTS_IPN_SECRET']?.trim();
+    const secret = getCleanEnv('NOWPAYMENTS_IPN_SECRET');
     if (!secret) {
       res.status(503).json({ error: 'NOWPAYMENTS_IPN_SECRET is not configured on this server.' });
       return;
@@ -823,10 +823,10 @@ paymentExtensionsRouter.get('/google-pay/config', (req: Request, res: Response) 
   res.json({
     configured: caps.googlePay.configured,
     environment: caps.googlePay.environment,
-    merchantId: process.env['GOOGLE_PAY_MERCHANT_ID']?.trim() || null,
-    merchantName: process.env['GOOGLE_PAY_MERCHANT_NAME']?.trim() || 'VINTORA',
+    merchantId: getCleanEnv('GOOGLE_PAY_MERCHANT_ID') || null,
+    merchantName: getCleanEnv('GOOGLE_PAY_MERCHANT_NAME') || 'VINTORA',
     gateway: caps.googlePay.gateway,
-    gatewayMerchantId: process.env['GOOGLE_PAY_GATEWAY_MERCHANT_ID']?.trim() || null,
+    gatewayMerchantId: getCleanEnv('GOOGLE_PAY_GATEWAY_MERCHANT_ID') || null,
     allowedCardNetworks: ['AMEX', 'DISCOVER', 'INTERAC', 'JCB', 'MASTERCARD', 'VISA'],
     allowedAuthMethods: ['PAN_ONLY', 'CRYPTOGRAM_3DS'],
     countryCode,
@@ -854,8 +854,8 @@ paymentExtensionsRouter.get('/apple-pay/config', (req: Request, res: Response) =
 
   res.json({
     configured: caps.applePay.configured,
-    merchantIdentifier: process.env['APPLE_PAY_MERCHANT_ID']?.trim() || null,
-    displayName: process.env['APPLE_PAY_DISPLAY_NAME']?.trim() || 'VINTORA',
+    merchantIdentifier: getCleanEnv('APPLE_PAY_MERCHANT_ID') || null,
+    displayName: getCleanEnv('APPLE_PAY_DISPLAY_NAME') || 'VINTORA',
     supportedNetworks: ['visa', 'masterCard', 'amex', 'discover'],
     merchantCapabilities: ['supports3DS'],
     countryCode,
@@ -903,9 +903,9 @@ paymentExtensionsRouter.post('/apple-pay/validate-merchant', requireAuth, async 
     return;
   }
 
-  const merchantId = process.env['APPLE_PAY_MERCHANT_ID']?.trim();
-  const certPem = process.env['APPLE_PAY_MERCHANT_CERT_PEM']?.trim();
-  const keyPem = process.env['APPLE_PAY_MERCHANT_KEY_PEM']?.trim();
+  const merchantId = getCleanEnv('APPLE_PAY_MERCHANT_ID');
+  const certPem = getCleanEnv('APPLE_PAY_MERCHANT_CERT_PEM');
+  const keyPem = getCleanEnv('APPLE_PAY_MERCHANT_KEY_PEM');
   if (!merchantId || !certPem || !keyPem) {
     res.status(503).json({
       error: 'Apple Pay merchant identity credentials are not configured on this server.',
@@ -917,7 +917,7 @@ paymentExtensionsRouter.post('/apple-pay/validate-merchant', requireAuth, async 
   try {
     const payload = JSON.stringify({
       merchantIdentifier: merchantId,
-      displayName: process.env['APPLE_PAY_DISPLAY_NAME']?.trim() || 'VINTORA',
+      displayName: getCleanEnv('APPLE_PAY_DISPLAY_NAME') || 'VINTORA',
       initiative: 'web',
       initiativeContext: parsed.data.initiativeContext || req.hostname,
     });
@@ -1016,7 +1016,7 @@ async function handleWalletAuthorization(walletType: 'google_pay' | 'apple_pay',
     }
 
     const tokenFingerprint = crypto.createHash('sha256').update(parsed.data.paymentToken).digest('hex').slice(0, 32);
-    const stripeKey = process.env['STRIPE_SECRET_KEY']?.trim();
+    const stripeKey = getCleanEnv('STRIPE_SECRET_KEY');
 
     if (!stripeKey) {
       await db

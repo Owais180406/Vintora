@@ -446,7 +446,7 @@ export function LocationPickerModal({
     setReverseLoading(true);
     setGeoError(null);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         `/api/location/geocode?address=${encodeURIComponent(trimmed)}&region=${encodeURIComponent(countryCode.toLowerCase())}`,
       );
       const data = await res.json();

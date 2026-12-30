@@ -2,6 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/index.ts';
+import { getCleanEnv } from '../lib/env.ts';
 import { foodRestaurants, freshStores } from '../db/schema.ts';
 import { haversineDistanceKm, isValidCoordinatePair } from '../lib/locationUtils.ts';
 
@@ -67,7 +68,7 @@ function parseGoogleGeocodeResult(result: {
 }
 
 function getMapsApiKey(): string {
-  return (process.env['GOOGLE_MAPS_SERVER_KEY'] || process.env['VITE_GOOGLE_MAPS_API_KEY'] || '').trim();
+  return getCleanEnv('GOOGLE_MAPS_SERVER_KEY') || getCleanEnv('VITE_GOOGLE_MAPS_API_KEY');
 }
 
 // GET /api/location/reverse-geocode?lat=..&lng=..
