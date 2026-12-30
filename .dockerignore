@@ -8,3 +8,4 @@ dist
 .aistudio
 .gmp_cache
 firebase-debug.log
+public/downloads
