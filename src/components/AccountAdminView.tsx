@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   LogOut,
   Package,
@@ -728,13 +729,20 @@ export function AccountAdminView({
                     key={t.id}
                     type="button"
                     onClick={() => setAdminTab(t.id)}
-                    className={`px-3 py-1.5 text-xs font-semibold rounded-[3px] ${
+                    className={`relative px-3 py-1.5 text-xs font-semibold rounded-[3px] transition-colors ${
                       adminTab === t.id
-                        ? 'bg-[#16120F] text-[#DFC08A] dark:bg-[#C9A46B] dark:text-[#16120F]'
-                        : 'text-[#706256] dark:text-[#CBBFAE]'
+                        ? 'text-[#DFC08A] dark:text-[#16120F]'
+                        : 'text-[#706256] dark:text-[#CBBFAE] hover:text-[#16120F] dark:hover:text-[#F7F3EC]'
                     }`}
                   >
-                    {t.label}
+                    {adminTab === t.id && (
+                      <motion.span
+                        layoutId="adminTabActiveBg"
+                        transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                        className="absolute inset-0 rounded-[3px] bg-[#16120F] dark:bg-[#C9A46B]"
+                      />
+                    )}
+                    <span className="relative z-10">{t.label}</span>
                   </button>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { EditorialImage } from './EditorialImage.tsx';
 import { VintoraWordmark, renderVintoraText } from './VintoraLogo.tsx';
+import { VINTORA_EASE } from './MotionPrimitives.tsx';
 import { formatMoney } from '../lib/currency.ts';
 import type { CurrencyCode, ProductSummary } from '../types.ts';
 
@@ -324,20 +326,31 @@ export function ShowroomView({
               }}
             >
               <div className="relative w-full h-full overflow-hidden rounded-[4px] shadow-[0_18px_50px_rgba(0,0,0,0.28)]">
-                <div
-                  className="w-full h-full transition-transform duration-200 ease-out"
-                  style={{
-                    transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                    transform: zoomActive ? 'scale(1.9)' : 'scale(1)',
-                  }}
-                >
-                  <EditorialImage
-                    src={active.imageUrl}
-                    alt={active.title}
-                    priority
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={active.id}
+                    initial={{ opacity: 0, scale: 0.985 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.015 }}
+                    transition={{ duration: 0.34, ease: VINTORA_EASE }}
+                    className="w-full h-full"
+                  >
+                    <div
+                      className="w-full h-full transition-transform duration-200 ease-out"
+                      style={{
+                        transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                        transform: zoomActive ? 'scale(1.9)' : 'scale(1)',
+                      }}
+                    >
+                      <EditorialImage
+                        src={active.imageUrl}
+                        alt={active.title}
+                        priority
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
               <div
