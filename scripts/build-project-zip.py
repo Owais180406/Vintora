@@ -5,7 +5,7 @@ Builds a clean, secret-free, proxy-safe downloadable archive of VINTORA:
 
 - Preserves ALL original files on disk (never modifies src/assets/images/*).
 - Excludes node_modules, dist, .git, .aistudio, .gmp_cache, logs, certs,
-  real .env files (keeps .env.example), public/downloads, and chat screenshots
+  real .env files (keeps .env.example and .env.template), public/downloads, and chat screenshots
   under public/assets/aistudio.
 - Optimizes temporary copies of oversized JPEGs (>250 KB) via ImageMagick
   (strip metadata + quality 82 progressive) so the archive stays well below
@@ -44,6 +44,7 @@ REQUIRED_FILES = [
     'VINTORA/package.json',
     'VINTORA/bun.lock',
     'VINTORA/.env.example',
+    'VINTORA/.env.template',
     'VINTORA/.gitignore',
     'VINTORA/server.ts',
     'VINTORA/api/index.ts',
@@ -120,7 +121,7 @@ def build_zip() -> None:
                 for fname in sorted(filenames):
                     if fname == '.DS_Store':
                         continue
-                    if fname.startswith('.env') and fname != '.env.example':
+                    if fname.startswith('.env') and fname not in {'.env.example', '.env.template'}:
                         continue
                     if pathlib.Path(fname).suffix.lower() in EXCLUDE_EXTS:
                         continue
@@ -153,7 +154,7 @@ def build_zip() -> None:
                 or '/.gmp_cache/' in n
                 or '/public/downloads/' in n
                 or '/public/assets/aistudio/' in n
-                or (os.path.basename(n).startswith('.env') and os.path.basename(n) != '.env.example')
+                or (os.path.basename(n).startswith('.env') and os.path.basename(n) not in {'.env.example', '.env.template'})
                 or n.lower().endswith(('.pem', '.key', '.log', '.p12', '.pfx'))
             )
         ]
