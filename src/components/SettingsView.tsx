@@ -734,7 +734,7 @@ export function SettingsView({
                         type="button"
                         disabled={saving}
                         onClick={handlePasswordReset}
-                        className="vintora-btn-secondary dark:border-[#5C4A3B] dark:text-[#E7DCCA] dark:hover:bg-[#2B211B]"
+                        className="vintora-btn-secondary"
                       >
                         <Mail className="w-3.5 h-3.5" />
                         Send Password Reset Link
@@ -745,7 +745,7 @@ export function SettingsView({
                           clearFeedback();
                           setShowChangePw((v) => !v);
                         }}
-                        className="vintora-btn-secondary dark:border-[#5C4A3B] dark:text-[#E7DCCA] dark:hover:bg-[#2B211B]"
+                        className="vintora-btn-secondary"
                       >
                         <Lock className="w-3.5 h-3.5" />
                         {showChangePw ? 'Cancel Password Change' : 'Change Password'}
@@ -755,7 +755,7 @@ export function SettingsView({
                           type="button"
                           disabled={saving}
                           onClick={handleResendVerification}
-                          className="vintora-btn-secondary dark:border-[#5C4A3B] dark:text-[#DFC08A] dark:hover:bg-[#2B211B]"
+                          className="vintora-btn-secondary"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
                           Resend Verification Email
@@ -928,10 +928,10 @@ export function SettingsView({
                         key={unit}
                         type="button"
                         onClick={() => setMeasurementUnit(unit)}
-                        className={`px-4 py-2 text-xs font-medium capitalize ${
+                        className={`px-4 py-2 text-xs font-medium capitalize transition-colors ${
                           measurementUnit === unit
-                            ? 'bg-[#16120F] text-[#DFC08A]'
-                            : 'bg-[#FCFBF8] dark:bg-[#14110E] text-[#4E433A] dark:text-[#CBBFAE]'
+                            ? 'bg-[#16120F] text-[#DFC08A] dark:bg-[#C9A46B] dark:text-[#16120F]'
+                            : 'bg-[#FCFBF8] dark:bg-[#14110E] text-[#4E433A] dark:text-[#CBBFAE] hover:text-[#16120F] dark:hover:text-[#F7F3EC]'
                         }`}
                       >
                         {unit === 'metric' ? 'Metric (cm / kg)' : 'Imperial (in / lb)'}
@@ -1000,8 +1000,8 @@ export function SettingsView({
                           onClick={() => toggleCategory(cat.slug)}
                           className={`px-3.5 py-2 text-xs font-medium rounded-[4px] border transition-colors ${
                             active
-                              ? 'bg-[#16120F] text-[#DFC08A] border-[#16120F]'
-                              : 'bg-[#FCFBF8] dark:bg-[#14110E] text-[#4E433A] dark:text-[#CBBFAE] border-[#DCD2C2] dark:border-[#3D3027]'
+                              ? 'bg-[#16120F] text-[#DFC08A] border-[#16120F] dark:bg-[#C9A46B] dark:text-[#16120F] dark:border-[#C9A46B]'
+                              : 'bg-[#FCFBF8] dark:bg-[#14110E] text-[#4E433A] dark:text-[#CBBFAE] border-[#DCD2C2] dark:border-[#3D3027] hover:border-[#76532A] dark:hover:border-[#C9A46B]'
                           }`}
                         >
                           {cat.name}
@@ -1202,7 +1202,7 @@ export function SettingsView({
                     )}
 
                     {loadingAddresses ? (
-                      <p className="text-xs text-[#706256]">Loading saved addresses...</p>
+                      <p className="text-xs text-[#5F5247] dark:text-[#B5A796]">Loading saved addresses...</p>
                     ) : addresses.length === 0 ? (
                       <p className="text-sm text-[#706256] dark:text-[#A89A8A] py-4">
                         No addresses saved yet. Add one above for faster checkout.
@@ -1230,7 +1230,7 @@ export function SettingsView({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAddress(addr.id)}
-                                  className="text-[#706256] hover:text-[#8E2D24] p-1"
+                                  className="text-[#5F5247] dark:text-[#B5A796] hover:text-[#8E2D24] dark:hover:text-[#F09A91] p-1 transition-colors"
                                   aria-label="Delete address"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1493,7 +1493,7 @@ export function SettingsView({
             {tab === 'privacy' && (
               <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] p-6 sm:p-8 space-y-7">
                 <div>
-                  <p className="vintora-kicker-gold">Privacy-by-Design</p>
+                  <p className="vintora-kicker dark:text-[#DFC08A]">Privacy-by-Design</p>
                   <h2 className="font-display text-2xl text-[#16120F] dark:text-[#F7F3EC]">
                     Privacy &amp; Security Center
                   </h2>
@@ -1633,7 +1633,7 @@ export function SettingsView({
                           type="button"
                           disabled={saving}
                           onClick={handleRevokeAllSessions}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#8E2D24]/40 text-[#8E2D24] dark:text-[#F09A91] text-xs hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917]"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#8E2D24]/45 dark:border-[#F09A91]/50 text-[#8E2D24] dark:text-[#F09A91] text-xs hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] dark:hover:text-[#F7D7D3] transition-colors"
                         >
                           <LogOut className="w-3.5 h-3.5" />
                           Sign Out All Devices
@@ -1671,7 +1671,7 @@ export function SettingsView({
                             <button
                               type="button"
                               onClick={() => handleRevokeSession(sess.id)}
-                              className="px-2.5 py-1 rounded-[3px] border border-[#DCD2C2] dark:border-[#3D3027] text-[#4E433A] dark:text-[#D6CBB9] hover:border-[#8E2D24] hover:text-[#8E2D24] text-[11px]"
+                              className="px-2.5 py-1 rounded-[3px] border border-[#DCD2C2] dark:border-[#4A3B30] text-[#4E433A] dark:text-[#D6CBB9] hover:border-[#8E2D24] hover:text-[#8E2D24] dark:hover:border-[#F09A91] dark:hover:text-[#F09A91] dark:hover:bg-[#2E1917] text-[11px] transition-colors"
                             >
                               Revoke
                             </button>
@@ -1729,7 +1729,7 @@ export function SettingsView({
                         type="button"
                         disabled={exportingData}
                         onClick={handleExportData}
-                        className="vintora-btn-secondary py-2 px-4 text-xs dark:border-[#5C4A3B] dark:text-[#DFC08A]"
+                        className="vintora-btn-secondary py-2 px-4 text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         {exportingData ? 'Preparing Export...' : 'Download My Data (JSON)'}
@@ -1737,7 +1737,7 @@ export function SettingsView({
                       <button
                         type="button"
                         onClick={() => setTab('addresses')}
-                        className="vintora-btn-secondary py-2 px-4 text-xs dark:border-[#5C4A3B] dark:text-[#D6CBB9]"
+                        className="vintora-btn-secondary py-2 px-4 text-xs"
                       >
                         Manage Saved Addresses
                       </button>
@@ -1759,7 +1759,7 @@ export function SettingsView({
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteOpen(true)}
-                          className="px-4 py-2 text-xs font-medium rounded-[4px] border border-[#8E2D24]/50 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917]"
+                          className="px-4 py-2 text-xs font-medium rounded-[4px] border border-[#8E2D24]/50 dark:border-[#F09A91]/50 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] dark:hover:text-[#F7D7D3] transition-colors"
                         >
                           Request Account Deletion
                         </button>

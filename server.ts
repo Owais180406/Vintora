@@ -1,10 +1,11 @@
 import './src/lib/env.ts';
 import crypto from 'crypto';
+import fs from 'fs';
 import http from 'http';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { closePool, db, probeDatabase } from './src/db/index.ts';
 import {
@@ -28,6 +29,7 @@ import {
   promoCodes,
   reviews,
   savedForLater,
+  sellerCodCoverage,
   sellers,
   shoppableVideos,
   supportTickets,
@@ -94,6 +96,16 @@ import {
   getCountryConfig,
   getPaymentRecommendation,
 } from './src/lib/commerceConfig.ts';
+import {
+  SHIPPING_PROVIDER_IDS,
+  evaluateCartCodEligibility,
+  evaluateSellerShipmentCod,
+  getShippingProviderList,
+  normalizeCountryCode,
+  parsePostalPrefixesJson,
+  validatePostalPatterns,
+  type CartCodEligibilityResult,
+} from './src/lib/codEligibility.ts';
 import { CURRENCY_META } from './src/lib/currency.ts';
 import type { CurrencyCode } from './src/types.ts';
 
@@ -2259,7 +2271,7 @@ app.post('/api/orders', requireAuth, async (req: AuthRequest, res: Response) => 
       }
     }
 
-    // Strict country eligibility validation for COD
+    // Country-level COD eligibility check (detailed seller-location check runs inside transaction below)
     if (parsed.data.paymentMethod === 'cod' && !countryCfg.codAvailable) {
       res.status(400).json({
         error: `Cash on Delivery is not supported for deliveries to ${countryCfg.name}. Please choose an eligible advance payment method.`,
@@ -2297,6 +2309,56 @@ app.post('/api/orders', requireAuth, async (req: AuthRequest, res: Response) => 
     }
 
     const createdOrder = await db.transaction(async (tx) => {
+      // Group bag items by seller and evaluate seller-location-based COD eligibility atomically
+      const sellerItemsMap = new Map<number, string[]>();
+      for (const item of bag) {
+        const list = sellerItemsMap.get(item.sellerId) ?? [];
+        list.push(item.title);
+        sellerItemsMap.set(item.sellerId, list);
+      }
+      const sellerIds = Array.from(sellerItemsMap.keys());
+      const sellerRows =
+        sellerIds.length > 0
+          ? await tx.select().from(sellers).where(inArray(sellers.id, sellerIds))
+          : [];
+      const coverageRowsAll =
+        sellerIds.length > 0
+          ? await tx
+              .select()
+              .from(sellerCodCoverage)
+              .where(inArray(sellerCodCoverage.sellerId, sellerIds))
+          : [];
+
+      const coverageBySeller = new Map<number, (typeof coverageRowsAll)>();
+      for (const row of coverageRowsAll) {
+        const list = coverageBySeller.get(row.sellerId) ?? [];
+        list.push(row);
+        coverageBySeller.set(row.sellerId, list);
+      }
+
+      const codEvaluation: CartCodEligibilityResult = evaluateCartCodEligibility({
+        shipmentsInput: sellerRows.map((s) => ({
+          seller: s,
+          coverageRows: coverageBySeller.get(s.id) ?? [],
+          itemTitles: sellerItemsMap.get(s.id) ?? [],
+        })),
+        destination: {
+          countryCode: countryCfg.code,
+          regionState: parsed.data.shippingRegion ?? '',
+          city: parsed.data.shippingCity,
+          postalCode: parsed.data.postalCode,
+        },
+        marketCodAvailable: countryCfg.codAvailable,
+        requestedShippingMethod: parsed.data.shippingMethod,
+        isKeyConfigured: isEnvConfigured,
+      });
+
+      if (parsed.data.paymentMethod === 'cod' && !codEvaluation.allEligible) {
+        const err = new Error('COD_INELIGIBLE') as Error & { codEligibility?: CartCodEligibilityResult };
+        err.codEligibility = codEvaluation;
+        throw err;
+      }
+
       let subtotalCents = 0;
       const verifiedUnitPrices = new Map<number, number>();
       for (const item of bag) {
@@ -2385,6 +2447,7 @@ app.post('/api/orders', requireAuth, async (req: AuthRequest, res: Response) => 
           shippingCountry: countryCfg.name,
           shippingCountryCode: countryCfg.code,
           postalCode: parsed.data.postalCode,
+          codEligibilitySnapshotJson: JSON.stringify(codEvaluation),
         })
         .returning();
 
@@ -2442,6 +2505,16 @@ app.post('/api/orders', requireAuth, async (req: AuthRequest, res: Response) => 
     const createdView = userOrders.find((o) => o.id === createdOrder.id) ?? null;
     res.status(201).json({ order: createdView });
   } catch (error) {
+    if (error instanceof Error && error.message === 'COD_INELIGIBLE') {
+      const codEligibility = (error as Error & { codEligibility?: CartCodEligibilityResult }).codEligibility;
+      res.status(400).json({
+        error:
+          codEligibility?.summaryMessage ||
+          'Cash on Delivery is unavailable for one or more shipments at the selected address.',
+        codEligibility,
+      });
+      return;
+    }
     if (error instanceof Error && error.message.startsWith('INSUFFICIENT_STOCK:')) {
       const title = error.message.replace('INSUFFICIENT_STOCK:', '');
       res.status(409).json({ error: `Not enough stock left for ${title}.` });
@@ -2449,6 +2522,91 @@ app.post('/api/orders', requireAuth, async (req: AuthRequest, res: Response) => 
     }
     console.error('Order creation failed:', error);
     res.status(500).json({ error: 'Unable to place order right now.' });
+  }
+});
+
+const codEligibilityRequestSchema = z.object({
+  countryCode: z.string().trim().min(2).max(4),
+  regionState: z.string().trim().max(80).optional().default(''),
+  city: z.string().trim().max(100).optional().default(''),
+  postalCode: z.string().trim().max(30).optional().default(''),
+  shippingMethod: z.enum(['standard', 'express']).optional().default('standard'),
+  productIds: z.array(z.number().int().positive()).max(50).optional(),
+});
+
+app.post('/api/checkout/cod-eligibility', optionalAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = codEligibilityRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid COD eligibility request payload.' });
+    return;
+  }
+
+  try {
+    const countryCfg = getCountryConfig(parsed.data.countryCode);
+    const sellerItemsMap = new Map<number, string[]>();
+
+    if (parsed.data.productIds && parsed.data.productIds.length > 0) {
+      const uniqueIds = Array.from(new Set(parsed.data.productIds));
+      const prodRows = await db
+        .select({ id: products.id, title: products.title, sellerId: products.sellerId })
+        .from(products)
+        .where(and(inArray(products.id, uniqueIds), eq(products.status, 'active')));
+      for (const p of prodRows) {
+        const list = sellerItemsMap.get(p.sellerId) ?? [];
+        list.push(p.title);
+        sellerItemsMap.set(p.sellerId, list);
+      }
+    } else if (req.user?.uid) {
+      const user = await upsertUserByUid(req.user.uid, req.user.email ?? '');
+      const bag = await listCartForUser(user.id);
+      for (const item of bag) {
+        const list = sellerItemsMap.get(item.sellerId) ?? [];
+        list.push(item.title);
+        sellerItemsMap.set(item.sellerId, list);
+      }
+    }
+
+    const sellerIds = Array.from(sellerItemsMap.keys());
+    const sellerRows =
+      sellerIds.length > 0
+        ? await db.select().from(sellers).where(inArray(sellers.id, sellerIds))
+        : [];
+    const coverageRowsAll =
+      sellerIds.length > 0
+        ? await db
+            .select()
+            .from(sellerCodCoverage)
+            .where(inArray(sellerCodCoverage.sellerId, sellerIds))
+        : [];
+
+    const coverageBySeller = new Map<number, typeof coverageRowsAll>();
+    for (const row of coverageRowsAll) {
+      const list = coverageBySeller.get(row.sellerId) ?? [];
+      list.push(row);
+      coverageBySeller.set(row.sellerId, list);
+    }
+
+    const result = evaluateCartCodEligibility({
+      shipmentsInput: sellerRows.map((s) => ({
+        seller: s,
+        coverageRows: coverageBySeller.get(s.id) ?? [],
+        itemTitles: sellerItemsMap.get(s.id) ?? [],
+      })),
+      destination: {
+        countryCode: countryCfg.code,
+        regionState: parsed.data.regionState,
+        city: parsed.data.city,
+        postalCode: parsed.data.postalCode,
+      },
+      marketCodAvailable: countryCfg.codAvailable,
+      requestedShippingMethod: parsed.data.shippingMethod,
+      isKeyConfigured: isEnvConfigured,
+    });
+
+    res.json(result);
+  } catch (error) {
+    console.error('COD eligibility evaluation failed:', error);
+    res.status(500).json({ error: 'Unable to evaluate Cash on Delivery eligibility.' });
   }
 });
 
@@ -2669,6 +2827,373 @@ app.get('/api/seller/dashboard', requireAuth, async (req: AuthRequest, res: Resp
   } catch (error) {
     console.error('Seller dashboard failed:', error);
     res.status(500).json({ error: 'Unable to load seller dashboard.' });
+  }
+});
+
+const sellerCodSettingsSchema = z.object({
+  countryCode: z.string().trim().min(2).max(4),
+  country: z.string().trim().min(2).max(80).optional(),
+  regionState: z.string().trim().max(80).optional().default(''),
+  city: z.string().trim().min(2).max(100),
+  postalCode: z.string().trim().max(30).optional().default(''),
+  codEnabled: z.boolean(),
+  codCrossBorderEnabled: z.boolean(),
+  codShippingProvider: z.enum(SHIPPING_PROVIDER_IDS as [string, ...string[]]),
+});
+
+const sellerCodCoverageCreateSchema = z.object({
+  countryCode: z.string().trim().min(2).max(4),
+  regionState: z.string().trim().max(80).optional().default(''),
+  city: z.string().trim().max(100).optional().default(''),
+  postalPrefixes: z.array(z.string().trim().max(24)).max(100).optional().default([]),
+  shippingProvider: z.enum(SHIPPING_PROVIDER_IDS as [string, ...string[]]).default('local_courier'),
+  isActive: z.boolean().optional().default(true),
+  notes: z.string().trim().max(240).optional().default(''),
+});
+
+const sellerCodCoveragePatchSchema = z.object({
+  countryCode: z.string().trim().min(2).max(4).optional(),
+  regionState: z.string().trim().max(80).optional(),
+  city: z.string().trim().max(100).optional(),
+  postalPrefixes: z.array(z.string().trim().max(24)).max(100).optional(),
+  shippingProvider: z.enum(SHIPPING_PROVIDER_IDS as [string, ...string[]]).optional(),
+  isActive: z.boolean().optional(),
+  notes: z.string().trim().max(240).optional(),
+});
+
+const sellerCodTestSchema = z.object({
+  countryCode: z.string().trim().min(2).max(4),
+  regionState: z.string().trim().max(80).optional().default(''),
+  city: z.string().trim().max(100).optional().default(''),
+  postalCode: z.string().trim().max(30).optional().default(''),
+  shippingMethod: z.enum(['standard', 'express']).optional().default('standard'),
+});
+
+function formatCoverageRowForApi(row: typeof sellerCodCoverage.$inferSelect) {
+  return {
+    id: row.id,
+    sellerId: row.sellerId,
+    countryCode: row.countryCode,
+    regionState: row.regionState,
+    city: row.city,
+    postalPrefixes: parsePostalPrefixesJson(row.postalPrefixesJson),
+    postalPrefixesJson: row.postalPrefixesJson,
+    shippingProvider: row.shippingProvider,
+    isActive: row.isActive,
+    notes: row.notes,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+app.get('/api/seller/cod-settings', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Register as a seller before managing COD settings.' });
+      return;
+    }
+
+    const coverage = await db
+      .select()
+      .from(sellerCodCoverage)
+      .where(eq(sellerCodCoverage.sellerId, seller.id))
+      .orderBy(desc(sellerCodCoverage.createdAt));
+
+    res.json({
+      seller: {
+        id: seller.id,
+        storeName: seller.storeName,
+        country: seller.country,
+        countryCode: seller.countryCode,
+        regionState: seller.regionState,
+        city: seller.city,
+        postalCode: seller.postalCode,
+        codEnabled: seller.codEnabled,
+        codCrossBorderEnabled: seller.codCrossBorderEnabled,
+        codShippingProvider: seller.codShippingProvider,
+      },
+      coverage: coverage.map(formatCoverageRowForApi),
+      shippingProviders: getShippingProviderList(isEnvConfigured),
+    });
+  } catch (error) {
+    console.error('Get seller COD settings failed:', error);
+    res.status(500).json({ error: 'Unable to load COD settings.' });
+  }
+});
+
+app.put('/api/seller/cod-settings', requireAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = sellerCodSettingsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please provide valid origin and COD settings.' });
+    return;
+  }
+
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Seller profile required.' });
+      return;
+    }
+
+    const normalizedCode = normalizeCountryCode(parsed.data.countryCode);
+    const countryCfg = getCountryConfig(normalizedCode);
+
+    const [updated] = await db
+      .update(sellers)
+      .set({
+        countryCode: countryCfg.code,
+        country: parsed.data.country?.trim() || countryCfg.name,
+        regionState: parsed.data.regionState,
+        city: parsed.data.city,
+        postalCode: parsed.data.postalCode,
+        codEnabled: parsed.data.codEnabled,
+        codCrossBorderEnabled: parsed.data.codCrossBorderEnabled,
+        codShippingProvider: parsed.data.codShippingProvider,
+      })
+      .where(and(eq(sellers.id, seller.id), eq(sellers.userId, user.id)))
+      .returning();
+
+    await recordAuditLog(
+      user.id,
+      'seller.cod_settings_updated',
+      'seller',
+      String(seller.id),
+      `origin=${countryCfg.code}/${parsed.data.city}, cod=${parsed.data.codEnabled}, crossBorder=${parsed.data.codCrossBorderEnabled}, provider=${parsed.data.codShippingProvider}`,
+    );
+
+    res.json({
+      seller: {
+        id: updated.id,
+        storeName: updated.storeName,
+        country: updated.country,
+        countryCode: updated.countryCode,
+        regionState: updated.regionState,
+        city: updated.city,
+        postalCode: updated.postalCode,
+        codEnabled: updated.codEnabled,
+        codCrossBorderEnabled: updated.codCrossBorderEnabled,
+        codShippingProvider: updated.codShippingProvider,
+      },
+    });
+  } catch (error) {
+    console.error('Update seller COD settings failed:', error);
+    res.status(500).json({ error: 'Unable to update COD settings.' });
+  }
+});
+
+app.post('/api/seller/cod-coverage', requireAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = sellerCodCoverageCreateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Please complete valid COD coverage area details.' });
+    return;
+  }
+
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Seller profile required.' });
+      return;
+    }
+
+    const postalCheck = validatePostalPatterns(parsed.data.postalPrefixes);
+    if (!postalCheck.valid) {
+      res.status(400).json({
+        error: `Invalid postal pattern(s): ${postalCheck.invalidEntries.join(', ')}. Use exact codes (75500), wildcard prefixes (75*), or numeric ranges (74000-75999).`,
+      });
+      return;
+    }
+
+    if (!parsed.data.city.trim() && postalCheck.normalized.length === 0) {
+      res.status(400).json({
+        error: 'Specify a city or at least one postal code/prefix/range. Whole-country blanket COD rules are not permitted.',
+      });
+      return;
+    }
+
+    const normalizedCode = normalizeCountryCode(parsed.data.countryCode);
+    const [created] = await db
+      .insert(sellerCodCoverage)
+      .values({
+        sellerId: seller.id,
+        countryCode: normalizedCode,
+        regionState: parsed.data.regionState,
+        city: parsed.data.city,
+        postalPrefixesJson: JSON.stringify(postalCheck.normalized),
+        shippingProvider: parsed.data.shippingProvider,
+        isActive: parsed.data.isActive,
+        notes: parsed.data.notes,
+      })
+      .returning();
+
+    await recordAuditLog(
+      user.id,
+      'seller.cod_coverage_created',
+      'seller_cod_coverage',
+      String(created.id),
+      `${normalizedCode}/${parsed.data.city || '*'} via ${parsed.data.shippingProvider}`,
+    );
+
+    res.status(201).json({ coverage: formatCoverageRowForApi(created) });
+  } catch (error) {
+    console.error('Create seller COD coverage failed:', error);
+    res.status(500).json({ error: 'Unable to add COD coverage area.' });
+  }
+});
+
+app.patch('/api/seller/cod-coverage/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  const id = Number(req.params['id']);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'Invalid coverage rule ID.' });
+    return;
+  }
+  const parsed = sellerCodCoveragePatchSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid coverage update fields.' });
+    return;
+  }
+
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Seller profile required.' });
+      return;
+    }
+
+    const [existing] = await db
+      .select()
+      .from(sellerCodCoverage)
+      .where(and(eq(sellerCodCoverage.id, id), eq(sellerCodCoverage.sellerId, seller.id)))
+      .limit(1);
+    if (!existing) {
+      res.status(404).json({ error: 'COD coverage rule not found for your storefront.' });
+      return;
+    }
+
+    const updates: Partial<typeof sellerCodCoverage.$inferInsert> = {};
+    if (parsed.data.countryCode !== undefined) {
+      updates.countryCode = normalizeCountryCode(parsed.data.countryCode);
+    }
+    if (parsed.data.regionState !== undefined) updates.regionState = parsed.data.regionState;
+    if (parsed.data.city !== undefined) updates.city = parsed.data.city;
+    if (parsed.data.shippingProvider !== undefined) {
+      updates.shippingProvider = parsed.data.shippingProvider;
+    }
+    if (parsed.data.isActive !== undefined) updates.isActive = parsed.data.isActive;
+    if (parsed.data.notes !== undefined) updates.notes = parsed.data.notes;
+    if (parsed.data.postalPrefixes !== undefined) {
+      const postalCheck = validatePostalPatterns(parsed.data.postalPrefixes);
+      if (!postalCheck.valid) {
+        res.status(400).json({
+          error: `Invalid postal pattern(s): ${postalCheck.invalidEntries.join(', ')}.`,
+        });
+        return;
+      }
+      updates.postalPrefixesJson = JSON.stringify(postalCheck.normalized);
+    }
+
+    const nextCity = updates.city ?? existing.city;
+    const nextPostalJson = updates.postalPrefixesJson ?? existing.postalPrefixesJson;
+    if (!nextCity.trim() && parsePostalPrefixesJson(nextPostalJson).length === 0) {
+      res.status(400).json({
+        error: 'Specify a city or at least one postal code/prefix/range.',
+      });
+      return;
+    }
+
+    const [updated] = await db
+      .update(sellerCodCoverage)
+      .set(updates)
+      .where(and(eq(sellerCodCoverage.id, id), eq(sellerCodCoverage.sellerId, seller.id)))
+      .returning();
+
+    res.json({ coverage: formatCoverageRowForApi(updated) });
+  } catch (error) {
+    console.error('Update seller COD coverage failed:', error);
+    res.status(500).json({ error: 'Unable to update COD coverage rule.' });
+  }
+});
+
+app.delete('/api/seller/cod-coverage/:id', requireAuth, async (req: AuthRequest, res: Response) => {
+  const id = Number(req.params['id']);
+  if (!Number.isInteger(id) || id <= 0) {
+    res.status(400).json({ error: 'Invalid coverage rule ID.' });
+    return;
+  }
+
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Seller profile required.' });
+      return;
+    }
+
+    const [deleted] = await db
+      .delete(sellerCodCoverage)
+      .where(and(eq(sellerCodCoverage.id, id), eq(sellerCodCoverage.sellerId, seller.id)))
+      .returning({ id: sellerCodCoverage.id });
+
+    if (!deleted) {
+      res.status(404).json({ error: 'COD coverage rule not found for your storefront.' });
+      return;
+    }
+
+    await recordAuditLog(
+      user.id,
+      'seller.cod_coverage_deleted',
+      'seller_cod_coverage',
+      String(deleted.id),
+      `sellerId=${seller.id}`,
+    );
+
+    res.json({ deletedId: deleted.id });
+  } catch (error) {
+    console.error('Delete seller COD coverage failed:', error);
+    res.status(500).json({ error: 'Unable to delete COD coverage rule.' });
+  }
+});
+
+app.post('/api/seller/cod-test', requireAuth, async (req: AuthRequest, res: Response) => {
+  const parsed = sellerCodTestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid test address fields.' });
+    return;
+  }
+  try {
+    const user = await upsertUserByUid(req.user!.uid, req.user!.email ?? '');
+    const [seller] = await db.select().from(sellers).where(eq(sellers.userId, user.id)).limit(1);
+    if (!seller) {
+      res.status(403).json({ error: 'Seller profile required.' });
+      return;
+    }
+    const coverageRows = await db
+      .select()
+      .from(sellerCodCoverage)
+      .where(eq(sellerCodCoverage.sellerId, seller.id));
+    const countryCfg = getCountryConfig(parsed.data.countryCode);
+
+    const result = evaluateSellerShipmentCod({
+      seller,
+      coverageRows,
+      destination: {
+        countryCode: countryCfg.code,
+        regionState: parsed.data.regionState,
+        city: parsed.data.city,
+        postalCode: parsed.data.postalCode,
+      },
+      marketCodAvailable: countryCfg.codAvailable,
+      requestedShippingMethod: parsed.data.shippingMethod,
+      isKeyConfigured: isEnvConfigured,
+    });
+
+    res.json({ result });
+  } catch (error) {
+    console.error('Seller COD test failed:', error);
+    res.status(500).json({ error: 'Unable to evaluate test address.' });
   }
 });
 
@@ -3075,6 +3600,74 @@ app.patch('/api/admin/brands/:id', requireAuth, async (req: AuthRequest, res: Re
     res.status(500).json({ error: 'Could not update brand status.' });
   }
 });
+
+// Verified streaming project archive download (strict path confinement, zero RAM buffering)
+const PROJECT_ZIP_FILENAME = 'VINTORA_COMPLETE_PROJECT.zip';
+const handleProjectZipDownload = async (req: Request, res: Response) => {
+  const downloadsDir = path.resolve(__dirname, 'public', 'downloads');
+  const resolvedPath = path.resolve(downloadsDir, PROJECT_ZIP_FILENAME);
+
+  if (!resolvedPath.startsWith(downloadsDir + path.sep)) {
+    res.status(400).json({ error: 'Invalid download path.' });
+    return;
+  }
+
+  try {
+    await fs.promises.access(resolvedPath, fs.constants.R_OK);
+    const stat = await fs.promises.stat(resolvedPath);
+    if (!stat.isFile() || stat.size === 0) {
+      res.status(404).json({ error: 'Project archive is unavailable or empty.' });
+      return;
+    }
+
+    res.status(200);
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', `attachment; filename="${PROJECT_ZIP_FILENAME}"`);
+    res.setHeader('Content-Length', String(stat.size));
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Accept-Ranges', 'none');
+
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+
+    const stream = fs.createReadStream(resolvedPath);
+    const cleanup = () => {
+      if (!stream.destroyed) stream.destroy();
+    };
+    req.on('aborted', cleanup);
+    res.on('close', () => {
+      if (!res.writableEnded) cleanup();
+    });
+    stream.on('error', (err) => {
+      console.error('[VINTORA DOWNLOAD] Stream read error:', err.message);
+      cleanup();
+      if (!res.headersSent) {
+        res.status(500).json({ error: 'Failed to stream project archive.' });
+      } else {
+        res.end();
+      }
+    });
+    stream.pipe(res);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'ENOENT') {
+      res.status(404).json({
+        error: 'Project archive not found. Run scripts/build-project-zip.py to generate it.',
+      });
+      return;
+    }
+    console.error('[VINTORA DOWNLOAD] Access error:', err instanceof Error ? err.message : err);
+    res.status(500).json({ error: 'Unable to read project archive on this server.' });
+  }
+};
+
+app.get('/downloads/VINTORA_COMPLETE_PROJECT.zip', handleProjectZipDownload);
+app.head('/downloads/VINTORA_COMPLETE_PROJECT.zip', handleProjectZipDownload);
+app.get('/api/project/download', handleProjectZipDownload);
+app.head('/api/project/download', handleProjectZipDownload);
 
 // Return clean JSON 404 & error responses for unknown or failing /api/* requests
 // so API clients never receive SPA index.html or raw stack traces.

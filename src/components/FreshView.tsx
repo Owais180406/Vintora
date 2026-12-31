@@ -660,7 +660,7 @@ export function FreshView({
               className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
                 tab === 'shop'
                   ? 'border-[#2E4630] text-[#16120F] dark:text-[#F7F3EC] dark:border-[#DFC08A]'
-                  : 'border-transparent text-[#6A584A] hover:text-[#16120F] dark:text-[#B9A896]'
+                  : 'border-transparent text-[#5F5247] hover:text-[#16120F] dark:text-[#B9A896] dark:hover:text-[#F7F3EC]'
               }`}
             >
               Browse Catalog ({items.length})
@@ -677,7 +677,7 @@ export function FreshView({
               className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
                 tab === 'orders'
                   ? 'border-[#2E4630] text-[#16120F] dark:text-[#F7F3EC] dark:border-[#DFC08A]'
-                  : 'border-transparent text-[#6A584A] hover:text-[#16120F] dark:text-[#B9A896]'
+                  : 'border-transparent text-[#5F5247] hover:text-[#16120F] dark:text-[#B9A896] dark:hover:text-[#F7F3EC]'
               }`}
             >
               My Grocery Orders
@@ -1183,7 +1183,7 @@ export function FreshView({
                             type="button"
                             disabled={!item.inStock}
                             onClick={() => addToBag(item)}
-                            className="flex-1 vintora-btn-primary py-2 text-xs disabled:opacity-45"
+                            className="flex-1 vintora-btn-primary py-2 text-xs"
                           >
                             <Plus className="w-3.5 h-3.5" /> Add to Bag
                           </button>
@@ -1257,7 +1257,7 @@ export function FreshView({
                       <button
                         type="button"
                         onClick={() => void handleCancelOrder(order.id)}
-                        className="text-xs font-medium text-[#8C2D2D] hover:underline"
+                        className="text-xs font-medium text-[#8C2D2D] dark:text-[#F09A91] hover:underline"
                       >
                         Cancel Order &amp; Restore Stock
                       </button>
@@ -1286,7 +1286,7 @@ export function FreshView({
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ ease: VINTORA_EASE, duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="vintora-surface max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5"
+              className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -1297,7 +1297,7 @@ export function FreshView({
                     {detailItem.name}
                   </h2>
                 </div>
-                <button type="button" onClick={() => setDetailItem(null)} className="p-1.5 text-[#5C4C40] hover:text-[#16120F]">
+                <button type="button" onClick={() => setDetailItem(null)} className="p-1.5 text-[#5F5247] dark:text-[#D6CBB9] hover:text-[#16120F] dark:hover:text-[#F7F3EC] transition-colors">
                   <X className="w-5 h-5" />
                 </button>
               </div>
@@ -1331,7 +1331,7 @@ export function FreshView({
               </div>
               <p className="text-sm text-[#4E3F34] dark:text-[#D8CBB8] leading-relaxed">
                 {detailItem.brand ? <strong className="mr-1.5">{detailItem.brand}</strong> : null}
-                {detailItem.modelNumber ? <span className="text-xs text-[#706256] mr-1.5">Model {detailItem.modelNumber} ·</span> : null}
+                {detailItem.modelNumber ? <span className="text-xs text-[#5F5247] dark:text-[#B5A796] mr-1.5">Model {detailItem.modelNumber} ·</span> : null}
                 {detailItem.freshnessNote}
               </p>
 
@@ -1342,7 +1342,7 @@ export function FreshView({
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-[#2E4630] dark:text-[#DFC08A]">
                       Smart Weight Picker (Max 100 kg)
                     </h3>
-                    <span className="text-[11px] text-[#706256]">1000 g = 1 kg</span>
+                    <span className="text-[11px] text-[#5F5247] dark:text-[#B5A796]">1000 g = 1 kg</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {detailItem.weightOptions.map((w) => {
@@ -1374,7 +1374,7 @@ export function FreshView({
                       value={customGramsByItem[detailItem.id] ?? ''}
                       onChange={(e) => setCustomGramsByItem((prev) => ({ ...prev, [detailItem.id]: e.target.value }))}
                       placeholder={customUnitByItem[detailItem.id] === 'kg' ? 'e.g. 2.5' : 'e.g. 750'}
-                      className="w-36 px-3 py-1.5 text-xs rounded-[4px] border border-[#C9B696] bg-white dark:bg-[#16120F]"
+                      className="w-36 px-3 py-1.5 text-xs rounded-[4px] border border-[#C9B696] dark:border-[#4A3B30] bg-white dark:bg-[#16120F] text-[#16120F] dark:text-[#F7F3EC] placeholder:text-[#5F5247] dark:placeholder:text-[#A89A8A]"
                     />
                     <select
                       value={customUnitByItem[detailItem.id] ?? 'g'}
@@ -1398,18 +1398,18 @@ export function FreshView({
                     )}
                   </div>
                   {getItemDisplayUnit(detailItem).weightError && (
-                    <p className="text-[11px] text-[#9E2B2B]">{getItemDisplayUnit(detailItem).weightError}</p>
+                    <p className="text-[11px] text-[#9E2B2B] dark:text-[#F09A91]">{getItemDisplayUnit(detailItem).weightError}</p>
                   )}
                 </div>
               )}
 
               {Object.keys(detailItem.specs).length > 0 && (
                 <div className="border-t border-[#E3D8C6] dark:border-[#342B23] pt-4">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#6A584A] mb-2">Specifications</h3>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5F5247] dark:text-[#D6CBB9] mb-2">Specifications</h3>
                   <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
                     {Object.entries(detailItem.specs).map(([k, v]) => (
                       <div key={k} className="flex justify-between gap-2 border-b border-[#EFE7D8] dark:border-[#2B231C] py-1">
-                        <dt className="text-[#706256]">{k}</dt>
+                        <dt className="text-[#5F5247] dark:text-[#B5A796]">{k}</dt>
                         <dd className="font-medium text-[#16120F] dark:text-[#F7F3EC] text-right">{v}</dd>
                       </div>
                     ))}
@@ -1433,7 +1433,7 @@ export function FreshView({
               <div className="flex items-center justify-between pt-3 border-t border-[#E3D8C6] dark:border-[#342B23]">
                 <span className="font-semibold text-xl tabular-nums text-[#16120F] dark:text-[#F7F3EC]">
                   {formatMoney(getItemDisplayUnit(detailItem).priceUsdCents, currency, rateFromUsd)}
-                  <span className="text-xs font-normal text-[#706256]"> / {getItemDisplayUnit(detailItem).label}</span>
+                  <span className="text-xs font-normal text-[#5F5247] dark:text-[#B5A796]"> / {getItemDisplayUnit(detailItem).label}</span>
                 </span>
                 <button
                   type="button"
@@ -1442,7 +1442,7 @@ export function FreshView({
                     addToBag(detailItem);
                     setDetailItem(null);
                   }}
-                  className="vintora-btn-primary text-xs disabled:opacity-45"
+                  className="vintora-btn-primary text-xs"
                 >
                   <Plus className="w-4 h-4" /> Add to Grocery Bag
                 </button>

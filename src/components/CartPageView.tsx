@@ -247,7 +247,7 @@ export function CartPageView({
                               <button
                                 type="button"
                                 onClick={() => onUpdateQty(it.id, it.quantity - 1)}
-                                className="px-2.5 py-1.5 text-[#4E433A] dark:text-[#D6CBB9] hover:text-[#16120F]"
+                                className="px-2.5 py-1.5 text-[#4E433A] dark:text-[#D6CBB9] hover:text-[#16120F] dark:hover:text-[#F7F3EC] hover:bg-[#EDE4D4] dark:hover:bg-[#2B211B] transition-colors"
                                 aria-label="Decrease quantity"
                               >
                                 <Minus className="w-3.5 h-3.5" />
@@ -259,7 +259,7 @@ export function CartPageView({
                                 type="button"
                                 onClick={() => onUpdateQty(it.id, it.quantity + 1)}
                                 disabled={it.quantity >= it.stock}
-                                className="px-2.5 py-1.5 text-[#4E433A] dark:text-[#D6CBB9] hover:text-[#16120F] disabled:opacity-40"
+                                className="px-2.5 py-1.5 text-[#4E433A] dark:text-[#D6CBB9] hover:text-[#16120F] dark:hover:text-[#F7F3EC] hover:bg-[#EDE4D4] dark:hover:bg-[#2B211B] disabled:opacity-55 disabled:cursor-not-allowed transition-colors"
                                 aria-label="Increase quantity"
                               >
                                 <Plus className="w-3.5 h-3.5" />
@@ -278,7 +278,7 @@ export function CartPageView({
                               <button
                                 type="button"
                                 onClick={() => onRemove(it.id)}
-                                className="inline-flex items-center gap-1 text-[#706256] hover:text-[#8E2D24]"
+                                className="inline-flex items-center gap-1 text-[#5F5247] dark:text-[#B5A796] hover:text-[#8E2D24] dark:hover:text-[#F09A91] transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 Remove
@@ -315,7 +315,7 @@ export function CartPageView({
                     <button
                       type="submit"
                       disabled={promoLoading}
-                      className="vintora-btn-secondary py-2 px-3.5 text-xs dark:border-[#5C4A3B] dark:text-[#E7DCCA]"
+                      className="vintora-btn-secondary py-2 px-3.5 text-xs"
                     >
                       {promoLoading ? '...' : 'Apply'}
                     </button>
@@ -435,7 +435,7 @@ export function CartPageView({
                       <button
                         type="button"
                         onClick={() => handleRemoveSaved(it.id)}
-                        className="p-1.5 border border-[#DCD2C2] dark:border-[#3D3027] rounded-[4px] text-[#706256] hover:text-[#8E2D24]"
+                        className="p-1.5 border border-[#DCD2C2] dark:border-[#4A3B30] rounded-[4px] text-[#5F5247] dark:text-[#B5A796] hover:text-[#8E2D24] dark:hover:text-[#F09A91] hover:border-[#8E2D24] dark:hover:border-[#F09A91] transition-colors"
                         aria-label="Remove saved item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

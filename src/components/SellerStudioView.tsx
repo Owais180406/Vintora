@@ -9,10 +9,12 @@ import {
   ShoppingCart,
   Search,
   Sparkles,
+  Truck,
 } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
 import { formatMoney, formatOrderStatus } from '../lib/currency.ts';
 import { VintoraLogo, VintoraWordmark } from './VintoraLogo.tsx';
+import { SellerCodSettingsPanel } from './SellerCodSettingsPanel.tsx';
 import type { CategoryView, CurrencyCode, SellerProfile } from '../types.ts';
 
 interface SellerStudioViewProps {
@@ -70,7 +72,7 @@ export function SellerStudioView({
   const [country, setCountry] = useState('Pakistan');
   const [city, setCity] = useState('');
 
-  const [tab, setTab] = useState<'overview' | 'inventory' | 'orders' | 'publish' | 'studio'>('overview');
+  const [tab, setTab] = useState<'overview' | 'inventory' | 'orders' | 'cod' | 'publish' | 'studio'>('overview');
   const [invSearch, setInvSearch] = useState('');
 
   const [title, setTitle] = useState('');
@@ -325,6 +327,7 @@ export function SellerStudioView({
     { id: 'overview' as const, label: 'Overview', icon: LayoutDashboard },
     { id: 'inventory' as const, label: 'Inventory', icon: Package },
     { id: 'orders' as const, label: 'Orders', icon: ShoppingCart },
+    { id: 'cod' as const, label: 'COD & Delivery', icon: Truck },
     { id: 'publish' as const, label: 'Publish Product', icon: Plus },
     { id: 'studio' as const, label: 'Photography Standards', icon: Camera },
   ];
@@ -704,6 +707,8 @@ export function SellerStudioView({
                 </form>
               </div>
             )}
+
+            {tab === 'cod' && <SellerCodSettingsPanel />}
 
             {tab === 'studio' && (
               <div className="vintora-surface p-6 sm:p-8 space-y-6">

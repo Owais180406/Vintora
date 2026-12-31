@@ -998,7 +998,7 @@ export function AccountAdminView({
                               <button
                                 type="button"
                                 onClick={() => updateSellerStatus(s.id, 'verified')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] bg-[#16120F] text-[#DFC08A] hover:bg-[#4A1F24] hover:text-white"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] bg-[#16120F] text-[#DFC08A] border border-[#C9A46B]/45 dark:bg-[#C9A46B] dark:text-[#16120F] hover:bg-[#4A1F24] hover:text-white dark:hover:bg-[#DFC08A] transition-colors"
                               >
                                 <CheckCircle2 className="w-3 h-3" />
                                 Verify
@@ -1006,7 +1006,7 @@ export function AccountAdminView({
                               <button
                                 type="button"
                                 onClick={() => updateSellerStatus(s.id, 'suspended')}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-[#DCD2C2] dark:border-[#3D3027]"
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] border border-[#C5B69F] dark:border-[#5C4A3B] text-[#4E433A] dark:text-[#E7DCCA] hover:bg-[#EDE4D4] dark:hover:bg-[#2B211B] transition-colors"
                               >
                                 <Ban className="w-3 h-3" />
                                 Suspend
@@ -1042,14 +1042,14 @@ export function AccountAdminView({
                               <button
                                 type="button"
                                 onClick={() => updateProductStatus(p.id, 'active')}
-                                className="px-2.5 py-1 rounded-[3px] bg-[#16120F] text-[#DFC08A]"
+                                className="px-2.5 py-1 rounded-[3px] bg-[#16120F] text-[#DFC08A] border border-[#C9A46B]/45 dark:bg-[#C9A46B] dark:text-[#16120F] hover:bg-[#4A1F24] hover:text-white dark:hover:bg-[#DFC08A] transition-colors"
                               >
                                 Activate
                               </button>
                               <button
                                 type="button"
                                 onClick={() => updateProductStatus(p.id, 'flagged')}
-                                className="px-2.5 py-1 rounded-[3px] border border-[#DCD2C2] dark:border-[#3D3027]"
+                                className="px-2.5 py-1 rounded-[3px] border border-[#C5B69F] dark:border-[#5C4A3B] text-[#4E433A] dark:text-[#E7DCCA] hover:bg-[#EDE4D4] dark:hover:bg-[#2B211B] transition-colors"
                               >
                                 Flag
                               </button>
@@ -1064,7 +1064,7 @@ export function AccountAdminView({
                 {adminTab === 'tickets' && (
                   <div className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] divide-y divide-[#E6DDD0] dark:divide-[#2C241E] max-h-96 overflow-y-auto">
                     {(adminData.supportTickets ?? []).length === 0 ? (
-                      <p className="p-8 text-center text-xs text-[#706256]">No support tickets yet.</p>
+                      <p className="p-8 text-center text-xs text-[#5F5247] dark:text-[#B5A796]">No support tickets yet.</p>
                     ) : (
                       (adminData.supportTickets ?? []).map((t) => (
                         <div key={t.id} className="p-4 text-xs space-y-1">

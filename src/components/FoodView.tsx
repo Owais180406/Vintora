@@ -520,7 +520,7 @@ export function FoodView({
             className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
               tab === 'discover'
                 ? 'border-[#6A2832] text-[#16120F] dark:text-[#F7F3EC] dark:border-[#DFC08A]'
-                : 'border-transparent text-[#6A584A] hover:text-[#16120F] dark:text-[#B9A896]'
+                : 'border-transparent text-[#5F5247] hover:text-[#16120F] dark:text-[#B9A896] dark:hover:text-[#F7F3EC]'
             }`}
           >
             Discover Restaurants ({restaurants.length})
@@ -537,7 +537,7 @@ export function FoodView({
             className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
               tab === 'history'
                 ? 'border-[#6A2832] text-[#16120F] dark:text-[#F7F3EC] dark:border-[#DFC08A]'
-                : 'border-transparent text-[#6A584A] hover:text-[#16120F] dark:text-[#B9A896]'
+                : 'border-transparent text-[#5F5247] hover:text-[#16120F] dark:text-[#B9A896] dark:hover:text-[#F7F3EC]'
             }`}
           >
             My Orders &amp; Reservations
@@ -548,7 +548,7 @@ export function FoodView({
             className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
               tab === 'partner'
                 ? 'border-[#6A2832] text-[#16120F] dark:text-[#F7F3EC] dark:border-[#DFC08A]'
-                : 'border-transparent text-[#6A584A] hover:text-[#16120F] dark:text-[#B9A896]'
+                : 'border-transparent text-[#5F5247] hover:text-[#16120F] dark:text-[#B9A896] dark:hover:text-[#F7F3EC]'
             }`}
           >
             Restaurant Partner Hub
@@ -780,7 +780,7 @@ export function FoodView({
                         type="button"
                         disabled={!rest.reservationEnabled}
                         onClick={() => openRestaurant(rest, 'reserve')}
-                        className="vintora-btn-primary py-2 text-xs disabled:opacity-45"
+                        className="vintora-btn-primary py-2 text-xs"
                       >
                         <CalendarDays className="w-3.5 h-3.5" /> Reserve Table
                       </button>
@@ -809,7 +809,7 @@ export function FoodView({
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ ease: VINTORA_EASE, duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="vintora-surface max-w-4xl w-full max-h-[92vh] overflow-y-auto"
+              className="vintora-surface dark:bg-[#1E1915] dark:border-[#3D3027] max-w-4xl w-full max-h-[92vh] overflow-y-auto"
             >
               <div className="grid grid-cols-1 md:grid-cols-12 relative">
                 <div className="md:col-span-7 aspect-[16/9] md:aspect-auto md:h-56 overflow-hidden">
@@ -834,7 +834,7 @@ export function FoodView({
                       {activeRest.cuisine} · {activeRest.priceTier} · {activeRest.isDemoData ? 'Onboarding Preview' : 'Active Partner'}
                     </p>
                     <h2 className="font-display text-3xl text-[#16120F] dark:text-[#F7F3EC]">{activeRest.name}</h2>
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#706256]">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#5F5247] dark:text-[#B5A796]">
                       <span className="inline-flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {activeRest.address || activeRest.city}</span>
                       <span className="inline-flex items-center gap-1"><Phone className="w-3.5 h-3.5" /> {activeRest.phone}</span>
                       <span className="inline-flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {activeRest.hoursLabel}</span>
@@ -844,8 +844,10 @@ export function FoodView({
                     <button
                       type="button"
                       onClick={() => setStoreTab('menu')}
-                      className={`px-4 py-2 rounded-[6px] text-xs font-medium border ${
-                        storeTab === 'menu' ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832]' : 'border-[#D4C5AE]'
+                      className={`px-4 py-2 rounded-[6px] text-xs font-medium border transition-colors ${
+                        storeTab === 'menu'
+                          ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832] dark:border-[#C9A46B]/60'
+                          : 'border-[#C5B69F] dark:border-[#5C4A3B] text-[#1D1713] dark:text-[#E7DCCA] hover:border-[#6A2832] dark:hover:border-[#DFC08A]'
                       }`}
                     >
                       Order Menu
@@ -853,8 +855,10 @@ export function FoodView({
                     <button
                       type="button"
                       onClick={() => setStoreTab('reserve')}
-                      className={`px-4 py-2 rounded-[6px] text-xs font-medium border ${
-                        storeTab === 'reserve' ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832]' : 'border-[#D4C5AE]'
+                      className={`px-4 py-2 rounded-[6px] text-xs font-medium border transition-colors ${
+                        storeTab === 'reserve'
+                          ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832] dark:border-[#C9A46B]/60'
+                          : 'border-[#C5B69F] dark:border-[#5C4A3B] text-[#1D1713] dark:text-[#E7DCCA] hover:border-[#6A2832] dark:hover:border-[#DFC08A]'
                       }`}
                     >
                       Reserve Table
@@ -863,7 +867,7 @@ export function FoodView({
                 </div>
 
                 {activeRest.policyNote && (
-                  <p className="text-[11px] text-[#6A584A] bg-[#EFE6D6]/70 dark:bg-[#241E18] p-3 rounded-[6px]">
+                  <p className="text-[11px] text-[#4E433A] dark:text-[#D6CBB9] bg-[#EFE6D6]/70 dark:bg-[#241E18] p-3 rounded-[6px]">
                     <strong>Dining Policy:</strong> {activeRest.policyNote}
                   </p>
                 )}
@@ -887,7 +891,7 @@ export function FoodView({
                                   type="button"
                                   disabled={!dish.available}
                                   onClick={() => openCustomizeDish(dish)}
-                                  className="vintora-btn-primary py-1.5 px-3 text-xs disabled:opacity-40"
+                                  className="vintora-btn-primary py-1.5 px-3 text-xs"
                                 >
                                   <Plus className="w-3.5 h-3.5" /> Add
                                 </button>
@@ -908,7 +912,7 @@ export function FoodView({
                     <p className="text-sm text-[#4E3F34] dark:text-[#D8CBB8]">
                       {confirmedBooking.guestCount} guests · {confirmedBooking.reservationDate} at {confirmedBooking.timeSlot} · {confirmedBooking.seatingPreference} ({confirmedBooking.smokingPreference.replace('_', ' ')})
                     </p>
-                    <p className="text-xs text-[#706256]">
+                    <p className="text-xs text-[#5F5247] dark:text-[#B5A796]">
                       Show this booking reference at reception. You can modify or cancel anytime from “My Orders &amp; Reservations”.
                     </p>
                   </div>
@@ -916,28 +920,28 @@ export function FoodView({
                   <form onSubmit={handleCreateReservation} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                       <label className="space-y-1">
-                        <span className="font-medium text-[#5C4C40]">Date</span>
-                        <input type="date" min={getTodayIso()} required value={resDate} onChange={(e) => setResDate(e.target.value)} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]" />
+                        <span className="font-medium text-[#4E433A] dark:text-[#D6CBB9]">Date</span>
+                        <input type="date" min={getTodayIso()} required value={resDate} onChange={(e) => setResDate(e.target.value)} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC]" />
                       </label>
                       <label className="space-y-1">
-                        <span className="font-medium text-[#5C4C40]">Guests</span>
-                        <select value={resGuests} onChange={(e) => setResGuests(Number(e.target.value))} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]">
+                        <span className="font-medium text-[#4E433A] dark:text-[#D6CBB9]">Guests</span>
+                        <select value={resGuests} onChange={(e) => setResGuests(Number(e.target.value))} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC]">
                           {[1, 2, 3, 4, 5, 6, 8, 10, 12].map((n) => (
                             <option key={n} value={n}>{n} {n === 1 ? 'Guest' : 'Guests'}</option>
                           ))}
                         </select>
                       </label>
                       <label className="space-y-1">
-                        <span className="font-medium text-[#5C4C40]">Seating</span>
-                        <select value={resSeating} onChange={(e) => setResSeating(e.target.value as 'any' | 'indoor' | 'outdoor')} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]">
+                        <span className="font-medium text-[#4E433A] dark:text-[#D6CBB9]">Seating</span>
+                        <select value={resSeating} onChange={(e) => setResSeating(e.target.value as 'any' | 'indoor' | 'outdoor')} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC]">
                           <option value="indoor">Indoor Dining ({activeRest.indoorTables} tables)</option>
                           <option value="outdoor">Outdoor Terrace ({activeRest.outdoorTables} tables)</option>
                           <option value="any">Any Available Table</option>
                         </select>
                       </label>
                       <label className="space-y-1">
-                        <span className="font-medium text-[#5C4C40]">Preference</span>
-                        <select value={resSmoking} onChange={(e) => setResSmoking(e.target.value as 'non_smoking' | 'smoking')} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]">
+                        <span className="font-medium text-[#4E433A] dark:text-[#D6CBB9]">Preference</span>
+                        <select value={resSmoking} onChange={(e) => setResSmoking(e.target.value as 'non_smoking' | 'smoking')} className="w-full px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC]">
                           <option value="non_smoking">Non-Smoking</option>
                           {activeRest.smokingAvailable && <option value="smoking">Smoking Section</option>}
                         </select>
@@ -945,7 +949,7 @@ export function FoodView({
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-xs font-medium text-[#5C4C40]">Real-Time Available Slots ({resDate})</p>
+                      <p className="text-xs font-medium text-[#4E433A] dark:text-[#D6CBB9]">Real-Time Available Slots ({resDate})</p>
                       {loadingSlots ? (
                         <div className="h-20 rounded-[6px] vintora-shimmer" />
                       ) : (
@@ -959,10 +963,10 @@ export function FoodView({
                               title={s.available ? `${s.remainingGuests} seats open` : s.reason}
                               className={`py-2 px-2 rounded-[6px] text-xs font-medium border tabular-nums transition-colors ${
                                 resSlot === s.timeSlot
-                                  ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832]'
+                                  ? 'bg-[#6A2832] text-[#F7F3EC] border-[#6A2832] dark:border-[#DFC08A]'
                                   : s.available
-                                    ? 'border-[#D4C5AE] hover:border-[#6A2832] bg-white dark:bg-[#1E1915]'
-                                    : 'border-[#E7DDD0] bg-[#EFE9DF]/60 text-[#A89A8A] line-through cursor-not-allowed'
+                                    ? 'border-[#C5B69F] dark:border-[#4A3B30] text-[#1D1713] dark:text-[#F7F3EC] hover:border-[#6A2832] dark:hover:border-[#DFC08A] bg-white dark:bg-[#1E1915]'
+                                    : 'border-[#DCD2C2] dark:border-[#3D3027] bg-[#EFE9DF] dark:bg-[#14110E] text-[#5F5247] dark:text-[#A89A8A] opacity-75 line-through cursor-not-allowed'
                               }`}
                             >
                               {s.timeSlot}
@@ -973,13 +977,13 @@ export function FoodView({
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                      <input required value={resGuestName} onChange={(e) => setResGuestName(e.target.value)} placeholder="Guest full name" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]" />
-                      <input required value={resGuestPhone} onChange={(e) => setResGuestPhone(e.target.value)} placeholder="Contact phone" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]" />
-                      <input value={resOccasion} onChange={(e) => setResOccasion(e.target.value)} placeholder="Occasion (optional)" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]" />
+                      <input required value={resGuestName} onChange={(e) => setResGuestName(e.target.value)} placeholder="Guest full name" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC] placeholder:text-[#5F5247] dark:placeholder:text-[#A89A8A]" />
+                      <input required value={resGuestPhone} onChange={(e) => setResGuestPhone(e.target.value)} placeholder="Contact phone" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC] placeholder:text-[#5F5247] dark:placeholder:text-[#A89A8A]" />
+                      <input value={resOccasion} onChange={(e) => setResOccasion(e.target.value)} placeholder="Occasion (optional)" className="px-3 py-2 rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC] placeholder:text-[#5F5247] dark:placeholder:text-[#A89A8A]" />
                     </div>
-                    <textarea value={resRequests} onChange={(e) => setResRequests(e.target.value)} rows={2} placeholder="Allergies, high chair, quiet corner, or special requests..." className="w-full px-3 py-2 text-xs rounded-[6px] border border-[#D4C5AE] bg-white dark:bg-[#14110E]" />
+                    <textarea value={resRequests} onChange={(e) => setResRequests(e.target.value)} rows={2} placeholder="Allergies, high chair, quiet corner, or special requests..." className="w-full px-3 py-2 text-xs rounded-[6px] border border-[#D4C5AE] dark:border-[#4A3B30] bg-white dark:bg-[#14110E] text-[#1D1713] dark:text-[#F7F3EC] placeholder:text-[#5F5247] dark:placeholder:text-[#A89A8A]" />
 
-                    <button type="submit" disabled={bookingBusy || !resSlot} className="vintora-btn-primary text-xs py-2.5 disabled:opacity-45">
+                    <button type="submit" disabled={bookingBusy || !resSlot} className="vintora-btn-primary text-xs py-2.5">
                       <CalendarDays className="w-4 h-4" /> {bookingBusy ? 'Confirming Table…' : resSlot ? `Confirm Table for ${resSlot}` : 'Select an Open Time Slot'}
                     </button>
                   </form>

@@ -273,7 +273,7 @@ export function ProductDetailView({
                   {formatMoney(product.priceCents, currency)}
                 </span>
                 {hasDiscount && (
-                  <span className="text-sm text-[#8C7E70] line-through tabular-nums">
+                  <span className="text-sm text-[#5F5247] line-through tabular-nums">
                     {formatMoney(product.compareAtPriceCents!, currency)}
                   </span>
                 )}

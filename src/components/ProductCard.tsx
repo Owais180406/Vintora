@@ -164,7 +164,7 @@ export function ProductCard({
             {hasDiscount && (
               <span
                 className={`text-xs line-through tabular-nums ${
-                  isDark ? 'text-[#928374]' : 'text-[#8C7E70]'
+                  isDark ? 'text-[#B5A796]' : 'text-[#5F5247]'
                 }`}
               >
                 {formatMoney(product.compareAtPriceCents!, currency)}

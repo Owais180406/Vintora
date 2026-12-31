@@ -21,7 +21,7 @@
   --color-gold: #C9A46B;
   --color-gold-bright: #DFC08A;
   --color-gold-deep: #9E7840;
-  --color-bronze: #8A653A;
+  --color-bronze: #76532A;
 
   --color-champagne: #EDE4D4;
   --color-parchment: #EFE9DF;
@@ -32,7 +32,7 @@
 
   --color-ink: #1D1713;
   --color-ink-secondary: #4E433A;
-  --color-ink-muted: #706256;
+  --color-ink-muted: #5F5247;
 
   --color-danger: #8E2D24;
   --color-danger-soft: #F9EFEE;
@@ -56,7 +56,7 @@
   --v-burgundy: #4A1F24;
   --v-gold: #C9A46B;
   --v-gold-bright: #DFC08A;
-  --v-bronze: #8A653A;
+  --v-bronze: #76532A;
   --v-champagne: #EDE4D4;
   --v-parchment: #EFE9DF;
   --v-ivory: #F7F3EC;
@@ -65,7 +65,7 @@
   --v-border-strong: #C5B69F;
   --v-ink: #1D1713;
   --v-ink-secondary: #4E433A;
-  --v-ink-muted: #706256;
+  --v-ink-muted: #5F5247;
   --v-ease: 220ms cubic-bezier(0.16, 1, 0.3, 1);
   --v-ease-slow: 520ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -105,6 +105,16 @@
   }
 
   :focus-visible {
+    outline: 2px solid var(--v-bronze);
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible,
+  .vintora-ambient-espresso :focus-visible,
+  .vintora-ambient-olive :focus-visible,
+  .vintora-ambient-burgundy :focus-visible,
+  header :focus-visible,
+  footer :focus-visible {
     outline: 2px solid var(--v-gold-bright);
     outline-offset: 2px;
   }
@@ -315,9 +325,9 @@
   }
 
   .vintora-btn-gold:disabled {
-    opacity: 0.5;
+    opacity: 0.55;
     cursor: not-allowed;
-    filter: saturate(0.6);
+    filter: saturate(0.65);
   }
 
   .vintora-btn-primary {
@@ -388,8 +398,26 @@
   }
 
   .vintora-btn-primary:disabled {
-    opacity: 0.45;
+    opacity: 0.55;
     cursor: not-allowed;
+  }
+
+  .dark .vintora-btn-primary {
+    background: linear-gradient(180deg, #3A2C22 0%, #281E17 100%);
+    color: #F7F3EC;
+    border-color: #8A6D46;
+    box-shadow:
+      inset 0 1px 0 rgba(223, 192, 138, 0.28),
+      0 6px 20px rgba(0, 0, 0, 0.34);
+  }
+
+  .dark .vintora-btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #6A2931 0%, #4C1D23 100%);
+    border-color: #DFC08A;
+    color: #FFFFFF;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 224, 0.28),
+      0 12px 28px rgba(0, 0, 0, 0.44);
   }
 
   .vintora-btn-secondary {
@@ -436,6 +464,32 @@
 
   .vintora-btn-secondary:active:not(:disabled) {
     transform: translateY(0) scale(0.985);
+  }
+
+  .vintora-btn-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .dark .vintora-btn-secondary {
+    background-color: #2A221C;
+    color: #F2ECE1;
+    border-color: #7A6551;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 245, 228, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.24);
+  }
+
+  .dark .vintora-btn-secondary:hover:not(:disabled) {
+    background-color: #DFC08A;
+    border-color: #E7CA94;
+    color: #16120F;
+    box-shadow: 0 8px 22px rgba(201, 164, 107, 0.24);
+  }
+
+  .dark .vintora-btn-secondary:active:not(:disabled) {
+    background-color: #C9A46B;
+    color: #16120F;
   }
 
   .vintora-btn-outline-light {
@@ -487,6 +541,11 @@
     transform: translateY(0) scale(0.985);
   }
 
+  .vintora-btn-outline-light:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
   .vintora-btn-ghost {
     display: inline-flex;
     align-items: center;
@@ -508,6 +567,20 @@
 
   .vintora-btn-ghost:active:not(:disabled) {
     transform: scale(0.98);
+  }
+
+  .vintora-btn-ghost:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .dark .vintora-btn-ghost {
+    color: #D6CBB9;
+  }
+
+  .dark .vintora-btn-ghost:hover:not(:disabled) {
+    color: #F7F3EC;
+    background-color: #2B211B;
   }
 
   /* Animated editorial underline link */
@@ -695,14 +768,6 @@
 }
 
 /* Warm luxury editorial shimmer skeletons (GPU transform-only sweep) */
-@keyframes vintora-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
 
 .vintora-skeleton,
 .vintora-skeleton-dark {

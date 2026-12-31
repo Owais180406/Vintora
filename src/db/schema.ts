@@ -394,11 +394,33 @@ export const sellers = pgTable('sellers', {
   description: text('description').notNull(),
   country: text('country').notNull(),
   countryCode: text('country_code').notNull().default('US'),
+  regionState: text('region_state').notNull().default(''),
   city: text('city').notNull().default(''),
+  postalCode: text('postal_code').notNull().default(''),
   eligibleMarketsJson: text('eligible_markets_json').notNull().default('["ALL"]'),
+  codEnabled: boolean('cod_enabled').notNull().default(false),
+  codCrossBorderEnabled: boolean('cod_cross_border_enabled').notNull().default(false),
+  codShippingProvider: text('cod_shipping_provider').notNull().default('local_courier'),
   status: text('status').notNull().default('pending'), // 'pending' | 'verified' | 'suspended'
   returnPolicy: text('return_policy').notNull().default('30-day return window in original packaging.'),
   shippingLeadDays: integer('shipping_lead_days').notNull().default(3),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// Explicit seller-location-based Cash on Delivery (COD) coverage areas.
+// Strict default: if a seller has zero active rows here, COD is unavailable everywhere.
+export const sellerCodCoverage = pgTable('seller_cod_coverage', {
+  id: serial('id').primaryKey(),
+  sellerId: integer('seller_id')
+    .references(() => sellers.id, { onDelete: 'cascade' })
+    .notNull(),
+  countryCode: text('country_code').notNull(), // ISO-2 uppercase
+  regionState: text('region_state').notNull().default(''),
+  city: text('city').notNull().default(''),
+  postalPrefixesJson: text('postal_prefixes_json').notNull().default('[]'), // exact codes, prefixes (75*), or ranges (74000-75999)
+  shippingProvider: text('shipping_provider').notNull().default('local_courier'),
+  isActive: boolean('is_active').notNull().default(true),
+  notes: text('notes').notNull().default(''),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
@@ -563,6 +585,7 @@ export const orders = pgTable('orders', {
   shippingCountryCode: text('shipping_country_code').notNull().default('US'),
   postalCode: text('postal_code').notNull(),
   trackingNumber: text('tracking_number'),
+  codEligibilitySnapshotJson: text('cod_eligibility_snapshot_json').notNull().default('{}'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 

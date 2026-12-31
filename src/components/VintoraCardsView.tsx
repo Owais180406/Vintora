@@ -1039,7 +1039,7 @@ export function VintoraCardsView({
               <button
                 type="button"
                 onClick={() => setShowApplyForm(false)}
-                className="vintora-btn-secondary min-h-[44px] dark:border-[#4A3B30] dark:text-[#D6CBB9]"
+                className="vintora-btn-secondary min-h-[44px]"
               >
                 Cancel
               </button>
@@ -1151,7 +1151,7 @@ export function VintoraCardsView({
                 setShowReportForm((v) => !v);
                 setConfirmCancelId(null);
               }}
-              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs dark:border-[#4A3B30] dark:text-[#E7DCCA]"
+              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs"
             >
               <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
               Report Lost / Replacement
@@ -1160,7 +1160,7 @@ export function VintoraCardsView({
             <button
               type="button"
               onClick={handleLoadTransactions}
-              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs dark:border-[#4A3B30] dark:text-[#E7DCCA]"
+              className="vintora-btn-secondary min-h-[44px] py-2 px-4 text-xs"
             >
               <History className="w-3.5 h-3.5" aria-hidden="true" />
               Review Card Transactions
@@ -1192,7 +1192,7 @@ export function VintoraCardsView({
                   setConfirmCancelId(activeApp.id);
                   setShowReportForm(false);
                 }}
-                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 text-xs rounded-[4px] border border-[#8E2D24]/35 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] sm:ml-auto transition-colors"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-4 text-xs rounded-[4px] border border-[#8E2D24]/40 dark:border-[#F09A91]/50 text-[#8E2D24] dark:text-[#F09A91] hover:bg-[#F9EFEE] dark:hover:bg-[#2E1917] dark:hover:text-[#F7D7D3] sm:ml-auto transition-colors"
               >
                 <Ban className="w-3.5 h-3.5" aria-hidden="true" />
                 {isIssued ? 'Cancel Card' : 'Cancel Application'}
@@ -1257,7 +1257,7 @@ export function VintoraCardsView({
                   <button
                     type="button"
                     onClick={() => setShowReportForm(false)}
-                    className="vintora-btn-secondary min-h-[44px] py-2 text-xs dark:border-[#4A3B30] dark:text-[#D6CBB9]"
+                    className="vintora-btn-secondary min-h-[44px] py-2 text-xs"
                   >
                     Close
                   </button>

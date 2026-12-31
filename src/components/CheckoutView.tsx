@@ -23,6 +23,7 @@ import {
 import { formatMoney, formatOrderStatus, formatPaymentStatus } from '../lib/currency.ts';
 import { getCryptoEligibilityForCountry } from '../lib/cryptoRegistry.ts';
 import type { CheckoutMethodId } from '../lib/paymentRegistry.ts';
+import type { CartCodEligibilityResult } from '../lib/codEligibility.ts';
 import { LocationPickerModal } from './LocationPickerModal.tsx';
 import { CountryCurrencySelector } from './CountryCurrencySelector.tsx';
 import { PaymentDirectoryExplorer } from './PaymentDirectoryExplorer.tsx';
@@ -107,21 +108,83 @@ export function CheckoutView({
   const [proofNote, setProofNote] = useState('');
   const [proofMessage, setProofMessage] = useState<string | null>(null);
   const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [codEligibility, setCodEligibility] = useState<CartCodEligibilityResult | null>(null);
+  const [codChecking, setCodChecking] = useState(false);
 
   const countryCfg = getCountryConfig(shippingCountryCode);
   const rate = fxRates[currency];
+  const cartProductKey = items.map((it) => `${it.productId}:${it.quantity}`).join(',');
 
   useEffect(() => {
     setShippingCountryCode(countryCode);
   }, [countryCode]);
 
-  // Reset invalid payment method when country changes
+  // Real-time server-side seller-location COD eligibility verification (debounced + abortable)
   useEffect(() => {
-    if (paymentMethod === 'cod' && !countryCfg.codAvailable) {
-      setPaymentMethod('stripe_pending');
+    if (!user || items.length === 0) {
+      setCodEligibility(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setCodChecking(true);
+      try {
+        const res = await authFetch('/api/checkout/cod-eligibility', {
+          method: 'POST',
+          signal: controller.signal,
+          body: JSON.stringify({
+            countryCode: shippingCountryCode,
+            regionState: shippingRegion.trim(),
+            city: shippingCity.trim(),
+            postalCode: postalCode.trim(),
+            shippingMethod,
+            productIds: items.map((it) => it.productId),
+          }),
+        });
+        if (!res.ok) {
+          setCodEligibility(null);
+          return;
+        }
+        const data = (await res.json()) as CartCodEligibilityResult;
+        if (!controller.signal.aborted) {
+          setCodEligibility(data);
+        }
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        if (!controller.signal.aborted) {
+          setCodEligibility(null);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCodChecking(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    user,
+    shippingCountryCode,
+    shippingRegion,
+    shippingCity,
+    postalCode,
+    shippingMethod,
+    cartProductKey,
+  ]);
+
+  const codIsEligible = Boolean(countryCfg.codAvailable && codEligibility?.allEligible);
+
+  // Reset invalid payment method when country or seller COD eligibility changes
+  useEffect(() => {
+    if (paymentMethod === 'cod' && !codIsEligible) {
+      setPaymentMethod(countryCfg.bankTransferSupported ? 'bank_transfer' : 'stripe_pending');
     }
     if (paymentMethod === 'crypto' && !getCryptoEligibilityForCountry(countryCfg.code).allowed) {
-      setPaymentMethod(countryCfg.codAvailable ? 'cod' : 'stripe_pending');
+      setPaymentMethod(codIsEligible ? 'cod' : 'stripe_pending');
     }
     if (paymentMethod === 'bank_transfer') {
       const stillValid = countryCfg.banks.some((b) => b.code === selectedBankCode);
@@ -129,7 +192,7 @@ export function CheckoutView({
     } else if (!selectedBankCode && countryCfg.banks[0]) {
       setSelectedBankCode(countryCfg.banks[0].code);
     }
-  }, [countryCfg, paymentMethod, selectedBankCode]);
+  }, [countryCfg, paymentMethod, selectedBankCode, codIsEligible]);
 
   // Load saved addresses for signed-in users
   useEffect(() => {
@@ -240,6 +303,13 @@ export function CheckoutView({
 
   const handlePlaceOrder = async () => {
     setError(null);
+    if (paymentMethod === 'cod' && !codIsEligible) {
+      setError(
+        codEligibility?.summaryMessage ||
+          'Cash on Delivery is unavailable for one or more seller shipments at your delivery address.',
+      );
+      return;
+    }
     if (paymentMethod === 'bank_transfer' && !selectedBank) {
       setError(`Please choose a valid bank option for ${countryCfg.name}.`);
       return;
@@ -613,8 +683,8 @@ export function CheckoutView({
                 </div>
 
                 <div className="space-y-3">
-                  {/* Option A: Cash on Delivery (STRICTLY country-gated) */}
-                  {countryCfg.codAvailable ? (
+                  {/* Option A: Cash on Delivery (STRICTLY seller-location & market gated) */}
+                  {codIsEligible ? (
                     <label
                       className={`block p-4 rounded-[6px] border cursor-pointer transition-colors ${
                         paymentMethod === 'cod'
@@ -632,7 +702,7 @@ export function CheckoutView({
                             className="accent-[#4A1F24]"
                           />
                           <span className="text-sm font-semibold text-[#16120F] dark:text-[#F7F3EC]">
-                            Cash on Delivery (COD) — Live
+                            Cash on Delivery (COD) — Eligible
                           </span>
                         </div>
                         <span className="text-xs text-[#706256] dark:text-[#A89A8A] tabular-nums">
@@ -640,12 +710,66 @@ export function CheckoutView({
                         </span>
                       </div>
                       <p className="text-xs text-[#4E433A] dark:text-[#CBBFAE] mt-1 pl-6">
-                        {countryCfg.codNote}
+                        {codEligibility?.summaryMessage || countryCfg.codNote}
                       </p>
+                      {codEligibility && codEligibility.shipments.length > 0 && (
+                        <div className="mt-3 pl-6 space-y-1.5">
+                          {codEligibility.shipments.map((sh) => (
+                            <div
+                              key={sh.sellerId}
+                              className="flex items-start gap-2 text-[11px] text-[#1F4A2C] dark:text-[#9FD1AF]"
+                            >
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span>
+                                <strong>{sh.sellerName}</strong> ({sh.sellerOrigin.city},{' '}
+                                {sh.sellerOrigin.countryCode}) — {sh.providerLabel}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </label>
                   ) : (
-                    <div className="p-3.5 rounded-[6px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#F4EFE6]/60 dark:bg-[#14110E]/60 text-xs text-[#706256] dark:text-[#A89A8A]">
-                      Cash on Delivery is unavailable for deliveries to {countryCfg.name}.
+                    <div className="p-4 rounded-[6px] border border-[#DCD2C2] dark:border-[#3D3027] bg-[#F4EFE6]/70 dark:bg-[#14110E]/70 space-y-2.5 text-xs">
+                      <div className="flex items-start gap-2 text-[#5B4F44] dark:text-[#CBBFAE]">
+                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#8A653A] dark:text-[#DFC08A]" />
+                        <div>
+                          <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC]">
+                            Cash on Delivery Unavailable
+                            {codChecking ? ' (Checking seller coverage…)' : ''}
+                          </p>
+                          <p className="mt-0.5 leading-relaxed">
+                            {!countryCfg.codAvailable
+                              ? `Cash on Delivery is unavailable for deliveries to ${countryCfg.name}.`
+                              : codEligibility?.summaryMessage ||
+                                'Enter a complete delivery city and postal code to verify seller-location COD eligibility.'}
+                          </p>
+                        </div>
+                      </div>
+                      {codEligibility && codEligibility.shipments.length > 0 && (
+                        <div className="pl-6 space-y-1.5 border-t border-[#DCD2C2]/70 dark:border-[#3D3027] pt-2">
+                          {codEligibility.shipments.map((sh) => (
+                            <div
+                              key={sh.sellerId}
+                              className={`flex items-start gap-2 text-[11px] ${
+                                sh.eligible
+                                  ? 'text-[#1F4A2C] dark:text-[#9FD1AF]'
+                                  : 'text-[#8E2D24] dark:text-[#F0A39A]'
+                              }`}
+                            >
+                              {sh.eligible ? (
+                                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              ) : (
+                                <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              )}
+                              <span>
+                                <strong>{sh.sellerName}</strong> ({sh.sellerOrigin.city || 'Origin pending'},{' '}
+                                {sh.sellerOrigin.countryCode}): {sh.message}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 

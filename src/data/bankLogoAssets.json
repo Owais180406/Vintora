@@ -1,191 +1,4 @@
 {
-  "pk-hbl": {
-    "id": "pk-hbl",
-    "src": "/assets/bank-logos/pk-hbl.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 1513,
-    "commonsTitle": "File:Logo of Habib Bank.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_of_Habib_Bank.svg",
-    "license": "Public domain",
-    "website": "https://www.hbl.com/"
-  },
-  "pk-meezan": {
-    "id": "pk-meezan",
-    "src": "/assets/bank-logos/pk-meezan.png",
-    "type": "local_png",
-    "mime": "image/png",
-    "bytes": 21967,
-    "commonsTitle": "File:Meezan Bank logo.png",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meezan_Bank_logo.png",
-    "license": "Public domain",
-    "website": "https://www.meezanbank.com/"
-  },
-  "pk-ubl": {
-    "id": "pk-ubl",
-    "src": "/assets/bank-logos/pk-ubl.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 228862,
-    "commonsTitle": "File:United Bank Limited logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:United_Bank_Limited_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.ubldirect.com/"
-  },
-  "pk-mcb": {
-    "id": "pk-mcb",
-    "src": "/assets/bank-logos/pk-mcb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 2721,
-    "commonsTitle": "File:MCB Bank Limited logo (2026).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MCB_Bank_Limited_logo_(2026).svg",
-    "license": "Public domain",
-    "website": "https://www.mcb.com.pk/"
-  },
-  "pk-abl": {
-    "id": "pk-abl",
-    "src": "/assets/bank-logos/pk-abl.png",
-    "type": "local_png",
-    "mime": "image/png",
-    "bytes": 16647,
-    "commonsTitle": "File:Allied Bank Limited logo (2022).png",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Allied_Bank_Limited_logo_(2022).png",
-    "license": "Public domain",
-    "website": "https://www.abl.com/"
-  },
-  "pk-alfalah": {
-    "id": "pk-alfalah",
-    "src": "/assets/bank-logos/pk-alfalah.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 6979,
-    "commonsTitle": "File:Bank Alfalah Limited logo (2026).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Alfalah_Limited_logo_(2026).svg",
-    "license": "Public domain",
-    "website": "https://www.bankalfalah.com/"
-  },
-  "pk-faysal": {
-    "id": "pk-faysal",
-    "src": "/assets/bank-logos/pk-faysal.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 30295,
-    "commonsTitle": "File:Faysal Bank Limited logo (2026).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Faysal_Bank_Limited_logo_(2026).svg",
-    "license": "Public domain",
-    "website": "https://www.faysalbank.com/"
-  },
-  "pk-scb": {
-    "id": "pk-scb",
-    "src": "/assets/bank-logos/pk-scb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 5691,
-    "commonsTitle": "File:Standard Chartered (2021).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standard_Chartered_(2021).svg",
-    "license": "Public domain",
-    "website": "https://www.sc.com/pk/"
-  },
-  "in-sbi": {
-    "id": "in-sbi",
-    "src": "/assets/bank-logos/in-sbi.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4860,
-    "commonsTitle": "File:State Bank of India.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:State_Bank_of_India.svg",
-    "license": "Public domain",
-    "website": "https://sbi.co.in/"
-  },
-  "in-pnb": {
-    "id": "in-pnb",
-    "src": "/assets/bank-logos/in-pnb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 30080,
-    "commonsTitle": "File:Punjab National Bank.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Punjab_National_Bank.svg",
-    "license": "Public domain",
-    "website": "https://www.pnbindia.in/"
-  },
-  "in-bob": {
-    "id": "in-bob",
-    "src": "/assets/bank-logos/in-bob.png",
-    "type": "local_png",
-    "mime": "image/png",
-    "bytes": 26333,
-    "commonsTitle": "File:Bank of Baroda Logo since Dec 19.png",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_of_Baroda_Logo_since_Dec_19.png",
-    "license": "CC BY-SA 4.0",
-    "website": "https://www.bankofbaroda.in/"
-  },
-  "in-upi": {
-    "id": "in-upi",
-    "src": "/assets/bank-logos/in-upi.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 15588,
-    "commonsTitle": "File:UPI logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UPI_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.npci.org.in/"
-  },
-  "in-bhim": {
-    "id": "in-bhim",
-    "src": "/assets/bank-logos/in-bhim.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 9586,
-    "commonsTitle": "File:BHIM SVG Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BHIM_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.bhimupi.org.in/"
-  },
-  "us-citi": {
-    "id": "us-citi",
-    "src": "/assets/bank-logos/us-citi.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4747,
-    "commonsTitle": "File:Citibank.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Citibank.svg",
-    "license": "Public domain",
-    "website": "https://www.citi.com/"
-  },
-  "us-capitalone": {
-    "id": "us-capitalone",
-    "src": "/assets/bank-logos/us-capitalone.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 3746,
-    "commonsTitle": "File:Capital One logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capital_One_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.capitalone.com/"
-  },
-  "gb-lloyds": {
-    "id": "gb-lloyds",
-    "src": "/assets/bank-logos/gb-lloyds.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 15861,
-    "commonsTitle": "File:Lloyds Bank 1965 wordmark.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lloyds_Bank_1965_wordmark.svg",
-    "license": "Public domain",
-    "website": "https://www.lloydsbank.com/"
-  },
-  "gb-natwest": {
-    "id": "gb-natwest",
-    "src": "/assets/bank-logos/gb-natwest.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 6531,
-    "commonsTitle": "File:Natwest 2014 logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Natwest_2014_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.natwest.com/"
-  },
   "ae-adcb": {
     "id": "ae-adcb",
     "src": "/assets/bank-logos/ae-adcb.svg",
@@ -219,60 +32,181 @@
     "license": "CC BY-SA 4.0",
     "website": "https://www.mashreq.com/"
   },
-  "sa-alrajhi": {
-    "id": "sa-alrajhi",
-    "src": "/assets/bank-logos/sa-alrajhi.svg",
+  "au-anz": {
+    "id": "au-anz",
+    "src": "/assets/bank-logos/au-anz.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 17673,
-    "commonsTitle": "File:Al Rajhi Bank Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Rajhi_Bank_Logo.svg",
+    "bytes": 5469,
+    "commonsTitle": "File:ANZ-Logo-2009.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:ANZ-Logo-2009.svg",
     "license": "Public domain",
-    "website": "https://www.alrajhibank.com.sa/"
+    "website": "https://www.anz.com.au/"
   },
-  "sa-snb": {
-    "id": "sa-snb",
-    "src": "/assets/bank-logos/sa-snb.svg",
+  "au-commbank": {
+    "id": "au-commbank",
+    "src": "/assets/bank-logos/au-commbank.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 33613,
-    "commonsTitle": "File:Saudi National Bank Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saudi_National_Bank_Logo.svg",
+    "bytes": 10774,
+    "commonsTitle": "File:Commonwealth Bank Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Commonwealth_Bank_Logo.svg",
     "license": "Public domain",
-    "website": "https://www.alahli.com/"
+    "website": "https://www.commbank.com.au/"
   },
-  "sa-riyad": {
-    "id": "sa-riyad",
-    "src": "/assets/bank-logos/sa-riyad.svg",
+  "au-westpac": {
+    "id": "au-westpac",
+    "src": "/assets/bank-logos/au-westpac.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 43832,
-    "commonsTitle": "File:Riyad Bank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Riyad_Bank_logo.svg",
+    "bytes": 8629,
+    "commonsTitle": "File:Westpac logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Westpac_logo.svg",
     "license": "Public domain",
-    "website": "https://www.riyadbank.com/"
+    "website": "https://www.westpac.com.au/"
   },
-  "sa-alinma": {
-    "id": "sa-alinma",
-    "src": "/assets/bank-logos/sa-alinma.svg",
+  "bd-bkash": {
+    "id": "bd-bkash",
+    "src": "/assets/bank-logos/bd-bkash.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 38376,
-    "commonsTitle": "File:Alinma Bank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alinma_Bank_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.alinma.com/"
+    "bytes": 14401,
+    "commonsTitle": "File:BKash Logo (bangla).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BKash_Logo_(bangla).svg",
+    "license": "Public domain / Wikimedia Commons",
+    "website": "https://www.bkash.com/"
   },
-  "sa-mada": {
-    "id": "sa-mada",
-    "src": "/assets/bank-logos/sa-mada.svg",
+  "br-bradesco": {
+    "id": "br-bradesco",
+    "src": "/assets/bank-logos/br-bradesco.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 3553,
-    "commonsTitle": "File:Mada Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mada_Logo.svg",
+    "bytes": 2434,
+    "commonsTitle": "File:Banco Bradesco logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Bradesco_logo.svg",
     "license": "Public domain",
-    "website": "https://www.mada.com.sa/"
+    "website": "https://www.bradesco.com.br/"
+  },
+  "br-itau": {
+    "id": "br-itau",
+    "src": "/assets/bank-logos/br-itau.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 9577,
+    "commonsTitle": "File:Banco Itaú logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Ita%C3%BA_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.itau.com.br/"
+  },
+  "ca-bmo": {
+    "id": "ca-bmo",
+    "src": "/assets/bank-logos/ca-bmo.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 3912,
+    "commonsTitle": "File:BMO Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMO_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.bmo.com/"
+  },
+  "ca-interac": {
+    "id": "ca-interac",
+    "src": "/assets/bank-logos/ca-interac.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 5307,
+    "commonsTitle": "File:InteracLogo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:InteracLogo.svg",
+    "license": "Public domain / Wikimedia Commons",
+    "website": "https://www.interac.ca/"
+  },
+  "ca-rbc": {
+    "id": "ca-rbc",
+    "src": "/assets/bank-logos/ca-rbc.jpg",
+    "type": "local_png",
+    "mime": "image/jpeg",
+    "bytes": 42784,
+    "commonsTitle": "File:RBC logo.jpg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:RBC_logo.jpg",
+    "license": "CC0",
+    "website": "https://www.rbc.com/"
+  },
+  "ca-scotiabank": {
+    "id": "ca-scotiabank",
+    "src": "/assets/bank-logos/ca-scotiabank.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 9262,
+    "commonsTitle": "File:Scotiabank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scotiabank_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.scotiabank.com/"
+  },
+  "ca-td": {
+    "id": "ca-td",
+    "src": "/assets/bank-logos/ca-td.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 5204,
+    "commonsTitle": "File:Toronto-Dominion Bank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toronto-Dominion_Bank_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.td.com/"
+  },
+  "ch-ubs": {
+    "id": "ch-ubs",
+    "src": "/assets/bank-logos/ch-ubs.png",
+    "type": "local_png",
+    "mime": "image/png",
+    "bytes": 12725,
+    "commonsTitle": "File:UBS Logo.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UBS_Logo.png",
+    "license": "Public domain",
+    "website": "https://www.ubs.com/"
+  },
+  "cn-unionpay": {
+    "id": "cn-unionpay",
+    "src": "/assets/bank-logos/cn-unionpay.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 17610,
+    "commonsTitle": "File:UnionPay logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UnionPay_logo.svg",
+    "license": "Public domain / Wikidata P154",
+    "website": "https://www.unionpayintl.com/"
+  },
+  "eg-nbe": {
+    "id": "eg-nbe",
+    "src": "/assets/bank-logos/eg-nbe.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 114530,
+    "commonsTitle": "File:National Bank of Egypt.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:National_Bank_of_Egypt.svg",
+    "license": "Public domain",
+    "website": "https://www.nbe.com.eg/"
+  },
+  "es-bbva": {
+    "id": "es-bbva",
+    "src": "/assets/bank-logos/es-bbva.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 3212,
+    "commonsTitle": "File:BBVA logo 2025.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BBVA_logo_2025.svg",
+    "license": "Public domain",
+    "website": "https://www.bbva.com/"
+  },
+  "es-santander": {
+    "id": "es-santander",
+    "src": "/assets/bank-logos/es-santander.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 4461,
+    "commonsTitle": "File:Banco Santander Logotipo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Santander_Logotipo.svg",
+    "license": "Public domain",
+    "website": "https://www.santander.com/"
   },
   "fr-bnp-paribas": {
     "id": "fr-bnp-paribas",
@@ -307,82 +241,159 @@
     "license": "Public domain",
     "website": "https://www.societegenerale.com/"
   },
-  "ca-rbc": {
-    "id": "ca-rbc",
-    "src": "/assets/bank-logos/ca-rbc.jpg",
+  "gb-lloyds": {
+    "id": "gb-lloyds",
+    "src": "/assets/bank-logos/gb-lloyds.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 15861,
+    "commonsTitle": "File:Lloyds Bank 1965 wordmark.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lloyds_Bank_1965_wordmark.svg",
+    "license": "Public domain",
+    "website": "https://www.lloydsbank.com/"
+  },
+  "gb-natwest": {
+    "id": "gb-natwest",
+    "src": "/assets/bank-logos/gb-natwest.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 6531,
+    "commonsTitle": "File:Natwest 2014 logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Natwest_2014_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.natwest.com/"
+  },
+  "id-bca": {
+    "id": "id-bca",
+    "src": "/assets/bank-logos/id-bca.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 11569,
+    "commonsTitle": "File:Bank Central Asia.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Central_Asia.svg",
+    "license": "Public domain",
+    "website": "https://www.bca.co.id/"
+  },
+  "id-bni": {
+    "id": "id-bni",
+    "src": "/assets/bank-logos/id-bni.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 7509,
+    "commonsTitle": "File:Bank Negara Indonesia logo (2004).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Negara_Indonesia_logo_(2004).svg",
+    "license": "Public domain",
+    "website": "https://www.bni.co.id/"
+  },
+  "id-bri": {
+    "id": "id-bri",
+    "src": "/assets/bank-logos/id-bri.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 15190,
+    "commonsTitle": "File:BRI 2025 (with full name).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BRI_2025_(with_full_name).svg",
+    "license": "Public domain",
+    "website": "https://www.bri.co.id/"
+  },
+  "id-mandiri": {
+    "id": "id-mandiri",
+    "src": "/assets/bank-logos/id-mandiri.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 7468,
+    "commonsTitle": "File:Bank Mandiri logo 2016.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Mandiri_logo_2016.svg",
+    "license": "Public domain",
+    "website": "https://www.bankmandiri.co.id/"
+  },
+  "in-bhim": {
+    "id": "in-bhim",
+    "src": "/assets/bank-logos/in-bhim.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 9586,
+    "commonsTitle": "File:BHIM SVG Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BHIM_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.bhimupi.org.in/"
+  },
+  "in-bob": {
+    "id": "in-bob",
+    "src": "/assets/bank-logos/in-bob.png",
     "type": "local_png",
-    "mime": "image/jpeg",
-    "bytes": 42784,
-    "commonsTitle": "File:RBC logo.jpg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:RBC_logo.jpg",
-    "license": "CC0",
-    "website": "https://www.rbc.com/"
+    "mime": "image/png",
+    "bytes": 26333,
+    "commonsTitle": "File:Bank of Baroda Logo since Dec 19.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_of_Baroda_Logo_since_Dec_19.png",
+    "license": "CC BY-SA 4.0",
+    "website": "https://www.bankofbaroda.in/"
   },
-  "ca-td": {
-    "id": "ca-td",
-    "src": "/assets/bank-logos/ca-td.svg",
+  "in-pnb": {
+    "id": "in-pnb",
+    "src": "/assets/bank-logos/in-pnb.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 5204,
-    "commonsTitle": "File:Toronto-Dominion Bank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Toronto-Dominion_Bank_logo.svg",
+    "bytes": 30080,
+    "commonsTitle": "File:Punjab National Bank.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Punjab_National_Bank.svg",
     "license": "Public domain",
-    "website": "https://www.td.com/"
+    "website": "https://www.pnbindia.in/"
   },
-  "ca-scotiabank": {
-    "id": "ca-scotiabank",
-    "src": "/assets/bank-logos/ca-scotiabank.svg",
+  "in-sbi": {
+    "id": "in-sbi",
+    "src": "/assets/bank-logos/in-sbi.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 9262,
-    "commonsTitle": "File:Scotiabank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scotiabank_logo.svg",
+    "bytes": 4860,
+    "commonsTitle": "File:State Bank of India.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:State_Bank_of_India.svg",
     "license": "Public domain",
-    "website": "https://www.scotiabank.com/"
+    "website": "https://sbi.co.in/"
   },
-  "ca-bmo": {
-    "id": "ca-bmo",
-    "src": "/assets/bank-logos/ca-bmo.svg",
+  "in-upi": {
+    "id": "in-upi",
+    "src": "/assets/bank-logos/in-upi.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 3912,
-    "commonsTitle": "File:BMO Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMO_Logo.svg",
+    "bytes": 15588,
+    "commonsTitle": "File:UPI logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UPI_logo.svg",
     "license": "Public domain",
-    "website": "https://www.bmo.com/"
+    "website": "https://www.npci.org.in/"
   },
-  "au-commbank": {
-    "id": "au-commbank",
-    "src": "/assets/bank-logos/au-commbank.svg",
+  "it-intesa": {
+    "id": "it-intesa",
+    "src": "/assets/bank-logos/it-intesa.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 10774,
-    "commonsTitle": "File:Commonwealth Bank Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Commonwealth_Bank_Logo.svg",
+    "bytes": 38188,
+    "commonsTitle": "File:Intesa Sanpaolo - logo (Italy, 2007-).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Intesa_Sanpaolo_-_logo_(Italy,_2007-).svg",
     "license": "Public domain",
-    "website": "https://www.commbank.com.au/"
+    "website": "https://www.intesasanpaolo.com/"
   },
-  "au-anz": {
-    "id": "au-anz",
-    "src": "/assets/bank-logos/au-anz.svg",
+  "it-unicredit": {
+    "id": "it-unicredit",
+    "src": "/assets/bank-logos/it-unicredit.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 5469,
-    "commonsTitle": "File:ANZ-Logo-2009.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:ANZ-Logo-2009.svg",
+    "bytes": 9697,
+    "commonsTitle": "File:Unicredit logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Unicredit_logo.svg",
     "license": "Public domain",
-    "website": "https://www.anz.com.au/"
+    "website": "https://www.unicreditgroup.eu/"
   },
-  "au-westpac": {
-    "id": "au-westpac",
-    "src": "/assets/bank-logos/au-westpac.svg",
+  "jp-mizuho": {
+    "id": "jp-mizuho",
+    "src": "/assets/bank-logos/jp-mizuho.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 8629,
-    "commonsTitle": "File:Westpac logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Westpac_logo.svg",
+    "bytes": 13983,
+    "commonsTitle": "File:Mizuho bank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mizuho_bank_logo.svg",
     "license": "Public domain",
-    "website": "https://www.westpac.com.au/"
+    "website": "https://www.mizuhobank.co.jp/"
   },
   "jp-mufg": {
     "id": "jp-mufg",
@@ -406,16 +417,335 @@
     "license": "Public domain",
     "website": "https://www.smbc.co.jp/"
   },
-  "jp-mizuho": {
-    "id": "jp-mizuho",
-    "src": "/assets/bank-logos/jp-mizuho.svg",
+  "kr-kb": {
+    "id": "kr-kb",
+    "src": "/assets/bank-logos/kr-kb.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 13983,
-    "commonsTitle": "File:Mizuho bank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mizuho_bank_logo.svg",
+    "bytes": 4827,
+    "commonsTitle": "File:KB logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:KB_logo.svg",
     "license": "Public domain",
-    "website": "https://www.mizuhobank.co.jp/"
+    "website": "https://www.kbfng.com/"
+  },
+  "kr-shinhan": {
+    "id": "kr-shinhan",
+    "src": "/assets/bank-logos/kr-shinhan.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 8825,
+    "commonsTitle": "File:Shinhan Bank Logo (ENG).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shinhan_Bank_Logo_(ENG).svg",
+    "license": "Public domain",
+    "website": "https://www.shinhan.com/"
+  },
+  "kw-nbk": {
+    "id": "kw-nbk",
+    "src": "/assets/bank-logos/kw-nbk.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 3540,
+    "commonsTitle": "File:NBK.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:NBK.svg",
+    "license": "Public domain",
+    "website": "https://www.nbk.com/"
+  },
+  "mx-banamex": {
+    "id": "mx-banamex",
+    "src": "/assets/bank-logos/mx-banamex.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 4219,
+    "commonsTitle": "File:Banamex.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banamex.svg",
+    "license": "Public domain",
+    "website": "https://www.banamex.com/"
+  },
+  "my-cimb": {
+    "id": "my-cimb",
+    "src": "/assets/bank-logos/my-cimb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 118506,
+    "commonsTitle": "File:CIMB Group Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CIMB_Group_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.cimb.com/"
+  },
+  "ng-access": {
+    "id": "ng-access",
+    "src": "/assets/bank-logos/ng-access.png",
+    "type": "local_png",
+    "mime": "image/png",
+    "bytes": 2834,
+    "commonsTitle": "File:Accessbank1.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Accessbank1.png",
+    "license": "CC BY-SA 4.0",
+    "website": "https://www.accessbankplc.com/"
+  },
+  "ng-gtbank": {
+    "id": "ng-gtbank",
+    "src": "/assets/bank-logos/ng-gtbank.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 14029,
+    "commonsTitle": "File:Logo GuarantyTrustBank.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_GuarantyTrustBank.svg",
+    "license": "Public domain",
+    "website": "https://www.gtbank.com/"
+  },
+  "nl-abn-amro": {
+    "id": "nl-abn-amro",
+    "src": "/assets/bank-logos/nl-abn-amro.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 2720,
+    "commonsTitle": "File:ABN AMRO logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:ABN_AMRO_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.abnamro.com/"
+  },
+  "no-dnb": {
+    "id": "no-dnb",
+    "src": "/assets/bank-logos/no-dnb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 2835,
+    "commonsTitle": "File:DNB Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DNB_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.dnb.no/"
+  },
+  "nz-bnz": {
+    "id": "nz-bnz",
+    "src": "/assets/bank-logos/nz-bnz.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 3424,
+    "commonsTitle": "File:Bank of New Zealand 2008 new logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_of_New_Zealand_2008_new_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.bnz.co.nz/"
+  },
+  "nz-kiwibank": {
+    "id": "nz-kiwibank",
+    "src": "/assets/bank-logos/nz-kiwibank.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 2083,
+    "commonsTitle": "File:Kiwibank Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kiwibank_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.kiwibank.co.nz/"
+  },
+  "pk-abl": {
+    "id": "pk-abl",
+    "src": "/assets/bank-logos/pk-abl.png",
+    "type": "local_png",
+    "mime": "image/png",
+    "bytes": 16647,
+    "commonsTitle": "File:Allied Bank Limited logo (2022).png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Allied_Bank_Limited_logo_(2022).png",
+    "license": "Public domain",
+    "website": "https://www.abl.com/"
+  },
+  "pk-alfalah": {
+    "id": "pk-alfalah",
+    "src": "/assets/bank-logos/pk-alfalah.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 6979,
+    "commonsTitle": "File:Bank Alfalah Limited logo (2026).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Alfalah_Limited_logo_(2026).svg",
+    "license": "Public domain",
+    "website": "https://www.bankalfalah.com/"
+  },
+  "pk-easypaisa": {
+    "id": "pk-easypaisa",
+    "src": "/assets/bank-logos/pk-easypaisa.png",
+    "type": "local_png",
+    "mime": "image/png",
+    "bytes": 53905,
+    "commonsTitle": "File:Easypaisa Digital Bank logo.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Easypaisa_Digital_Bank_logo.png",
+    "license": "Public domain / Wikimedia Commons",
+    "website": "https://easypaisa.com.pk/"
+  },
+  "pk-faysal": {
+    "id": "pk-faysal",
+    "src": "/assets/bank-logos/pk-faysal.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 30295,
+    "commonsTitle": "File:Faysal Bank Limited logo (2026).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Faysal_Bank_Limited_logo_(2026).svg",
+    "license": "Public domain",
+    "website": "https://www.faysalbank.com/"
+  },
+  "pk-hbl": {
+    "id": "pk-hbl",
+    "src": "/assets/bank-logos/pk-hbl.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 1513,
+    "commonsTitle": "File:Logo of Habib Bank.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_of_Habib_Bank.svg",
+    "license": "Public domain",
+    "website": "https://www.hbl.com/"
+  },
+  "pk-mcb": {
+    "id": "pk-mcb",
+    "src": "/assets/bank-logos/pk-mcb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 2721,
+    "commonsTitle": "File:MCB Bank Limited logo (2026).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MCB_Bank_Limited_logo_(2026).svg",
+    "license": "Public domain",
+    "website": "https://www.mcb.com.pk/"
+  },
+  "pk-meezan": {
+    "id": "pk-meezan",
+    "src": "/assets/bank-logos/pk-meezan.png",
+    "type": "local_png",
+    "mime": "image/png",
+    "bytes": 21967,
+    "commonsTitle": "File:Meezan Bank logo.png",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meezan_Bank_logo.png",
+    "license": "Public domain",
+    "website": "https://www.meezanbank.com/"
+  },
+  "pk-scb": {
+    "id": "pk-scb",
+    "src": "/assets/bank-logos/pk-scb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 5691,
+    "commonsTitle": "File:Standard Chartered (2021).svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standard_Chartered_(2021).svg",
+    "license": "Public domain",
+    "website": "https://www.sc.com/pk/"
+  },
+  "pk-ubl": {
+    "id": "pk-ubl",
+    "src": "/assets/bank-logos/pk-ubl.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 228862,
+    "commonsTitle": "File:United Bank Limited logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:United_Bank_Limited_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.ubldirect.com/"
+  },
+  "pl-pko": {
+    "id": "pl-pko",
+    "src": "/assets/bank-logos/pl-pko.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 5922,
+    "commonsTitle": "File:PKO BP logo 2026.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:PKO_BP_logo_2026.svg",
+    "license": "Public domain",
+    "website": "https://www.pkobp.pl/"
+  },
+  "qa-qnb": {
+    "id": "qa-qnb",
+    "src": "/assets/bank-logos/qa-qnb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 4753,
+    "commonsTitle": "File:QNB Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:QNB_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.qnb.com/"
+  },
+  "sa-alinma": {
+    "id": "sa-alinma",
+    "src": "/assets/bank-logos/sa-alinma.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 38376,
+    "commonsTitle": "File:Alinma Bank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alinma_Bank_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.alinma.com/"
+  },
+  "sa-alrajhi": {
+    "id": "sa-alrajhi",
+    "src": "/assets/bank-logos/sa-alrajhi.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 17673,
+    "commonsTitle": "File:Al Rajhi Bank Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Al_Rajhi_Bank_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.alrajhibank.com.sa/"
+  },
+  "sa-mada": {
+    "id": "sa-mada",
+    "src": "/assets/bank-logos/sa-mada.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 3553,
+    "commonsTitle": "File:Mada Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mada_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.mada.com.sa/"
+  },
+  "sa-riyad": {
+    "id": "sa-riyad",
+    "src": "/assets/bank-logos/sa-riyad.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 43832,
+    "commonsTitle": "File:Riyad Bank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Riyad_Bank_logo.svg",
+    "license": "Public domain",
+    "website": "https://www.riyadbank.com/"
+  },
+  "sa-snb": {
+    "id": "sa-snb",
+    "src": "/assets/bank-logos/sa-snb.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 33613,
+    "commonsTitle": "File:Saudi National Bank Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saudi_National_Bank_Logo.svg",
+    "license": "Public domain",
+    "website": "https://www.alahli.com/"
+  },
+  "sa-stc-pay": {
+    "id": "sa-stc-pay",
+    "src": "/assets/bank-logos/sa-stc-pay.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 4959,
+    "commonsTitle": "File:Stc pay.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stc_pay.svg",
+    "license": "Public domain / Wikimedia Commons",
+    "website": "https://stcpay.com.sa/"
+  },
+  "se-nordea": {
+    "id": "se-nordea",
+    "src": "/assets/bank-logos/se-nordea.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 1915,
+    "commonsTitle": "File:Nordea.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nordea.svg",
+    "license": "Public domain",
+    "website": "https://www.nordea.com/"
+  },
+  "se-swedbank": {
+    "id": "se-swedbank",
+    "src": "/assets/bank-logos/se-swedbank.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 6974,
+    "commonsTitle": "File:Swedbank wordmark.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Swedbank_wordmark.svg",
+    "license": "Public domain",
+    "website": "https://www.swedbank.com/"
   },
   "sg-ocbc": {
     "id": "sg-ocbc",
@@ -439,60 +769,27 @@
     "license": "Public domain",
     "website": "https://www.uobgroup.com/"
   },
-  "id-bca": {
-    "id": "id-bca",
-    "src": "/assets/bank-logos/id-bca.svg",
+  "tr-akbank": {
+    "id": "tr-akbank",
+    "src": "/assets/bank-logos/tr-akbank.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 11569,
-    "commonsTitle": "File:Bank Central Asia.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Central_Asia.svg",
+    "bytes": 1427,
+    "commonsTitle": "File:Akbank logo 2025.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Akbank_logo_2025.svg",
     "license": "Public domain",
-    "website": "https://www.bca.co.id/"
+    "website": "https://www.akbank.com/"
   },
-  "id-mandiri": {
-    "id": "id-mandiri",
-    "src": "/assets/bank-logos/id-mandiri.svg",
+  "tr-garanti": {
+    "id": "tr-garanti",
+    "src": "/assets/bank-logos/tr-garanti.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 7468,
-    "commonsTitle": "File:Bank Mandiri logo 2016.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Mandiri_logo_2016.svg",
-    "license": "Public domain",
-    "website": "https://www.bankmandiri.co.id/"
-  },
-  "id-bri": {
-    "id": "id-bri",
-    "src": "/assets/bank-logos/id-bri.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 15190,
-    "commonsTitle": "File:BRI 2025 (with full name).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BRI_2025_(with_full_name).svg",
-    "license": "Public domain",
-    "website": "https://www.bri.co.id/"
-  },
-  "id-bni": {
-    "id": "id-bni",
-    "src": "/assets/bank-logos/id-bni.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 7509,
-    "commonsTitle": "File:Bank Negara Indonesia logo (2004).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_Negara_Indonesia_logo_(2004).svg",
-    "license": "Public domain",
-    "website": "https://www.bni.co.id/"
-  },
-  "my-cimb": {
-    "id": "my-cimb",
-    "src": "/assets/bank-logos/my-cimb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 118506,
-    "commonsTitle": "File:CIMB Group Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CIMB_Group_Logo.svg",
-    "license": "Public domain",
-    "website": "https://www.cimb.com/"
+    "bytes": 21848,
+    "commonsTitle": "File:Garanti Bankası Logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garanti_Bankas%C4%B1_Logo.svg",
+    "license": "Public domain / Wikidata P154",
+    "website": "https://www.garantibbva.com.tr/"
   },
   "tr-isbank": {
     "id": "tr-isbank",
@@ -505,27 +802,38 @@
     "license": "Public domain",
     "website": "https://www.isbank.com.tr/"
   },
-  "tr-akbank": {
-    "id": "tr-akbank",
-    "src": "/assets/bank-logos/tr-akbank.svg",
+  "us-capitalone": {
+    "id": "us-capitalone",
+    "src": "/assets/bank-logos/us-capitalone.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 1427,
-    "commonsTitle": "File:Akbank logo 2025.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Akbank_logo_2025.svg",
+    "bytes": 3746,
+    "commonsTitle": "File:Capital One logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capital_One_logo.svg",
     "license": "Public domain",
-    "website": "https://www.akbank.com/"
+    "website": "https://www.capitalone.com/"
   },
-  "za-capitec": {
-    "id": "za-capitec",
-    "src": "/assets/bank-logos/za-capitec.svg",
+  "us-chime": {
+    "id": "us-chime",
+    "src": "/assets/bank-logos/us-chime.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 10254,
-    "commonsTitle": "File:Capitec Bank logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capitec_Bank_logo.svg",
+    "bytes": 10768,
+    "commonsTitle": "File:Chime company logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chime_company_logo.svg",
+    "license": "Public domain / Wikidata P154",
+    "website": "https://www.chime.com/"
+  },
+  "us-citi": {
+    "id": "us-citi",
+    "src": "/assets/bank-logos/us-citi.svg",
+    "type": "local_svg",
+    "mime": "image/svg+xml",
+    "bytes": 4747,
+    "commonsTitle": "File:Citibank.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Citibank.svg",
     "license": "Public domain",
-    "website": "https://www.capitecbank.co.za/"
+    "website": "https://www.citi.com/"
   },
   "za-absa": {
     "id": "za-absa",
@@ -538,246 +846,15 @@
     "license": "Public domain",
     "website": "https://www.absa.africa/"
   },
-  "ch-ubs": {
-    "id": "ch-ubs",
-    "src": "/assets/bank-logos/ch-ubs.png",
-    "type": "local_png",
-    "mime": "image/png",
-    "bytes": 12725,
-    "commonsTitle": "File:UBS Logo.png",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:UBS_Logo.png",
-    "license": "Public domain",
-    "website": "https://www.ubs.com/"
-  },
-  "nl-abn-amro": {
-    "id": "nl-abn-amro",
-    "src": "/assets/bank-logos/nl-abn-amro.svg",
+  "za-capitec": {
+    "id": "za-capitec",
+    "src": "/assets/bank-logos/za-capitec.svg",
     "type": "local_svg",
     "mime": "image/svg+xml",
-    "bytes": 2720,
-    "commonsTitle": "File:ABN AMRO logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:ABN_AMRO_logo.svg",
+    "bytes": 10254,
+    "commonsTitle": "File:Capitec Bank logo.svg",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Capitec_Bank_logo.svg",
     "license": "Public domain",
-    "website": "https://www.abnamro.com/"
-  },
-  "es-santander": {
-    "id": "es-santander",
-    "src": "/assets/bank-logos/es-santander.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4461,
-    "commonsTitle": "File:Banco Santander Logotipo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Santander_Logotipo.svg",
-    "license": "Public domain",
-    "website": "https://www.santander.com/"
-  },
-  "it-unicredit": {
-    "id": "it-unicredit",
-    "src": "/assets/bank-logos/it-unicredit.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 9697,
-    "commonsTitle": "File:Unicredit logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Unicredit_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.unicreditgroup.eu/"
-  },
-  "it-intesa": {
-    "id": "it-intesa",
-    "src": "/assets/bank-logos/it-intesa.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 38188,
-    "commonsTitle": "File:Intesa Sanpaolo - logo (Italy, 2007-).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Intesa_Sanpaolo_-_logo_(Italy,_2007-).svg",
-    "license": "Public domain",
-    "website": "https://www.intesasanpaolo.com/"
-  },
-  "se-nordea": {
-    "id": "se-nordea",
-    "src": "/assets/bank-logos/se-nordea.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 1915,
-    "commonsTitle": "File:Nordea.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nordea.svg",
-    "license": "Public domain",
-    "website": "https://www.nordea.com/"
-  },
-  "kr-kb": {
-    "id": "kr-kb",
-    "src": "/assets/bank-logos/kr-kb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4827,
-    "commonsTitle": "File:KB logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:KB_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.kbfng.com/"
-  },
-  "kr-shinhan": {
-    "id": "kr-shinhan",
-    "src": "/assets/bank-logos/kr-shinhan.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 8825,
-    "commonsTitle": "File:Shinhan Bank Logo (ENG).svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shinhan_Bank_Logo_(ENG).svg",
-    "license": "Public domain",
-    "website": "https://www.shinhan.com/"
-  },
-  "br-itau": {
-    "id": "br-itau",
-    "src": "/assets/bank-logos/br-itau.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 9577,
-    "commonsTitle": "File:Banco Itaú logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Ita%C3%BA_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.itau.com.br/"
-  },
-  "eg-nbe": {
-    "id": "eg-nbe",
-    "src": "/assets/bank-logos/eg-nbe.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 114530,
-    "commonsTitle": "File:National Bank of Egypt.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:National_Bank_of_Egypt.svg",
-    "license": "Public domain",
-    "website": "https://www.nbe.com.eg/"
-  },
-  "ng-access": {
-    "id": "ng-access",
-    "src": "/assets/bank-logos/ng-access.png",
-    "type": "local_png",
-    "mime": "image/png",
-    "bytes": 2834,
-    "commonsTitle": "File:Accessbank1.png",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Accessbank1.png",
-    "license": "CC BY-SA 4.0",
-    "website": "https://www.accessbankplc.com/"
-  },
-  "qa-qnb": {
-    "id": "qa-qnb",
-    "src": "/assets/bank-logos/qa-qnb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4753,
-    "commonsTitle": "File:QNB Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:QNB_Logo.svg",
-    "license": "Public domain",
-    "website": "https://www.qnb.com/"
-  },
-  "pl-pko": {
-    "id": "pl-pko",
-    "src": "/assets/bank-logos/pl-pko.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 5922,
-    "commonsTitle": "File:PKO BP logo 2026.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:PKO_BP_logo_2026.svg",
-    "license": "Public domain",
-    "website": "https://www.pkobp.pl/"
-  },
-  "es-bbva": {
-    "id": "es-bbva",
-    "src": "/assets/bank-logos/es-bbva.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 3212,
-    "commonsTitle": "File:BBVA logo 2025.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BBVA_logo_2025.svg",
-    "license": "Public domain",
-    "website": "https://www.bbva.com/"
-  },
-  "se-swedbank": {
-    "id": "se-swedbank",
-    "src": "/assets/bank-logos/se-swedbank.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 6974,
-    "commonsTitle": "File:Swedbank wordmark.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Swedbank_wordmark.svg",
-    "license": "Public domain",
-    "website": "https://www.swedbank.com/"
-  },
-  "no-dnb": {
-    "id": "no-dnb",
-    "src": "/assets/bank-logos/no-dnb.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 2835,
-    "commonsTitle": "File:DNB Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:DNB_Logo.svg",
-    "license": "Public domain",
-    "website": "https://www.dnb.no/"
-  },
-  "mx-banamex": {
-    "id": "mx-banamex",
-    "src": "/assets/bank-logos/mx-banamex.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 4219,
-    "commonsTitle": "File:Banamex.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banamex.svg",
-    "license": "Public domain",
-    "website": "https://www.banamex.com/"
-  },
-  "br-bradesco": {
-    "id": "br-bradesco",
-    "src": "/assets/bank-logos/br-bradesco.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 2434,
-    "commonsTitle": "File:Banco Bradesco logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Banco_Bradesco_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.bradesco.com.br/"
-  },
-  "ng-gtbank": {
-    "id": "ng-gtbank",
-    "src": "/assets/bank-logos/ng-gtbank.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 14029,
-    "commonsTitle": "File:Logo GuarantyTrustBank.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Logo_GuarantyTrustBank.svg",
-    "license": "Public domain",
-    "website": "https://www.gtbank.com/"
-  },
-  "kw-nbk": {
-    "id": "kw-nbk",
-    "src": "/assets/bank-logos/kw-nbk.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 3540,
-    "commonsTitle": "File:NBK.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:NBK.svg",
-    "license": "Public domain",
-    "website": "https://www.nbk.com/"
-  },
-  "nz-kiwibank": {
-    "id": "nz-kiwibank",
-    "src": "/assets/bank-logos/nz-kiwibank.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 2083,
-    "commonsTitle": "File:Kiwibank Logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kiwibank_Logo.svg",
-    "license": "Public domain",
-    "website": "https://www.kiwibank.co.nz/"
-  },
-  "nz-bnz": {
-    "id": "nz-bnz",
-    "src": "/assets/bank-logos/nz-bnz.svg",
-    "type": "local_svg",
-    "mime": "image/svg+xml",
-    "bytes": 3424,
-    "commonsTitle": "File:Bank of New Zealand 2008 new logo.svg",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bank_of_New_Zealand_2008_new_logo.svg",
-    "license": "Public domain",
-    "website": "https://www.bnz.co.nz/"
+    "website": "https://www.capitecbank.co.za/"
   }
 }

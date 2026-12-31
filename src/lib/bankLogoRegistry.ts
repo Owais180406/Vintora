@@ -212,7 +212,7 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   pending('pk-bahl', 'BAHL', 'PK', 'Bank Al Habib', 'commercial_bank', 'BAH', 'https://www.bankalhabib.com/', ['bank_transfer', 'ibft', 'raast'], 'Official vector logo requires Bank Al Habib brand kit authorization.'),
   pending('pk-askari', 'ASKARI', 'PK', 'Askari Bank', 'commercial_bank', 'AKBL', 'https://www.askaribank.com/', ['bank_transfer', 'ibft', 'raast'], 'Official vector logo requires Askari Bank brand authorization.'),
   pending('pk-nbp', 'NBP', 'PK', 'National Bank of Pakistan (NBP)', 'government_bank', 'NBP', 'https://www.nbp.com.pk/', ['bank_transfer', 'ibft', 'raast'], 'Official vector logo requires National Bank of Pakistan brand authorization.'),
-  pending('pk-easypaisa', 'EASYPAISA', 'PK', 'Easypaisa', 'mobile_wallet', 'EP', 'https://easypaisa.com.pk/', ['wallet', 'merchant_api'], 'Official logo requires Easypaisa / Telenor Microfinance Bank merchant brand kit.'),
+  local('pk-easypaisa', 'EASYPAISA', 'PK', 'Easypaisa', 'mobile_wallet', '/assets/bank-logos/pk-easypaisa.png', 'local_png', 'File:Easypaisa Digital Bank logo.png', 'Public domain / Wikimedia Commons', 'https://easypaisa.com.pk/', ['wallet', 'merchant_api']),
   pending('pk-jazzcash', 'JAZZCASH', 'PK', 'JazzCash', 'mobile_wallet', 'JC', 'https://www.jazzcash.com.pk/', ['wallet', 'merchant_api'], 'Official logo requires JazzCash merchant brand kit authorization.'),
   pending('pk-sadapay', 'SADAPAY', 'PK', 'SadaPay', 'digital_bank', 'SP', 'https://www.sadapay.pk/', ['wallet', 'debit_card'], 'Official logo requires SadaPay press/brand kit authorization.'),
   pending('pk-nayapay', 'NAYAPAY', 'PK', 'NayaPay', 'digital_bank', 'NP', 'https://www.nayapay.com/', ['wallet', 'debit_card'], 'Official logo requires NayaPay brand kit authorization.'),
@@ -239,7 +239,7 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   local('us-citi', 'CITI', 'US', 'Citibank', 'commercial_bank', '/assets/bank-logos/us-citi.svg', 'local_svg', 'File:Citibank.svg', 'Public domain', 'https://www.citi.com/', ['bank_transfer', 'ach', 'wire']),
   local('us-capitalone', 'CAPITALONE', 'US', 'Capital One', 'commercial_bank', '/assets/bank-logos/us-capitalone.svg', 'local_svg', 'File:Capital One logo.svg', 'Public domain', 'https://www.capitalone.com/', ['bank_transfer', 'ach', 'wire']),
   si('us-goldman', 'GOLDMAN', 'US', 'Goldman Sachs / Marcus', 'private_bank', 'goldmansachs', '#7399C6', 'https://www.marcus.com/', ['bank_transfer', 'ach']),
-  pending('us-chime', 'CHIME', 'US', 'Chime', 'neobank', 'CHM', 'https://www.chime.com/', ['ach', 'debit_card'], 'Official logo requires Chime brand guideline kit authorization.'),
+  local('us-chime', 'CHIME', 'US', 'Chime', 'neobank', '/assets/bank-logos/us-chime.svg', 'local_svg', 'File:Chime company logo.svg', 'Public domain / Wikidata P154', 'https://www.chime.com/', ['ach', 'debit_card']),
   si('us-zelle', 'ZELLE', 'US', 'Zelle', 'instant_payment', 'zelle', '#6D1ED4', 'https://www.zellepay.com/', ['instant_payment']),
   si('us-venmo', 'VENMO_BIZ', 'US', 'Venmo', 'mobile_wallet', 'venmo', '#008CFF', 'https://venmo.com/', ['wallet', 'business_checkout']),
   si('us-cashapp', 'CASHAPP_BIZ', 'US', 'Cash App', 'mobile_wallet', 'cashapp', '#00C244', 'https://cash.app/', ['wallet', 'cash_app_pay']),
@@ -275,7 +275,7 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   local('sa-alinma', 'ALINMA', 'SA', 'Alinma Bank', 'islamic_bank', '/assets/bank-logos/sa-alinma.svg', 'local_svg', 'File:Alinma Bank logo.svg', 'Public domain', 'https://www.alinma.com/', ['bank_transfer', 'sarie']),
   local('sa-mada', 'MADA', 'SA', 'mada (Saudi Payments)', 'card_network', '/assets/bank-logos/sa-mada.svg', 'local_svg', 'File:Mada Logo.svg', 'Public domain', 'https://www.mada.com.sa/', ['debit_card', 'instant_payment']),
   pending('sa-stc-bank', 'STC_BANK', 'SA', 'STC Bank', 'digital_bank', 'STCB', 'https://www.stcbank.com.sa/', ['digital_bank', 'sarie'], 'Official logo requires STC Bank brand kit authorization.'),
-  pending('sa-stc-pay', 'STC_PAY', 'SA', 'STC Pay', 'mobile_wallet', 'STCP', 'https://www.stcpay.com.sa/', ['wallet'], 'Official logo requires STC Pay merchant brand authorization.'),
+  local('sa-stc-pay', 'STC_PAY', 'SA', 'STC Pay', 'mobile_wallet', '/assets/bank-logos/sa-stc-pay.svg', 'local_svg', 'File:Stc pay.svg', 'Public domain / Wikimedia Commons', 'https://stcpay.com.sa/', ['wallet']),
 
   // ===================== GERMANY (DE) =====================
   si('de-deutsche-bank', 'DEUTSCHE_BANK', 'DE', 'Deutsche Bank', 'commercial_bank', 'deutschebank', '#0018A8', 'https://www.db.com/', ['bank_transfer', 'sepa']),
@@ -295,7 +295,7 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   local('ca-scotiabank', 'SCOTIABANK', 'CA', 'Scotiabank', 'commercial_bank', '/assets/bank-logos/ca-scotiabank.svg', 'local_svg', 'File:Scotiabank logo.svg', 'Public domain', 'https://www.scotiabank.com/', ['bank_transfer', 'eft', 'wire']),
   local('ca-bmo', 'BMO', 'CA', 'Bank of Montreal (BMO)', 'commercial_bank', '/assets/bank-logos/ca-bmo.svg', 'local_svg', 'File:BMO Logo.svg', 'Public domain', 'https://www.bmo.com/', ['bank_transfer', 'eft', 'wire']),
   pending('ca-cibc', 'CIBC', 'CA', 'CIBC', 'commercial_bank', 'CIBC', 'https://www.cibc.com/', ['bank_transfer', 'eft', 'wire'], 'Official vector logo requires CIBC brand portal authorization.'),
-  pending('ca-interac', 'INTERAC', 'CA', 'Interac e-Transfer / Online', 'instant_payment', 'INT', 'https://www.interac.ca/', ['instant_payment', 'eft'], 'Official Interac logo requires Interac merchant brand approval.'),
+  local('ca-interac', 'INTERAC', 'CA', 'Interac e-Transfer / Online', 'instant_payment', '/assets/bank-logos/ca-interac.svg', 'local_svg', 'File:InteracLogo.svg', 'Public domain / Wikimedia Commons', 'https://www.interac.ca/', ['instant_payment', 'eft']),
 
   // ===================== AUSTRALIA (AU) =====================
   local('au-commbank', 'CBA', 'AU', 'Commonwealth Bank (CommBank)', 'commercial_bank', '/assets/bank-logos/au-commbank.svg', 'local_svg', 'File:Commonwealth Bank Logo.svg', 'Public domain', 'https://www.commbank.com.au/', ['bank_transfer', 'npp', 'payid']),
@@ -315,7 +315,7 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   // ===================== CHINA (CN) =====================
   si('cn-alipay', 'ALIPAY', 'CN', 'Alipay', 'mobile_wallet', 'alipay', '#1677FF', 'https://www.alipay.com/', ['wallet', 'cross_border']),
   si('cn-wechat', 'WECHAT_PAY', 'CN', 'WeChat Pay', 'mobile_wallet', 'wechat', '#07C160', 'https://pay.weixin.qq.com/', ['wallet', 'cross_border']),
-  pending('cn-unionpay', 'UNIONPAY', 'CN', 'UnionPay', 'card_network', 'CUP', 'https://www.unionpayintl.com/', ['cards'], 'Official UnionPay logo requires UnionPay International brand license.'),
+  local('cn-unionpay', 'UNIONPAY', 'CN', 'UnionPay', 'card_network', '/assets/bank-logos/cn-unionpay.svg', 'local_svg', 'File:UnionPay logo.svg', 'Public domain / Wikidata P154', 'https://www.unionpayintl.com/', ['cards']),
 
   // ===================== BRAZIL (BR) =====================
   si('br-nubank', 'NUBANK', 'BR', 'Nubank', 'neobank', 'nubank', '#820AD1', 'https://nubank.com.br/', ['digital_bank', 'pix']),
@@ -347,13 +347,13 @@ export const BANK_INSTITUTIONS: BankInstitutionRecord[] = [
   pending('id-qris', 'QRIS', 'ID', 'QRIS (National QR Standard)', 'instant_payment', 'QRIS', 'https://www.bi.go.id/', ['qris', 'instant_payment'], 'Official QRIS mark requires Bank Indonesia / ASPI merchant kit.'),
 
   // ===================== BANGLADESH (BD) =====================
-  pending('bd-bkash', 'BKASH', 'BD', 'bKash', 'mobile_wallet', 'BK', 'https://www.bkash.com/', ['wallet', 'merchant_api'], 'Official logo requires bKash merchant brand authorization.'),
+  local('bd-bkash', 'BKASH', 'BD', 'bKash', 'mobile_wallet', '/assets/bank-logos/bd-bkash.svg', 'local_svg', 'File:BKash Logo (bangla).svg', 'Public domain / Wikimedia Commons', 'https://www.bkash.com/', ['wallet', 'merchant_api']),
   pending('bd-nagad', 'NAGAD', 'BD', 'Nagad', 'mobile_wallet', 'NG', 'https://nagad.com.bd/', ['wallet', 'merchant_api'], 'Official logo requires Nagad merchant brand authorization.'),
 
   // ===================== TURKEY (TR) =====================
   local('tr-isbank', 'ISBANK', 'TR', 'Türkiye İş Bankası', 'commercial_bank', '/assets/bank-logos/tr-isbank.svg', 'local_svg', 'File:Türkiye İş Bankası logo.svg', 'Public domain', 'https://www.isbank.com.tr/', ['bank_transfer', 'fast', 'eft']),
   local('tr-akbank', 'AKBANK', 'TR', 'Akbank', 'private_bank', '/assets/bank-logos/tr-akbank.svg', 'local_svg', 'File:Akbank logo 2025.svg', 'Public domain', 'https://www.akbank.com/', ['bank_transfer', 'fast', 'eft']),
-  pending('tr-garanti', 'GARANTI', 'TR', 'Garanti BBVA', 'private_bank', 'GBBV', 'https://www.garantibbva.com.tr/', ['bank_transfer', 'fast', 'eft'], 'Official logo requires Garanti BBVA brand authorization.'),
+  local('tr-garanti', 'GARANTI', 'TR', 'Garanti BBVA', 'private_bank', '/assets/bank-logos/tr-garanti.svg', 'local_svg', 'File:Garanti Bankası Logo.svg', 'Public domain / Wikidata P154', 'https://www.garantibbva.com.tr/', ['bank_transfer', 'fast', 'eft']),
 
   // ===================== SOUTH AFRICA (ZA) =====================
   local('za-capitec', 'CAPITEC', 'ZA', 'Capitec Bank', 'commercial_bank', '/assets/bank-logos/za-capitec.svg', 'local_svg', 'File:Capitec Bank logo.svg', 'Public domain', 'https://www.capitecbank.co.za/', ['bank_transfer', 'eft', 'payshap']),
