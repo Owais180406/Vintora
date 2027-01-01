@@ -218,13 +218,28 @@
   }
 
   .vintora-gold-text {
+    color: #DFC08A;
     background: linear-gradient(125deg, #AD8346 0%, #F0D9AA 42%, #CFA96C 68%, #9B743B 100%);
     background-origin: border-box;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    color: transparent;
+  }
+
+  @supports (-webkit-background-clip: text) or (background-clip: text) {
+    .vintora-gold-text {
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+    }
+  }
+
+  @media print {
+    .vintora-gold-text {
+      background: none !important;
+      color: #76532A !important;
+      -webkit-text-fill-color: #76532A !important;
+    }
   }
 
   /* Luxury Skeleton Shimmer */
@@ -748,8 +763,9 @@
   line-height: 0.84;
   display: inline-block;
   vertical-align: -0.06em;
-  padding-left: 0.08em;
-  padding-right: 0.16em;
+  padding-left: 0.12em;
+  padding-right: 0.18em;
+  overflow: visible;
   white-space: nowrap;
   color: inherit;
 }

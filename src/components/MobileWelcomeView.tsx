@@ -48,7 +48,7 @@ export function MobileWelcomeView({
         onExploreSlide={onExploreSlide}
         topOverlay={
           <>
-            <VintoraLogo tone="gold" size="md" />
+            <VintoraLogo tone="gold" size="md" alignLeft />
             <span className="text-[11px] font-medium text-[#E7CE9F] inline-flex items-center gap-1.5 shrink-0 tracking-[0.06em]">
               <Globe className="w-3.5 h-3.5" />
               {countryCode}

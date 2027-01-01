@@ -129,7 +129,6 @@ export function VintoraOpeningExperience({
               <VintoraLogo
                 tone="gold"
                 size="xl"
-                className="text-[54px] sm:text-[72px] md:text-[84px]"
               />
               {/* Soft metallic light sweep across the wordmark */}
               {!prefersReduced && (

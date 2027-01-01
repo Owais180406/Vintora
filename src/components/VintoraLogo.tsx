@@ -2,16 +2,18 @@ import { Fragment, type ReactNode } from 'react';
 
 interface VintoraLogoProps {
   tone?: 'gold' | 'light' | 'dark';
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: '2xs' | 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   alignLeft?: boolean;
   className?: string;
 }
 
 const SIZE_CLASSES: Record<NonNullable<VintoraLogoProps['size']>, string> = {
-  sm: 'text-[28px] leading-[1.24]',
-  md: 'text-[32px] sm:text-[34px] leading-[1.24]',
+  '2xs': 'text-[16px] leading-[1.32]',
+  xs: 'text-[18px] sm:text-[20px] leading-[1.3]',
+  sm: 'text-[24px] sm:text-[28px] leading-[1.26]',
+  md: 'text-[30px] sm:text-[34px] leading-[1.24]',
   lg: 'text-[44px] sm:text-[56px] leading-[1.2]',
-  xl: 'text-[60px] sm:text-[80px] leading-[1.18]',
+  xl: 'text-[54px] sm:text-[72px] md:text-[84px] leading-[1.18]',
 };
 
 const TONE_CLASSES: Record<NonNullable<VintoraLogoProps['tone']>, string> = {
@@ -29,8 +31,8 @@ export function VintoraLogo({
   return (
     <span
       aria-label="VINTORA"
-      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] normal-case tracking-[0.015em] whitespace-nowrap shrink-0 pl-[0.46em] pr-[0.34em] pt-[0.16em] pb-[0.2em] overflow-visible ${
-        alignLeft ? 'ml-0 -translate-x-[0.08em]' : ''
+      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] normal-case tracking-[0.015em] whitespace-nowrap shrink-0 pl-[0.32em] pr-[0.28em] pt-[0.14em] pb-[0.2em] overflow-visible ${
+        alignLeft ? '-ml-[0.24em]' : ''
       } ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
     >
       <span aria-hidden="true">Vintora</span>

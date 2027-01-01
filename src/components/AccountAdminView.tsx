@@ -434,7 +434,7 @@ export function AccountAdminView({
       <div className="vintora-ambient-espresso border-b border-[#C9A46B]/25">
         <div className="vintora-container py-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <VintoraLogo tone="gold" size="sm" alignLeft />
               <p className="vintora-kicker-gold capitalize">Account · {user.role}</p>
             </div>

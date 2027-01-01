@@ -13,9 +13,11 @@ Builds a clean, secret-free, proxy-safe downloadable archive of VINTORA:
   images at crisp visual fidelity and full resolution.
 - Runs full CRC, path, size, and secret-non-leak verification before finishing.
 """
+import argparse
 import hashlib
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -23,8 +25,7 @@ import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / 'public' / 'downloads'
-ZIP_PATH = OUT_DIR / 'VINTORA_COMPLETE_PROJECT.zip'
-TMP_ZIP_PATH = OUT_DIR / '.VINTORA_COMPLETE_PROJECT.zip.tmp'
+DEFAULT_ZIP_NAME = 'VINTORA_COMPLETE_PROJECT.zip'
 
 # Cloud Run non-streaming HTTP/1.1 proxy cap is 32 MiB (33,554,432 bytes).
 # Keep strict headroom so downloads never trigger HTTP 500 through HTTPS proxies.
@@ -54,7 +55,9 @@ REQUIRED_FILES = [
     'VINTORA/railway.json',
     'VINTORA/tsconfig.json',
     'VINTORA/vite.config.ts',
+    'VINTORA/index.html',
     'VINTORA/src/App.tsx',
+    'VINTORA/src/components/VintoraLogo.tsx',
     'VINTORA/src/lib/env.ts',
     'VINTORA/src/lib/apiClient.ts',
     'VINTORA/src/db/index.ts',
@@ -99,7 +102,11 @@ def optimize_jpeg_copy(src: pathlib.Path, tmp_dir: pathlib.Path, has_convert: bo
     return src
 
 
-def build_zip() -> None:
+def build_zip(zip_name: str = DEFAULT_ZIP_NAME) -> None:
+    if not re.fullmatch(r'[A-Za-z0-9._-]+\.zip', zip_name):
+        raise ValueError(f'Unsafe zip filename: {zip_name}')
+    zip_path = OUT_DIR / zip_name
+    tmp_zip_path = OUT_DIR / f'.{zip_name}.tmp'
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     has_convert = shutil.which('convert') is not None
     active_secrets = [
@@ -114,7 +121,7 @@ def build_zip() -> None:
 
     with tempfile.TemporaryDirectory(prefix='vintora_zip_stage_') as tmp_str:
         tmp_dir = pathlib.Path(tmp_str)
-        with zipfile.ZipFile(TMP_ZIP_PATH, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        with zipfile.ZipFile(tmp_zip_path, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for dirpath, dirnames, filenames in os.walk(ROOT):
                 rel_dir = pathlib.Path(dirpath).relative_to(ROOT)
                 dirnames[:] = sorted(d for d in dirnames if not should_skip_dir(rel_dir, d))
@@ -139,7 +146,7 @@ def build_zip() -> None:
                     file_count += 1
 
     # Verify archive integrity, exclusions, size ceiling, and zero secret leaks
-    with zipfile.ZipFile(TMP_ZIP_PATH, 'r') as zf:
+    with zipfile.ZipFile(tmp_zip_path, 'r') as zf:
         bad = zf.testzip()
         if bad is not None:
             raise RuntimeError(f'Corrupt zip entry detected: {bad}')
@@ -183,18 +190,18 @@ def build_zip() -> None:
         bank_logos = [n for n in names if n.startswith('VINTORA/public/assets/bank-logos/')]
         app_images = [n for n in names if n.startswith('VINTORA/src/assets/images/')]
 
-    final_size = TMP_ZIP_PATH.stat().st_size
+    final_size = tmp_zip_path.stat().st_size
     if final_size > MAX_PROXY_SAFE_BYTES:
         raise RuntimeError(
             f'Archive size {final_size} bytes exceeds safe proxy limit {MAX_PROXY_SAFE_BYTES} bytes!'
         )
 
     # Atomic replace + readable permissions (0644)
-    os.chmod(TMP_ZIP_PATH, 0o644)
-    os.replace(TMP_ZIP_PATH, ZIP_PATH)
+    os.chmod(tmp_zip_path, 0o644)
+    os.replace(tmp_zip_path, zip_path)
 
-    sha256 = hashlib.sha256(ZIP_PATH.read_bytes()).hexdigest()
-    print(f'ZIP_OK path={ZIP_PATH.relative_to(ROOT)}')
+    sha256 = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    print(f'ZIP_OK path={zip_path.relative_to(ROOT)}')
     print(f'FILES={file_count} APP_IMAGES={len(app_images)} BANK_LOGOS={len(bank_logos)}')
     print(f'IMAGES_BEFORE_MB={orig_img_bytes/1048576:.2f} IMAGES_AFTER_MB={packed_img_bytes/1048576:.2f}')
     print(f'SIZE_BYTES={final_size} SIZE_MIB={final_size/1048576:.2f} LIMIT_MIB={MAX_PROXY_SAFE_BYTES/1048576:.2f}')
@@ -203,4 +210,7 @@ def build_zip() -> None:
 
 
 if __name__ == '__main__':
-    build_zip()
+    parser = argparse.ArgumentParser(description='Build VINTORA downloadable project ZIP.')
+    parser.add_argument('--name', default=DEFAULT_ZIP_NAME, help='Output zip filename inside public/downloads/')
+    args = parser.parse_args()
+    build_zip(args.name)

@@ -377,7 +377,7 @@ export function CheckoutView({
         <div className="vintora-container py-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <VintoraLogo tone="gold" size="sm" alignLeft />
                 <p className="vintora-kicker-gold">6-Step Verified Checkout</p>
               </div>

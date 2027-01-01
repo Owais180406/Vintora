@@ -114,7 +114,7 @@ export function NewsletterFooter({
             className="inline-flex items-center text-left focus:outline-none overflow-visible max-w-full"
             aria-label="Vintora Home"
           >
-            <VintoraLogo tone="gold" size="lg" />
+            <VintoraLogo tone="gold" size="lg" alignLeft />
           </button>
           <p className="text-xs text-[#B5A796] leading-relaxed max-w-xs">
             A global editorial marketplace connecting independent workshops, luxury houses, local grocers, and kitchens with discerning buyers worldwide.

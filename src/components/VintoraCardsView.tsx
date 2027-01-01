@@ -619,7 +619,7 @@ export function VintoraCardsView({
           {/* Header Row */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-white/10">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-3 -ml-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft />
                 <span className="h-3.5 w-[1px] bg-[#C9A46B]/40" aria-hidden="true" />
                 <span className="text-[11px] uppercase tracking-[0.22em] text-[#CBBFAE]">

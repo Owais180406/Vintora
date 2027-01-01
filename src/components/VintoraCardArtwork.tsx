@@ -521,12 +521,12 @@ export function CardArtwork({
 
             {/* Top Row: Connected cursive VINTORA wordmark + Edition + Contactless */}
             <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="-ml-2.5 -mt-1.5">
+              <div className="-mt-1">
                 <VintoraLogo
                   tone={isPremium ? 'gold' : 'light'}
-                  size="sm"
+                  size="md"
                   alignLeft
-                  className="text-[28px] sm:text-[34px] drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
+                  className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
                 />
               </div>
 
@@ -687,7 +687,7 @@ export function CardArtwork({
             {/* Footer line */}
             <div className="px-5 sm:px-6 pb-4 sm:pb-5 flex items-center justify-between gap-2 text-[9px] text-[#B8AFA4]">
               <span className="inline-flex items-center gap-1.5">
-                <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft className="text-[18px] -ml-2" />
+                <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="xs" alignLeft />
               </span>
               <span className="uppercase tracking-[0.18em] text-[8.5px]">
                 {isPremium ? 'Premium Edition' : 'Standard Edition'} · Issuer Pending

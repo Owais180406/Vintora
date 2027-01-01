@@ -3601,11 +3601,30 @@ app.patch('/api/admin/brands/:id', requireAuth, async (req: AuthRequest, res: Re
   }
 });
 
-// Verified streaming project archive download (strict path confinement, zero RAM buffering)
+// Verified streaming project archive downloads (strict allowlist + path confinement, zero RAM buffering)
 const PROJECT_ZIP_FILENAME = 'VINTORA_COMPLETE_PROJECT.zip';
-const handleProjectZipDownload = async (req: Request, res: Response) => {
+const UPDATED_PROJECT_ZIP_FILENAME = 'VINTORA_COMPLETE_UPDATED_PROJECT.zip';
+const ALLOWED_ZIP_FILES = new Map<string, string>([
+  [PROJECT_ZIP_FILENAME, PROJECT_ZIP_FILENAME],
+  [UPDATED_PROJECT_ZIP_FILENAME, UPDATED_PROJECT_ZIP_FILENAME],
+]);
+
+const createProjectZipHandler = (defaultFilename: string) => async (req: Request, res: Response) => {
+  const requestedQuery = typeof req.query.file === 'string' ? req.query.file.toLowerCase() : '';
+  const requestedName =
+    requestedQuery === 'updated'
+      ? UPDATED_PROJECT_ZIP_FILENAME
+      : requestedQuery === 'base'
+        ? PROJECT_ZIP_FILENAME
+        : defaultFilename;
+  const safeFilename = ALLOWED_ZIP_FILES.get(requestedName);
+  if (!safeFilename) {
+    res.status(400).json({ error: 'Invalid archive requested.' });
+    return;
+  }
+
   const downloadsDir = path.resolve(__dirname, 'public', 'downloads');
-  const resolvedPath = path.resolve(downloadsDir, PROJECT_ZIP_FILENAME);
+  const resolvedPath = path.resolve(downloadsDir, safeFilename);
 
   if (!resolvedPath.startsWith(downloadsDir + path.sep)) {
     res.status(400).json({ error: 'Invalid download path.' });
@@ -3622,7 +3641,7 @@ const handleProjectZipDownload = async (req: Request, res: Response) => {
 
     res.status(200);
     res.setHeader('Content-Type', 'application/zip');
-    res.setHeader('Content-Disposition', `attachment; filename="${PROJECT_ZIP_FILENAME}"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${safeFilename}"`);
     res.setHeader('Content-Length', String(stat.size));
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
@@ -3664,10 +3683,15 @@ const handleProjectZipDownload = async (req: Request, res: Response) => {
   }
 };
 
+const handleProjectZipDownload = createProjectZipHandler(PROJECT_ZIP_FILENAME);
+const handleUpdatedProjectZipDownload = createProjectZipHandler(UPDATED_PROJECT_ZIP_FILENAME);
+
 app.get('/downloads/VINTORA_COMPLETE_PROJECT.zip', handleProjectZipDownload);
 app.head('/downloads/VINTORA_COMPLETE_PROJECT.zip', handleProjectZipDownload);
-app.get('/api/project/download', handleProjectZipDownload);
-app.head('/api/project/download', handleProjectZipDownload);
+app.get('/downloads/VINTORA_COMPLETE_UPDATED_PROJECT.zip', handleUpdatedProjectZipDownload);
+app.head('/downloads/VINTORA_COMPLETE_UPDATED_PROJECT.zip', handleUpdatedProjectZipDownload);
+app.get('/api/project/download', handleUpdatedProjectZipDownload);
+app.head('/api/project/download', handleUpdatedProjectZipDownload);
 
 // Return clean JSON 404 & error responses for unknown or failing /api/* requests
 // so API clients never receive SPA index.html or raw stack traces.

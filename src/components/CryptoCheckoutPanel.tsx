@@ -317,9 +317,10 @@ export function CryptoCheckoutPanel({
         <div className="flex items-center gap-2">
           <Coins className="w-4 h-4 text-[#8A653A] dark:text-[#DFC08A]" />
           <div>
-            <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC] flex items-center gap-1.5">
-              Non-Custodial Cryptocurrency Checkout
-              <VintoraLogo tone="gold" size="sm" className="text-[18px] pl-[0.2em] pr-[0.16em] py-0" />
+            <p className="font-semibold text-[#16120F] dark:text-[#F7F3EC] flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <span>Non-Custodial Cryptocurrency Checkout</span>
+              <VintoraLogo tone="dark" size="xs" className="dark:hidden" />
+              <VintoraLogo tone="gold" size="xs" className="hidden dark:inline-block" />
             </p>
             <p className="text-[11px] text-[#706256] dark:text-[#A89A8A]">
               Zero private keys or seed phrases collected · Verified provider callbacks only
