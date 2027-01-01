@@ -598,7 +598,7 @@ export function VintoraCardsView({
     >
       {/* Ultra-Luxury Studio Hero Stage */}
       <section
-        className="relative rounded-[12px] overflow-hidden text-[#F7F3EC] border border-[#C9A46B]/30 shadow-[0_28px_70px_-24px_rgba(12,9,7,0.65)]"
+        className="relative rounded-[12px] overflow-x-clip text-[#F7F3EC] border border-[#C9A46B]/30 shadow-[0_28px_70px_-24px_rgba(12,9,7,0.65)]"
         style={{
           background: isPremium
             ? 'radial-gradient(ellipse 75% 65% at 24% 48%, rgba(223,192,138,0.14), transparent 62%), radial-gradient(ellipse 65% 60% at 88% 12%, rgba(92,38,44,0.22), transparent 60%), linear-gradient(150deg, #0D0B09 0%, #15110E 48%, #090807 100%)'
@@ -608,7 +608,7 @@ export function VintoraCardsView({
         {/* Top brushed metallic hairline */}
         <div
           aria-hidden="true"
-          className={`h-[1px] w-full ${
+          className={`h-[1px] w-full rounded-t-[12px] ${
             isPremium
               ? 'bg-gradient-to-r from-transparent via-[#E7CA94]/70 to-transparent'
               : 'bg-gradient-to-r from-transparent via-[#CFD4DA]/50 to-transparent'
@@ -626,7 +626,7 @@ export function VintoraCardsView({
                   Private Card Atelier
                 </span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl tracking-tight text-[#F7F3EC]">
+              <h2 className="font-display text-3xl sm:text-4xl leading-[1.2] tracking-tight text-[#F7F3EC]">
                 <VintoraWordmark /> Cards
               </h2>
               <p className="text-xs sm:text-sm text-[#BEB3A4] max-w-xl leading-relaxed">
@@ -688,7 +688,7 @@ export function VintoraCardsView({
               transition={{ duration: 0.32, ease: VINTORA_EASE }}
               className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
             >
-              <div className="lg:col-span-6 xl:col-span-7 py-2 space-y-4">
+              <div className="lg:col-span-6 xl:col-span-7 py-2 space-y-4 min-w-0">
                 <AnimatePresence mode="wait">
                   {cardDisplayMode === 'cinema' ? (
                     <motion.div
@@ -778,27 +778,40 @@ export function VintoraCardsView({
                 </div>
               </div>
 
-              <div className="lg:col-span-6 xl:col-span-5 space-y-6">
-                <div className="space-y-2.5">
-                  <p className="text-[11px] uppercase tracking-[0.2em] text-[#CBBFAE]">
-                    {isPremium ? 'Flagship Edition' : 'Signature Edition'}
+              <div className="lg:col-span-6 xl:col-span-5 space-y-6 min-w-0">
+                <div className="space-y-3 min-w-0">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium uppercase tracking-[0.18em] leading-[1.5] text-[#CBBFAE]">
+                    <span className="whitespace-nowrap">
+                      {isPremium ? 'Flagship Edition' : 'Signature Edition'}
+                    </span>
+                    <span aria-hidden="true" className="text-[#C9A46B]/70">
+                      ·
+                    </span>
                     {activeApp ? (
-                      <>
-                        {' · '}
-                        <span className={statusTextClasses(activeApp.status)}>
-                          {activeApp.statusLabel}
-                        </span>
-                      </>
+                      <span className={`whitespace-nowrap ${statusTextClasses(activeApp.status)}`}>
+                        {activeApp.statusLabel}
+                      </span>
                     ) : (
-                      ' · Preview'
+                      <span className="whitespace-nowrap">Preview</span>
                     )}
                   </p>
                   <h3
-                    className={`font-display text-3xl sm:text-4xl tracking-tight ${
-                      isPremium ? 'vintora-gold-text' : 'text-[#F1F3F5]'
-                    }`}
+                    aria-label={activeSpec.name}
+                    className="flex flex-col items-start gap-1.5 min-w-0 overflow-visible"
                   >
-                    {renderVintoraText(activeSpec.name)}
+                    <VintoraLogo
+                      tone={isPremium ? 'gold' : 'light'}
+                      size="lg"
+                      alignLeft
+                      className="max-w-full"
+                    />
+                    <span
+                      className={`font-display text-[26px] sm:text-[32px] lg:text-[36px] leading-[1.14] tracking-[0.06em] uppercase ${
+                        isPremium ? 'vintora-gold-text' : 'text-[#F1F3F5]'
+                      }`}
+                    >
+                      {isPremium ? 'Premium' : 'Standard'}
+                    </span>
                   </h3>
                   <p className="text-sm text-[#CFC4B5] leading-relaxed">{activeSpec.tagline}</p>
                 </div>

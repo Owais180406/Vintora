@@ -268,7 +268,6 @@ export function AuthEntryScreen({
           <VintoraLogo
             tone="gold"
             size={mode === 'entry' ? 'lg' : 'md'}
-            className={mode === 'entry' ? 'lg:-ml-[0.24em]' : ''}
           />
         </div>
         {tab === 'welcome' && (

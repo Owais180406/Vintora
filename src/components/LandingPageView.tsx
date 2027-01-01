@@ -27,7 +27,7 @@ import {
 } from './MotionPrimitives.tsx';
 import { COUNTRY_LIST, getCountryConfig } from '../lib/commerceConfig.ts';
 import { formatMoney } from '../lib/currency.ts';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, safeReadJson } from '../lib/apiClient.ts';
 import type {
   BrandTier,
   CategoryView,
@@ -175,8 +175,8 @@ export function LandingPageView({
   useEffect(() => {
     let active = true;
     Promise.all([
-      apiFetch(`/api/fresh?country=${encodeURIComponent(countryCode)}`).then((r) => (r.ok ? r.json() : null)),
-      apiFetch(`/api/food?country=${encodeURIComponent(countryCode)}`).then((r) => (r.ok ? r.json() : null)),
+      apiFetch(`/api/fresh?country=${encodeURIComponent(countryCode)}`).then((r) => (r.ok ? safeReadJson<{ stores?: FreshStoreView[] }>(r) : null)),
+      apiFetch(`/api/food?country=${encodeURIComponent(countryCode)}`).then((r) => (r.ok ? safeReadJson<{ restaurants?: FoodRestaurantView[] }>(r) : null)),
     ])
       .then(([freshData, foodData]) => {
         if (!active) return;
@@ -192,8 +192,8 @@ export function LandingPageView({
   useEffect(() => {
     let active = true;
     Promise.all([
-      apiFetch('/api/reviews/recent').then((r) => (r.ok ? r.json() : null)),
-      apiFetch('/api/sellers').then((r) => (r.ok ? r.json() : null)),
+      apiFetch('/api/reviews/recent').then((r) => (r.ok ? safeReadJson<{ reviews?: RecentReview[] }>(r) : null)),
+      apiFetch('/api/sellers').then((r) => (r.ok ? safeReadJson<{ sellers?: VerifiedSellerSummary[] }>(r) : null)),
     ])
       .then(([revData, selData]) => {
         if (!active) return;

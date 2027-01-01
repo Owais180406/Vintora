@@ -154,7 +154,7 @@ export function VintoraCardCinema({
               animate={{ opacity: 1, scale: 1, rotateX: 4, rotateY: 6 }}
               exit={{ opacity: 0, scale: 1.04, rotateY: 16 }}
               transition={{ duration: 1.15, ease: VINTORA_EASE }}
-              className={`relative w-[80%] aspect-[1.586/1] rounded-[15px] p-5 flex flex-col justify-between overflow-hidden border ${cardBorder}`}
+              className={`relative w-[86%] sm:w-[80%] aspect-[1.586/1] rounded-[15px] p-3.5 sm:p-5 flex flex-col justify-between overflow-hidden border ${cardBorder}`}
               style={{ background: cardSurface }}
             >
               {isPremium ? <PremiumEngravingOverlay /> : <StandardEngravingOverlay />}
@@ -170,13 +170,13 @@ export function VintoraCardCinema({
                     : 'linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)',
                 }}
               />
-              <div className="relative z-10 flex items-start justify-between">
-                <div className="-mt-1">
-                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft />
+              <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="xs" alignLeft />
                 </div>
-                <div className="flex items-center gap-1.5 pt-1">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <ContactlessWave isPremium={isPremium} />
-                  <span className={`text-[8.5px] tracking-[0.22em] uppercase font-semibold ${isPremium ? 'text-[#F0D9AA]' : 'text-[#D6DAE0]'}`}>
+                  <span className={`text-[8px] sm:text-[8.5px] tracking-[0.18em] sm:tracking-[0.22em] uppercase font-semibold whitespace-nowrap ${isPremium ? 'text-[#F0D9AA]' : 'text-[#D6DAE0]'}`}>
                     {isPremium ? 'PREMIUM' : 'STANDARD'}
                   </span>
                 </div>
@@ -279,7 +279,7 @@ export function VintoraCardCinema({
             >
               {/* Front Face */}
               <div
-                className="absolute inset-0 rounded-[14px] p-5 flex flex-col justify-between overflow-hidden"
+                className="absolute inset-0 rounded-[14px] p-3.5 sm:p-5 flex flex-col justify-between overflow-hidden"
                 style={{
                   background: cardSurface,
                   backfaceVisibility: 'hidden',
@@ -287,8 +287,8 @@ export function VintoraCardCinema({
                 }}
               >
                 {isPremium ? <PremiumEngravingOverlay /> : <StandardEngravingOverlay />}
-                <div className="relative z-10 -mt-1">
-                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft />
+                <div className="relative z-10 min-w-0">
+                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="xs" alignLeft />
                 </div>
                 <div className="relative z-10 my-auto">
                   <VintoraEmvChip edition={edition} className="w-11 h-8" />
@@ -332,11 +332,11 @@ export function VintoraCardCinema({
                     <span className="font-mono-tabular text-[11px] font-semibold leading-none">•••</span>
                   </div>
                 </div>
-                <div className="px-5 pb-4 flex items-center justify-between text-[8px] text-[#B5A99B]">
+                <div className="px-3.5 sm:px-5 pb-3 sm:pb-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[8px] text-[#B5A99B]">
                   <span>
                     <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="2xs" alignLeft />
                   </span>
-                  <span className="uppercase tracking-[0.16em]">Protected · Issuer Pending</span>
+                  <span className="uppercase tracking-[0.14em] whitespace-nowrap">Protected · Issuer Pending</span>
                 </div>
               </div>
             </motion.div>
@@ -350,15 +350,15 @@ export function VintoraCardCinema({
               animate={{ opacity: 1, y: 0, rotateX: 2, rotateY: -3, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.95, ease: VINTORA_EASE }}
-              className={`relative w-[82%] aspect-[1.586/1] rounded-[15px] p-5 flex flex-col justify-between overflow-hidden border ${cardBorder}`}
+              className={`relative w-[86%] sm:w-[82%] aspect-[1.586/1] rounded-[15px] p-3.5 sm:p-5 flex flex-col justify-between overflow-hidden border ${cardBorder}`}
               style={{ background: cardSurface }}
             >
               {isPremium ? <PremiumEngravingOverlay /> : <StandardEngravingOverlay />}
-              <div className="relative z-10 flex items-start justify-between">
-                <div className="-mt-1">
-                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="sm" alignLeft />
+              <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
+                <div className="min-w-0">
+                  <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="xs" alignLeft />
                 </div>
-                <span className={`pt-1.5 text-[9px] tracking-[0.22em] uppercase font-semibold ${isPremium ? 'text-[#F0D9AA]' : 'text-[#D6DAE0]'}`}>
+                <span className={`text-[8px] sm:text-[9px] tracking-[0.18em] sm:tracking-[0.22em] uppercase font-semibold whitespace-nowrap shrink-0 ${isPremium ? 'text-[#F0D9AA]' : 'text-[#D6DAE0]'}`}>
                   {isPremium ? 'PREMIUM' : 'STANDARD'}
                 </span>
               </div>

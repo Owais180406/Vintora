@@ -27,7 +27,7 @@ import type {
   FreshStoreView,
 } from '../types.ts';
 import { formatMoney } from '../lib/currency.ts';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, safeReadJson } from '../lib/apiClient.ts';
 import { VintoraWordmark } from './VintoraLogo.tsx';
 import { getCountryConfig } from '../lib/commerceConfig.ts';
 import { authFetch } from '../lib/firebase.ts';
@@ -304,7 +304,7 @@ export function FreshView({
         longitude: deliveryDraft.longitude,
       }),
     })
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r.ok ? safeReadJson<ServiceabilityResult>(r) : null))
       .then((d) => {
         if (!cancelled && d) setServiceCheck(d);
       })

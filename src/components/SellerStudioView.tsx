@@ -131,9 +131,9 @@ export function SellerStudioView({
             <VintoraLogo tone="gold" size="md" />
           </div>
           <p className="vintora-kicker-gold">Independent Atelier Portal</p>
-          <h1 className="font-display text-4xl sm:text-5xl text-[#F7F3EC] flex flex-wrap items-baseline justify-center gap-x-2">
+          <h1 className="font-display text-4xl sm:text-5xl text-[#F7F3EC] flex flex-wrap items-center justify-center gap-x-2">
             <span>Sell on</span>
-            <VintoraLogo tone="gold" size="lg" className="translate-y-[0.06em]" />
+            <VintoraLogo tone="gold" size="lg" />
           </h1>
           <p className="text-sm text-[#D6D4C8] leading-relaxed max-w-lg mx-auto">
             Launch your independent storefront, manage live inventory and customer orders, and showcase authentic craftsmanship to buyers worldwide.

@@ -27,7 +27,7 @@ import {
   logOut,
   signInWithGoogle,
 } from './lib/firebase.ts';
-import { apiFetch, parseApiJson } from './lib/apiClient.ts';
+import { apiFetch, parseApiJson, safeReadJson } from './lib/apiClient.ts';
 import { CURRENCY_META } from './lib/currency.ts';
 import { COUNTRY_LIST, SUPPORTED_CURRENCIES, getCountryConfig } from './lib/commerceConfig.ts';
 import { getUiStrings, isRtlLanguage } from './lib/i18n.ts';
@@ -353,8 +353,8 @@ export default function App() {
           authFetch('/api/orders'),
         ]);
         if (meRes.ok) {
-          const meData = await meRes.json();
-          const u = meData.user as UserProfile | null;
+          const meData = await safeReadJson<{ user?: UserProfile | null }>(meRes);
+          const u = meData?.user ?? null;
           setProfile(u);
           if (u?.preferredCurrency && SUPPORTED_CURRENCIES.includes(u.preferredCurrency)) {
             setCurrency(u.preferredCurrency);
@@ -372,9 +372,9 @@ export default function App() {
           console.error('Profile sync failed with status:', meRes.status);
           return false;
         }
-        if (cartRes.ok) setCart((await cartRes.json()).items ?? []);
-        if (wishRes.ok) setWishlistIds((await wishRes.json()).productIds ?? []);
-        if (ordRes.ok) setOrders((await ordRes.json()).orders ?? []);
+        if (cartRes.ok) setCart((await safeReadJson<{ items?: CartItemView[] }>(cartRes))?.items ?? []);
+        if (wishRes.ok) setWishlistIds((await safeReadJson<{ productIds?: number[] }>(wishRes))?.productIds ?? []);
+        if (ordRes.ok) setOrders((await safeReadJson<{ orders?: OrderView[] }>(ordRes))?.orders ?? []);
         return true;
       } catch (err) {
         console.error('Session sync failed:', err);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Smartphone } from 'lucide-react';
 import { authFetch } from '../lib/firebase.ts';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, safeReadJson } from '../lib/apiClient.ts';
 import { BankLogo } from './BankLogo.tsx';
 import { VintoraWordmark } from './VintoraLogo.tsx';
 
@@ -128,7 +128,7 @@ export function ExpressWalletButtons({
       apiFetch(
         `/api/payments/google-pay/config?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
       )
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => (r.ok ? safeReadJson<GooglePayConfig>(r) : null))
         .then(async (cfg: GooglePayConfig | null) => {
           if (cancelled || !cfg) return;
           setGpayCfg(cfg);
@@ -165,7 +165,7 @@ export function ExpressWalletButtons({
       apiFetch(
         `/api/payments/apple-pay/config?country=${encodeURIComponent(countryCode)}&currency=${encodeURIComponent(currency)}`,
       )
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => (r.ok ? safeReadJson<ApplePayConfig>(r) : null))
         .then((cfg: ApplePayConfig | null) => {
           if (cancelled || !cfg) return;
           setAppleCfg(cfg);

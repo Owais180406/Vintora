@@ -173,17 +173,23 @@ export async function apiFetch(
         continue;
       }
 
-      if (response.status === 404) {
-        const contentType = response.headers.get('content-type') || '';
-        if (!contentType.toLowerCase().includes('application/json')) {
-          logApiDiagnostic({
-            url: target,
-            method,
-            status: response.status,
-            contentType,
-            reason: 'Non-JSON 404 response (backend server unreachable or missing rewrite/VITE_API_BASE_URL)',
-          });
-        }
+      const responseType = (response.headers.get('content-type') || '').toLowerCase();
+      if (response.status === 404 && !responseType.includes('application/json')) {
+        logApiDiagnostic({
+          url: target,
+          method,
+          status: response.status,
+          contentType: responseType,
+          reason: 'Non-JSON 404 response (backend server unreachable or missing rewrite/VITE_API_BASE_URL)',
+        });
+      } else if (response.ok && responseType.includes('text/html') && /\/api(?:\/|\?|$)/.test(target)) {
+        logApiDiagnostic({
+          url: target,
+          method,
+          status: response.status,
+          contentType: responseType,
+          reason: 'API endpoint returned HTML instead of JSON (SPA fallback intercepted /api request)',
+        });
       }
 
       return response;
@@ -218,8 +224,8 @@ export async function apiFetch(
  * pages and gateway errors from genuine JSON API errors.
  */
 export async function parseApiJson(res: Response): Promise<Record<string, unknown>> {
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.toLowerCase().includes('application/json')) {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
     if (res.status === 404) {
       return {
         error:
@@ -232,11 +238,34 @@ export async function parseApiJson(res: Response): Promise<Record<string, unknow
         error: formatApiError(res.status),
       };
     }
+    if (contentType.includes('text/html')) {
+      return {
+        error:
+          'API returned HTML instead of JSON. Verify the backend server is running and VITE_API_BASE_URL is configured.',
+        _nonJsonResponse: true,
+      };
+    }
     return {};
   }
   try {
     return (await res.json()) as Record<string, unknown>;
   } catch {
     return !res.ok ? { error: formatApiError(res.status) } : {};
+  }
+}
+
+/**
+ * Safely reads a JSON body only when Content-Type is JSON, preventing
+ * `Unexpected token '<'` crashes when a proxy returns an HTML fallback page.
+ */
+export async function safeReadJson<T = Record<string, unknown>>(res: Response): Promise<T | null> {
+  const contentType = (res.headers.get('content-type') || '').toLowerCase();
+  if (!contentType.includes('application/json')) {
+    return null;
+  }
+  try {
+    return (await res.json()) as T;
+  } catch {
+    return null;
   }
 }

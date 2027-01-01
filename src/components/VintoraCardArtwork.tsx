@@ -481,7 +481,7 @@ export function CardArtwork({
         >
           {/* ================= FRONT FACE ================= */}
           <div
-            className={`absolute inset-0 rounded-[16px] p-5 sm:p-6 flex flex-col justify-between overflow-hidden ${
+            className={`absolute inset-0 rounded-[16px] p-4 sm:p-6 flex flex-col justify-between overflow-hidden ${
               isPremium
                 ? 'border border-[#E7CA94]/75 shadow-[0_28px_60px_-10px_rgba(0,0,0,0.72),0_0_0_1px_rgba(201,164,107,0.24),inset_0_1.5px_0_rgba(255,246,220,0.5),inset_0_-1.5px_0_rgba(120,86,36,0.55)]'
                 : 'border border-[#C9CDD3]/42 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.6),0_0_0_1px_rgba(255,255,255,0.08),inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-1.5px_0_rgba(0,0,0,0.48)]'
@@ -520,19 +520,19 @@ export function CardArtwork({
             )}
 
             {/* Top Row: Connected cursive VINTORA wordmark + Edition + Contactless */}
-            <div className="relative z-10 flex items-start justify-between gap-3">
-              <div className="-mt-1">
+            <div className="relative z-10 flex items-center justify-between gap-2 min-w-0">
+              <div className="min-w-0">
                 <VintoraLogo
                   tone={isPremium ? 'gold' : 'light'}
-                  size="md"
+                  size="sm"
                   alignLeft
                   className="drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]"
                 />
               </div>
 
-              <div className="flex items-center gap-2 pt-1.5">
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                 <span
-                  className={`text-[9px] sm:text-[10px] font-semibold tracking-[0.26em] uppercase whitespace-nowrap ${
+                  className={`text-[8.5px] sm:text-[10px] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase whitespace-nowrap ${
                     isPremium ? 'text-[#F0D9A8]' : 'text-[#D3D7DC]'
                   }`}
                 >
@@ -685,11 +685,11 @@ export function CardArtwork({
             </div>
 
             {/* Footer line */}
-            <div className="px-5 sm:px-6 pb-4 sm:pb-5 flex items-center justify-between gap-2 text-[9px] text-[#B8AFA4]">
+            <div className="px-4 sm:px-6 pb-3.5 sm:pb-5 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[9px] text-[#B8AFA4]">
               <span className="inline-flex items-center gap-1.5">
                 <VintoraLogo tone={isPremium ? 'gold' : 'light'} size="xs" alignLeft />
               </span>
-              <span className="uppercase tracking-[0.18em] text-[8.5px]">
+              <span className="uppercase tracking-[0.16em] text-[8px] sm:text-[8.5px] whitespace-nowrap">
                 {isPremium ? 'Premium Edition' : 'Standard Edition'} · Issuer Pending
               </span>
             </div>

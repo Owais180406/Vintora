@@ -31,8 +31,8 @@ export function VintoraLogo({
   return (
     <span
       aria-label="VINTORA"
-      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] normal-case tracking-[0.015em] whitespace-nowrap shrink-0 pl-[0.32em] pr-[0.28em] pt-[0.14em] pb-[0.2em] overflow-visible ${
-        alignLeft ? '-ml-[0.24em]' : ''
+      className={`font-script inline-block select-none font-normal not-italic [font-synthesis:none] normal-case tracking-[0.015em] whitespace-nowrap shrink-0 max-w-full pr-[0.22em] pt-[0.12em] pb-[0.16em] overflow-visible ${
+        alignLeft ? 'pl-[0.12em]' : 'pl-[0.2em]'
       } ${SIZE_CLASSES[size]} ${TONE_CLASSES[tone]} ${className}`}
     >
       <span aria-hidden="true">Vintora</span>

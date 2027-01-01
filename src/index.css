@@ -759,12 +759,11 @@
   font-synthesis: none;
   text-transform: none !important;
   letter-spacing: 0.012em;
-  font-size: 1.4em;
-  line-height: 0.84;
+  font-size: 1.28em;
+  line-height: 1.14;
   display: inline-block;
-  vertical-align: -0.06em;
-  padding-left: 0.12em;
-  padding-right: 0.18em;
+  vertical-align: -0.04em;
+  padding: 0.04em 0.18em 0.06em 0.14em;
   overflow: visible;
   white-space: nowrap;
   color: inherit;

@@ -29,7 +29,7 @@ import {
   resendVerificationEmail,
   resetPassword,
 } from '../lib/firebase.ts';
-import { apiFetch } from '../lib/apiClient.ts';
+import { apiFetch, safeReadJson } from '../lib/apiClient.ts';
 import {
   LANGUAGES,
   getCountryConfig,
@@ -242,7 +242,13 @@ export function SettingsView({
     try {
       const cfgRes = await apiFetch('/api/auth/config-status');
       if (cfgRes.ok) {
-        setAuthConfig(await cfgRes.json());
+        const cfg = await safeReadJson<{
+          passwordHashing?: string;
+          totpMfaAvailable?: boolean;
+          passkeyWebAuthnAvailable?: boolean;
+          emailDeliveryConfigured?: boolean;
+        }>(cfgRes);
+        if (cfg) setAuthConfig(cfg);
       }
       if (user) {
         const [sessRes, evRes] = await Promise.all([
@@ -250,12 +256,16 @@ export function SettingsView({
           authFetch('/api/auth/security-events'),
         ]);
         if (sessRes.ok) {
-          const sd = await sessRes.json();
-          setActiveSessions(Array.isArray(sd.sessions) ? sd.sessions : []);
+          const sd = await safeReadJson<{
+            sessions?: Array<{ id: number; deviceLabel: string; createdAt: string; expiresAt: string; isCurrent: boolean }>;
+          }>(sessRes);
+          setActiveSessions(Array.isArray(sd?.sessions) ? sd.sessions : []);
         }
         if (evRes.ok) {
-          const ed = await evRes.json();
-          setSecurityEvents(Array.isArray(ed.events) ? ed.events : []);
+          const ed = await safeReadJson<{
+            events?: Array<{ id: number; action: string; entityType: string; summary: string; createdAt: string }>;
+          }>(evRes);
+          setSecurityEvents(Array.isArray(ed?.events) ? ed.events : []);
         }
       }
     } catch {
