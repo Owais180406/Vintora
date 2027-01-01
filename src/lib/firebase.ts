@@ -8,7 +8,7 @@ import {
   browserLocalPersistence,
   browserSessionPersistence,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+import firebaseConfig from '../../firebase-applet-config.json' with { type: 'json' };
 import { apiFetch, parseApiJson } from './apiClient.ts';
 import type { UserProfile } from '../types.ts';
 
